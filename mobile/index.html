@@ -47,10 +47,12 @@ const char=$('char');
 function applyChar(){char.style.width=(170*cfg.size/100)+'px';}
 function tick(){
   const now=Date.now();
+  let want;
   if(cfg.char==='dolphin'){
     if(now>=nextOpen){eyesOpenUntil=now+1800+Math.random()*1200;nextOpen=eyesOpenUntil+7000+Math.random()*7000;}
-    char.src=now<eyesOpenUntil?IMG.dolphin:IMG.blink;
-  }else char.src=IMG[cfg.char];
+    want=now<eyesOpenUntil?'dolphin':'blink';
+  }else want=cfg.char;
+  if(char.dataset.k!==want){char.dataset.k=want;char.src=IMG[want];}
   const w=char.offsetWidth,h=char.offsetHeight,maxX=innerWidth-w,maxY=innerHeight-h-84;
   if(target&&!drag){
     const dx=target[0]-x,dy=target[1]-y,d=Math.hypot(dx,dy),step=Math.max(14,d*0.22);
