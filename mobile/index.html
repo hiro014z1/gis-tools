@@ -79,14 +79,19 @@ clock();setInterval(clock,20000);
 async function weather(){
   if(!cfg.place){$('weather').textContent='天気：設定で場所を入力';return;}
   try{
-    const names=[cfg.place,cfg.place.replace(/.*[都道府県]/,''),cfg.place.slice(-4)];
+    const names=[];let base=cfg.place.replace(/\s/g,'');
+    const add=n=>{if(n&&n.length>=2&&!names.includes(n))names.push(n)};
+    add(base);add(base.replace(/^.+?[都道府県]/,''));
+    let cur=names[names.length-1];
+    while(cur.length>2){cur=cur.replace(/[^市区町村]+[市区町村]$/,'').replace(/[市区町村]$/,'');add(cur);if(cur.length<=2)break;}
+    for(let i=base.length-1;i>=2;i--)add(base.slice(0,i));
     let loc=null;
     for(const n of names){const r=await fetch('https://geocoding-api.open-meteo.com/v1/search?count=1&language=ja&name='+encodeURIComponent(n));const j=await r.json();if(j.results&&j.results[0]){loc=j.results[0];break;}}
     if(!loc)throw 0;
     const r=await fetch('https://api.open-meteo.com/v1/forecast?latitude='+loc.latitude+'&longitude='+loc.longitude+'&current=temperature_2m,weather_code,wind_speed_10m&timezone=Asia%2FTokyo');
     const j=await r.json(),c=j.current;
     const mark=c.weather_code===0?'☀':c.weather_code<=3?'⛅':c.weather_code>=71&&c.weather_code<=86?'❄':c.weather_code>=95?'⛈':'☔';
-    $('weather').textContent=mark+' '+Math.round(c.temperature_2m)+'°C 風'+Math.round(c.wind_speed_10m/3.6)+'m/s';
+    $('weather').textContent=loc.name+' '+mark+' '+Math.round(c.temperature_2m)+'°C 風'+Math.round(c.wind_speed_10m/3.6)+'m/s';
   }catch(e){$('weather').textContent='天気を取得できません';}
 }
 weather();setInterval(weather,30*60*1000);
@@ -98,6 +103,6 @@ $('selChar').value=cfg.char;$('inSize').value=cfg.size;$('inSpeed').value=cfg.sp
 $('selChar').onchange=e=>{cfg.char=e.target.value;save()};
 $('inSize').onchange=e=>{cfg.size=Math.max(40,Math.min(200,+e.target.value||100));e.target.value=cfg.size;save();applyChar()};
 $('inSpeed').onchange=e=>{cfg.speed=Math.max(30,Math.min(250,+e.target.value||100));e.target.value=cfg.speed;save()};
-$('inPlace').onchange=e=>{cfg.place=e.target.value.trim();save();weather()};
+let placeTimer;$('inPlace').oninput=e=>{cfg.place=e.target.value.trim();save();clearTimeout(placeTimer);placeTimer=setTimeout(weather,800)};
 applyChar();tick();
 </script></body></html>
