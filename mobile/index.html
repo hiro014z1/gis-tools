@@ -18,7 +18,7 @@ button:active{background:#e8f2fb}
 #settings input,#settings select{width:100%;padding:10px;border:1px solid #cbd8e0;border-radius:10px;font-size:16px}
 .hint{font-size:12px;color:#789;margin-top:10px;line-height:1.5}
 </style></head><body>
-<div id="ver" style="position:absolute;right:8px;bottom:86px;font-size:11px;color:#89a">v9</div>
+<div id="ver" style="position:absolute;right:8px;bottom:86px;font-size:11px;color:#89a">v10</div>
 <div id="bubble">何かお手伝いしましょうか？</div>
 <div id="info"><div class="pill" id="clock">--:--</div><div class="pill" id="weather">天気…</div></div>
 <img id="char" alt="">
@@ -83,7 +83,7 @@ function tick(){
 }
 char.addEventListener('pointerdown',e=>{drag=[e.clientX-x,e.clientY-y];moved=false;char.setPointerCapture(e.pointerId)});
 char.addEventListener('pointermove',e=>{if(!drag)return;const nx=e.clientX-drag[0],ny=e.clientY-drag[1];if(Math.abs(nx-x)+Math.abs(ny-y)>6)moved=true;x=nx;y=ny;target=null});
-char.addEventListener('pointerup',()=>{drag=null;if(!moved)location.href='https://muse.ai'});
+char.addEventListener('pointerup',()=>{drag=null;if(!moved)location.href=cfg.ai||'https://muse.ai'});
 document.body.addEventListener('pointerdown',e=>{
   if(e.target!==document.body)return;
   const now=Date.now();
