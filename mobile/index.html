@@ -18,7 +18,7 @@ button:active{background:#e8f2fb}
 #settings input,#settings select{width:100%;padding:10px;border:1px solid #cbd8e0;border-radius:10px;font-size:16px}
 .hint{font-size:12px;color:#789;margin-top:10px;line-height:1.5}
 </style></head><body>
-<div id="ver" style="position:absolute;right:8px;bottom:86px;font-size:11px;color:#89a">v7</div>
+<div id="ver" style="position:absolute;right:8px;bottom:86px;font-size:11px;color:#89a">v8</div>
 <div id="bubble">何かお手伝いしましょうか？</div>
 <div id="info"><div class="pill" id="clock">--:--</div><div class="pill" id="weather">天気…</div></div>
 <img id="char" alt="">
@@ -137,7 +137,7 @@ function locate(manual){
   },err=>{if(manual)$('locStatus').textContent='位置情報を取得できませんでした。ブラウザの許可を確認してください';},
   {timeout:10000,maximumAge:600000});
 }
-function rainUrl(lat,lon){return 'https://www.jma.go.jp/bosai/nowc/#lat:'+lat+'/lon:'+lon+'/zoom:8/colordepth:normal/elements:hrpns';}
+function rainUrl(lat,lon){return 'https://www.jma.go.jp/bosai/nowc/#lat:'+lat+'/lon:'+lon+'/zoom:12/colordepth:normal/elements:hrpns';}
 $('btnRain').addEventListener('click',e=>{
   if(cfg.lat!=null){e.preventDefault();location.href=rainUrl(cfg.lat,cfg.lon);return;}
   if(navigator.geolocation){e.preventDefault();navigator.geolocation.getCurrentPosition(pos=>{cfg.lat=Math.round(pos.coords.latitude*1000)/1000;cfg.lon=Math.round(pos.coords.longitude*1000)/1000;save();location.href=rainUrl(cfg.lat,cfg.lon);},()=>{location.href='https://www.jma.go.jp/bosai/nowc/';},{timeout:8000,maximumAge:600000});}
