@@ -7,7 +7,7 @@
 <title>Muse ウィジェット（スマホ版）</title>
 <style>
 *{box-sizing:border-box;-webkit-text-size-adjust:100%;text-size-adjust:100%}body{margin:0;font-family:"Hiragino Sans","Yu Gothic UI",sans-serif;background:linear-gradient(#dff3fd,#fff8ec);height:100dvh;overflow:hidden;color:#234}
-#mapbg{position:absolute;inset:-12% -20%;opacity:.32;transform:perspective(700px) rotateX(38deg) scale(1.15);transform-origin:50% 100%;pointer-events:none}#mapbg img{position:absolute;width:256px;height:256px}#bubble{position:absolute;top:14px;left:14px;right:14px;background:#fff;border:1px solid #cfe3ee;border-radius:18px;padding:12px 16px;font-size:16px;box-shadow:0 4px 16px rgba(60,120,160,.15)}
+#mapbg{position:absolute;inset:0;opacity:.30;pointer-events:none}#mapbg img{position:absolute;width:256px;height:256px}#mapdot{position:absolute;left:50%;top:50%;width:16px;height:16px;margin:-8px;border-radius:50%;background:#2b7fff;border:3px solid #fff;box-shadow:0 0 0 6px rgba(43,127,255,.25);z-index:1;pointer-events:none}#bubble{position:absolute;top:14px;left:14px;right:14px;background:#fff;border:1px solid #cfe3ee;border-radius:18px;padding:12px 16px;font-size:16px;box-shadow:0 4px 16px rgba(60,120,160,.15)}
 #info{position:absolute;top:86px;left:14px;right:14px;display:flex;gap:8px}
 .pill{background:#fff8ec;border:1px solid #e8dcc4;border-radius:999px;padding:6px 14px;font-weight:700}
 #char{z-index:2;position:absolute;width:170px;touch-action:none;cursor:pointer;filter:drop-shadow(0 8px 8px rgba(60,120,160,.25))}
@@ -20,8 +20,9 @@ button:active{background:#e8f2fb}
 #settings input,#settings select{width:100%;padding:10px;border:1px solid #cbd8e0;border-radius:10px;font-size:16px}
 .hint{font-size:12px;color:#789;margin-top:10px;line-height:1.5}
 </style></head><body>
-<div id="ver" style="position:absolute;right:8px;bottom:86px;font-size:11px;color:#89a">v12</div>
+<div id="ver" style="position:absolute;right:8px;bottom:86px;font-size:11px;color:#89a">v13</div>
 <div id="mapbg"></div>
+<div id="mapdot"></div>
 <div id="bubble">何かお手伝いしましょうか？</div>
 <div id="info"><div class="pill" id="clock">--:--</div><div class="pill" id="weather">天気…</div></div>
 <img id="char" alt="">
@@ -167,7 +168,7 @@ if(cfg.useLoc)locate(false);
 applyChar();tick();
 </script><script>
 (function(){var s={};try{s=JSON.parse(localStorage.getItem('museWidgetMobile')||'{}')}catch(e){}
-var lat=s.lat||35.8617,lon=s.lon||139.6455,z=13,n=Math.pow(2,z);
+var lat=s.lat||35.8617,lon=s.lon||139.6455,z=15,n=Math.pow(2,z);
 var x=Math.floor(n*((lon+180)/360)),la=lat*Math.PI/180;
 var y=Math.floor(n*(1-Math.log(Math.tan(la)+1/Math.cos(la))/Math.PI)/2);
 var bg=document.getElementById('mapbg'),W=innerWidth,H=innerHeight;
@@ -175,6 +176,13 @@ for(var dx=-2;dx<3;dx++)for(var dy=-2;dy<3;dy++){
  var img=document.createElement('img');
  img.src='https://tile.openstreetmap.org/'+z+'/'+(x+dx)+'/'+(y+dy)+'.png';
  img.style.left=(W/2+(dx-.5)*256)+'px';img.style.top=(H/2+(dy-.5)*256)+'px';
- bg.appendChild(img);}})();
+ bg.appendChild(img);}
+function draw(la2,lo2){bg.innerHTML='';var xx=Math.floor(n*((lo2+180)/360)),lr=la2*Math.PI/180;
+ var yy=Math.floor(n*(1-Math.log(Math.tan(lr)+1/Math.cos(lr))/Math.PI)/2);
+ for(var dx=-2;dx<3;dx++)for(var dy=-2;dy<3;dy++){var im=document.createElement('img');
+  im.src='https://tile.openstreetmap.org/'+z+'/'+(xx+dx)+'/'+(yy+dy)+'.png';
+  im.style.left=(W/2+(dx-.5)*256)+'px';im.style.top=(H/2+(dy-.5)*256)+'px';bg.appendChild(im);}}
+if(navigator.geolocation){navigator.geolocation.getCurrentPosition(function(pos){
+ draw(pos.coords.latitude,pos.coords.longitude);},function(){},{timeout:8000});}})();
 </script>
 </body></html>
