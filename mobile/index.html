@@ -32,7 +32,7 @@ button:active{background:#e8f2fb}
 #centerPin{position:absolute;left:50%;top:50%;z-index:4;font-size:28px;transform:translate(-50%,-100%);pointer-events:none;display:none;filter:drop-shadow(0 3px 3px rgba(0,0,0,.3))}
 #heading{position:absolute;z-index:2;width:0;height:0;border-left:11px solid transparent;border-right:11px solid transparent;border-bottom:30px solid rgba(43,127,255,.45);transform-origin:50% 100%;pointer-events:none;display:none}
 </style></head><body>
-<div id="ver" style="position:absolute;left:8px;bottom:calc(128px + env(safe-area-inset-bottom));font-size:10px;color:#89a;z-index:11;padding:8px;user-select:none;-webkit-user-select:none">v45</div>
+<div id="ver" style="position:absolute;left:8px;bottom:calc(128px + env(safe-area-inset-bottom));font-size:10px;color:#89a;z-index:11;padding:8px;user-select:none;-webkit-user-select:none">v46</div>
 <div id="mapfallback" style="position:absolute;inset:0;opacity:.45;background-repeat:no-repeat;background-position:center;background-size:cover;"></div>
 <div id="mapbg"></div>
 <div id="rainbg" style="position:absolute;inset:0;opacity:.65;pointer-events:none"></div>
@@ -55,8 +55,10 @@ button:active{background:#e8f2fb}
 <div id="lineList" style="display:flex;flex-wrap:wrap;gap:6px"></div>
 <label>使用するAI</label>
 <select id="selAI"><option value="https://muse.ai">Muse</option><option value="https://copilot.microsoft.com">Copilot</option><option value="https://chatgpt.com">ChatGPT</option><option value="https://gemini.google.com">Gemini</option></select>
+<label>ODPTコンシューマーキー（任意・列車の実位置用）</label><input id="inOdptKey" type="password" placeholder="承認後に発行されたキーを貼り付け" autocomplete="off">
+<div class="hint">キーはこのスマホの中だけに保存され、公開ページには入りません。入れると東京メトロの列車が実際の駅間位置で表示されます（都営地下鉄はキーなしでも表示）。キーは他の人に渡さないでください。</div>
 <button id="btnResetPos" style="width:100%;margin-top:14px">位置をリセット</button>
-<div class="hint">画面の何もない場所をダブルタップすると、そこへ泳いできます。キャラクターをタップするとチャットが開きます。設定はこのスマホの中だけに保存されます。雨雲表示のデータ出典は気象庁です。ボタンや文字の位置は「位置をリセット」、または左下の v45 を長押しすると元に戻ります。</div>
+<div class="hint">画面の何もない場所をダブルタップすると、そこへ泳いできます。キャラクターをタップするとチャットが開きます。設定はこのスマホの中だけに保存されます。雨雲表示のデータ出典は気象庁です。ボタンや文字の位置は「位置をリセット」、または左下の v46 を長押しすると元に戻ります。</div>
 </div>
 <button id="btnRainLayer" style="position:absolute;right:12px;bottom:calc(76px + env(safe-area-inset-bottom));z-index:10;padding:10px 14px">雨雲表示</button>
 <button id="btnRail" style="position:absolute;right:12px;bottom:calc(128px + env(safe-area-inset-bottom));z-index:10;padding:10px 14px">🚃 鉄道表示</button>
@@ -87,12 +89,12 @@ for(const k in IMG){const b64=IMG[k].split(',')[1]||'';if(fnv(b64)!==IMG_HASH[k]
 const $=id=>document.getElementById(id);
 function timeoutSignal(ms){try{const c=new AbortController();setTimeout(()=>c.abort(),ms);return c.signal;}catch(e){return undefined;}}
 let savedCfg={};try{savedCfg=JSON.parse(localStorage.getItem('museWidgetMobile')||'{}')||{};}catch(e){savedCfg={};}
-const cfg=Object.assign({char:'dolphin',size:100,speed:100,place:'',useLoc:false,lat:null,lon:null,from:'北浦和',to:'人形町',lines:['京浜東北線','高崎線','日比谷線'],ai:'https://muse.ai',mapOp:55},savedCfg);
+const cfg=Object.assign({char:'dolphin',size:100,speed:100,place:'',useLoc:false,lat:null,lon:null,from:'北浦和',to:'人形町',lines:['京浜東北線','高崎線','日比谷線'],ai:'https://muse.ai',mapOp:55,odptKey:''},savedCfg);
 if(!['dolphin','muse','cat'].includes(cfg.char))cfg.char='dolphin';
 cfg.size=Math.max(40,Math.min(200,+cfg.size||100));cfg.speed=Math.max(30,Math.min(250,+cfg.speed||100));
 const save=()=>localStorage.setItem('museWidgetMobile',JSON.stringify(cfg));
-if(new URLSearchParams(location.search).has('resetpos')){cfg.pillPos={};save();history.replaceState(null,'',location.pathname+'?v=45');}
-function resetPositions(){cfg.pillPos={};save();location.href=location.pathname+'?v=45';}
+if(new URLSearchParams(location.search).has('resetpos')){cfg.pillPos={};save();history.replaceState(null,'',location.pathname+'?v=46');}
+function resetPositions(){cfg.pillPos={};save();location.href=location.pathname+'?v=46';}
 let x=innerWidth-200,y=innerHeight*0.45,vx=-1,vy=0.3,target=null,eyesOpenUntil=0,nextOpen=Date.now()+5000,drag=null,moved=false,lastTap=0;
 const char=$('char');
 function applyChar(){char.style.width=(170*cfg.size/100)+'px';const k=cfg.char==='dolphin'?'blink':cfg.char;if(char.dataset.k!==k){char.dataset.k=k;char.src=IMG[k];}}
@@ -241,6 +243,7 @@ $('inFrom').value=cfg.from;$('inTo').value=cfg.to;$('selAI').value=cfg.ai;
 $('inFrom').oninput=e=>{cfg.from=e.target.value.trim();save();};
 $('inTo').oninput=e=>{cfg.to=e.target.value.trim();save();};
 $('selAI').onchange=e=>{cfg.ai=e.target.value;save();$('btnChat').href=cfg.ai;};
+$('inOdptKey').value=cfg.odptKey||'';$('inOdptKey').onchange=e=>{cfg.odptKey=e.target.value.trim();save();if(window.railKeyChanged)railKeyChanged();};
 $('btnChat').href=cfg.ai;
 $('btnTrain').addEventListener('click',e=>{if(cfg.from&&cfg.to){e.preventDefault();location.href='https://transit.yahoo.co.jp/search/result?from='+encodeURIComponent(cfg.from)+'&to='+encodeURIComponent(cfg.to);}});
 $('btnLoc').onclick=()=>locate(true);$('btnLocMain').onclick=()=>locate(true);
@@ -418,7 +421,7 @@ function fetchRail(){
   parseRailWays(list);
   if(btn)btn.textContent='🚃 鉄道を消す';
   if(railWays.length){var names={};railWays.forEach(function(w){names[w.name]=1;});
-   railBubble('鉄道を表示しました（'+Object.keys(names).join('・')+'）。電車マークは路線上のイメージで、実際の位置ではありません。');}
+   railBubble('鉄道を表示しました（'+Object.keys(names).join('・')+'）。都営地下鉄'+(odptKey()?'と東京メトロ':'')+'の電車は実際の駅間位置、それ以外は路線上のイメージです。');}
   else railBubble('この範囲では鉄道が見つかりませんでした。');
   draw();}
  function fail(){railFetchKey='';if(btn)btn.textContent='🚃 鉄道を消す';
@@ -448,7 +451,8 @@ function fetchRail(){
    done(list);})
   .catch(fail);});
 }
-function drawRail(cx,cy,W,H){
+var railDrawParams=null;
+function drawRail(cx,cy,W,H){railDrawParams=[cx,cy,W,H];
  var svg=document.getElementById('railSvg');if(!svg)return;
  svg.setAttribute('viewBox','0 0 '+W+' '+H);svg.setAttribute('width',W);svg.setAttribute('height',H);
  railScreen=[];
@@ -470,9 +474,15 @@ function drawRail(cx,cy,W,H){
   labeled[w.name]=1;
   html+='<text x="'+mid[0].toFixed(0)+'" y="'+(mid[1]-14).toFixed(0)+'" font-size="12" font-weight="700" fill="'+w.color+'" stroke="#ffffff" stroke-width="3" paint-order="stroke" text-anchor="middle">'+w.name+'</text>';
  });
+ var realNames={};realTrains.forEach(function(tr){realNames[tr.name]=1;});
  railScreen.forEach(function(w,idx){
-  if(w.total<120)return;
+  if(w.total<120||realNames[w.name])return;
   html+='<g id="railTrain'+idx+'"><circle r="13" fill="'+w.color+'" stroke="#ffffff" stroke-width="2.5"/><text y="5" font-size="14" text-anchor="middle">🚃</text></g>';
+ });
+ realTrains.forEach(function(tr,idx){
+  var pos=realTrainPos(tr),q=xyToScreen(pos[0],pos[1],cx,cy,W,H);
+  if(q[0]<-30||q[0]>W+30||q[1]<-30||q[1]>H+30)return;
+  html+='<g id="realTrain'+idx+'" transform="translate('+q[0].toFixed(1)+','+q[1].toFixed(1)+')"><circle r="15" fill="'+tr.color+'" stroke="#ffffff" stroke-width="3"/><text y="5" font-size="15" text-anchor="middle">🚃</text></g>';
  });
  svg.innerHTML=html;
  railTick();
@@ -485,6 +495,10 @@ function railPointAt(w,d){
 }
 function railTick(){
  if(!railOn)return;
+ if(railDrawParams){var cx=railDrawParams[0],cy=railDrawParams[1],W=railDrawParams[2],H=railDrawParams[3];
+  realTrains.forEach(function(tr,idx){var g=document.getElementById('realTrain'+idx);if(!g)return;
+   var pos=realTrainPos(tr),q=xyToScreen(pos[0],pos[1],cx,cy,W,H);
+   g.setAttribute('transform','translate('+q[0].toFixed(1)+','+q[1].toFixed(1)+')');});}
  var t=Date.now()/1000;
  railScreen.forEach(function(w,idx){
   var g=document.getElementById('railTrain'+idx);if(!g||w.total<120)return;
@@ -497,13 +511,56 @@ var btnRail=document.getElementById('btnRail');
 if(btnRail)btnRail.onclick=function(){
  railOn=!railOn;
  this.textContent=railOn?'🚃 鉄道を消す':'🚃 鉄道表示';
- if(railOn){fetchRail();if(!railAnim)railAnim=setInterval(railTick,120);}
- else{railWays=[];railFetchKey='';draw();}
+ if(railOn){fetchRail();fetchRealTrains();if(!railAnim)railAnim=setInterval(railTick,120);if(!realTimer)realTimer=setInterval(fetchRealTrains,30000);}
+ else{railWays=[];realTrains=[];railFetchKey='';if(realTimer){clearInterval(realTimer);realTimer=null;}draw();}
 };
 // refetch after moving the map to a new area
 document.body.addEventListener('pointerup',function(){
  if(!railOn)return;clearTimeout(railTimer);
  railTimer=setTimeout(fetchRail,700);});
+
+
+// ---- real train positions (ODPT): Toei keyless, Tokyo Metro with user's key ----
+var realTrains=[],stationCoords={},stationsLoaded={},realTimer=null,segStart={};
+var RAILWAY_INFO={'Toei.Asakusa':['都営浅草線','#e85298'],'Toei.Mita':['都営三田線','#0079c2'],'Toei.Shinjuku':['都営新宿線','#6cbb5a'],'Toei.Oedo':['都営大江戸線','#b6007a'],
+'TokyoMetro.Ginza':['銀座線','#f39700'],'TokyoMetro.Marunouchi':['丸ノ内線','#e60012'],'TokyoMetro.Hibiya':['日比谷線','#b5b5ac'],'TokyoMetro.Tozai':['東西線','#00a7db'],'TokyoMetro.Chiyoda':['千代田線','#009944'],'TokyoMetro.Yurakucho':['有楽町線','#d7c447'],'TokyoMetro.Hanzomon':['半蔵門線','#9b7cb6'],'TokyoMetro.Namboku':['南北線','#00ada9'],'TokyoMetro.Fukutoshin':['副都心線','#bb641d']};
+function odptKey(){try{return (JSON.parse(localStorage.getItem('museWidgetMobile')||'{}').odptKey||'').trim();}catch(e){return '';}}
+function loadStations(op,useKey){
+ var tag=op+(useKey?'K':'');
+ if(stationsLoaded[tag])return Promise.resolve();
+ var url=(useKey?'https://api.odpt.org':'https://api-public.odpt.org')+'/api/v4/odpt:Station?odpt:operator=odpt.Operator:'+op+(useKey?'&acl:consumerKey='+encodeURIComponent(odptKey()):'');
+ return fetch(url).then(function(r){if(!r.ok)throw 0;return r.json();}).then(function(j){
+  (j||[]).forEach(function(s){if(s['owl:sameAs']&&s['geo:lat']!=null)stationCoords[s['owl:sameAs']]=[s['geo:lat'],s['geo:long']];});
+  stationsLoaded[tag]=1;}).catch(function(){});
+}
+function fetchRealTrains(){
+ if(!railOn)return;
+ var jobs=[loadStations('Toei',false)];
+ if(odptKey())jobs.push(loadStations('TokyoMetro',true));
+ Promise.all(jobs).then(function(){
+  var urls=['https://api-public.odpt.org/api/v4/odpt:Train?odpt:operator=odpt.Operator:Toei'];
+  if(odptKey())urls.push('https://api.odpt.org/api/v4/odpt:Train?odpt:operator=odpt.Operator:TokyoMetro&acl:consumerKey='+encodeURIComponent(odptKey()));
+  return Promise.all(urls.map(function(u){return fetch(u).then(function(r){return r.ok?r.json():[];}).catch(function(){return[];});}));
+ }).then(function(lists){
+  var out=[],now=Date.now();
+  lists.forEach(function(j){(j||[]).forEach(function(tr){
+   var from=stationCoords[tr['odpt:fromStation']],to=tr['odpt:toStation']?stationCoords[tr['odpt:toStation']]:null;
+   if(!from)return;
+   var rw=(tr['odpt:railway']||'').replace('odpt.Railway:','');
+   var info=RAILWAY_INFO[rw]||[rw,'#888'];
+   var seg=tr['owl:sameAs']+'|'+tr['odpt:fromStation']+'|'+(tr['odpt:toStation']||'');
+   if(!segStart[seg])segStart[seg]=now;
+   out.push({id:tr['owl:sameAs'],name:info[0],color:info[1],from:from,to:to,seg:seg,delay:tr['odpt:delay']||0});
+  });});
+  realTrains=out;draw();
+ }).catch(function(){});
+}
+window.railKeyChanged=function(){stationsLoaded={};if(railOn)fetchRealTrains();};
+function realTrainPos(tr){
+ if(!tr.to)return tr.from;
+ var f=Math.min(0.92,(Date.now()-(segStart[tr.seg]||Date.now()))/90000);
+ return[tr.from[0]+(tr.to[0]-tr.from[0])*f,tr.from[1]+(tr.to[1]-tr.from[1])*f];
+}
 
 // ---- outing mode ----
 var dest=cfg.outDest||null,routePts=null,follow=false,watchId=null,headingDeg=null,pinMode=false;
