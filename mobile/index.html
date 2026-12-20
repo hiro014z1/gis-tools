@@ -39,10 +39,17 @@ button:active{background:#e8f2fb}
 #outing{right:24px}
 }
 </style></head><body>
-<div id="ver" style="position:absolute;left:8px;bottom:calc(128px + env(safe-area-inset-bottom));font-size:10px;color:#89a;z-index:11;padding:8px;user-select:none;-webkit-user-select:none">v48</div>
+<div id="ver" style="position:absolute;left:8px;bottom:calc(128px + env(safe-area-inset-bottom));font-size:10px;color:#89a;z-index:11;padding:8px;user-select:none;-webkit-user-select:none">v49</div>
 <div id="mapfallback" style="position:absolute;inset:0;opacity:.45;background-repeat:no-repeat;background-position:center;background-size:cover;"></div>
 <div id="mapbg"></div>
 <div id="rainbg" style="position:absolute;inset:0;opacity:.65;pointer-events:none"></div>
+<canvas id="precipCanvas" style="position:absolute;inset:0;z-index:1;pointer-events:none"></canvas>
+<div id="precipInfo" style="position:absolute;left:14px;top:132px;z-index:9;background:rgba(255,255,255,.92);border:1px solid #cfe3ee;border-radius:999px;padding:6px 14px;font-weight:700;font-size:14px;display:none"></div>
+<div id="rainLegend" style="position:absolute;left:12px;bottom:calc(160px + env(safe-area-inset-bottom));z-index:9;background:rgba(255,255,255,.9);border:1px solid #cfe3ee;border-radius:10px;padding:6px 8px;font-size:10px;color:#345;display:none">
+<div style="font-weight:700;margin-bottom:3px">雨の強さ（mm/時）</div>
+<div style="width:168px;height:10px;border-radius:5px;background:linear-gradient(to right,#a0d2ff,#218cff,#0041ff,#fff500,#ff9900,#ff2800,#b40068)"></div>
+<div style="display:flex;justify-content:space-between;width:168px;margin-top:2px"><span>1</span><span>5</span><span>10</span><span>20</span><span>30</span><span>50</span><span>80+</span></div>
+</div>
 <div id="mapdot"></div><div style="position:absolute;left:6px;bottom:86px;font-size:10px;color:#678;z-index:1">© OpenStreetMap contributors</div>
 <div id="bubble">何かお手伝いしましょうか？</div>
 <div id="info"><div class="pill" id="clock">--:--</div><div class="pill" id="weather">天気…</div></div>
@@ -65,7 +72,7 @@ button:active{background:#e8f2fb}
 <label>ODPTコンシューマーキー（任意・列車の実位置用）</label><input id="inOdptKey" type="password" placeholder="承認後に発行されたキーを貼り付け" autocomplete="off">
 <div class="hint">キーはこのスマホの中だけに保存され、公開ページには入りません。入れると東京メトロの列車が実際の駅間位置で表示されます（都営地下鉄はキーなしでも表示）。キーは他の人に渡さないでください。</div>
 <button id="btnResetPos" style="width:100%;margin-top:14px">位置をリセット</button>
-<div class="hint">画面の何もない場所をダブルタップすると、そこへ泳いできます。キャラクターをタップするとチャットが開きます。設定はこのスマホの中だけに保存されます。雨雲表示のデータ出典は気象庁です。ボタンや文字の位置は「位置をリセット」、または左下の v48 を長押しすると元に戻ります。</div>
+<div class="hint">画面の何もない場所をダブルタップすると、そこへ泳いできます。キャラクターをタップするとチャットが開きます。設定はこのスマホの中だけに保存されます。雨雲表示のデータ出典は気象庁です。ボタンや文字の位置は「位置をリセット」、または左下の v49 を長押しすると元に戻ります。</div>
 </div>
 <button id="btnRainLayer" style="position:absolute;right:12px;bottom:calc(76px + env(safe-area-inset-bottom));z-index:10;padding:10px 14px">雨雲表示</button>
 <button id="btnRail" style="position:absolute;right:12px;bottom:calc(128px + env(safe-area-inset-bottom));z-index:10;padding:10px 14px">🚃 鉄道表示</button>
@@ -100,8 +107,8 @@ const cfg=Object.assign({char:'dolphin',size:100,speed:100,place:'',useLoc:false
 if(!['dolphin','muse','cat'].includes(cfg.char))cfg.char='dolphin';
 cfg.size=Math.max(40,Math.min(200,+cfg.size||100));cfg.speed=Math.max(30,Math.min(250,+cfg.speed||100));
 const save=()=>localStorage.setItem('museWidgetMobile',JSON.stringify(cfg));
-if(new URLSearchParams(location.search).has('resetpos')){cfg.pillPos={};save();history.replaceState(null,'',location.pathname+'?v=48');}
-function resetPositions(){cfg.pillPos={};save();location.href=location.pathname+'?v=48';}
+if(new URLSearchParams(location.search).has('resetpos')){cfg.pillPos={};save();history.replaceState(null,'',location.pathname+'?v=49');}
+function resetPositions(){cfg.pillPos={};save();location.href=location.pathname+'?v=49';}
 let x=innerWidth-200,y=innerHeight*0.45,vx=-1,vy=0.3,target=null,eyesOpenUntil=0,nextOpen=Date.now()+5000,drag=null,moved=false,lastTap=0;
 const char=$('char');
 function applyChar(){char.style.width=(170*cfg.size/100)+'px';const k=cfg.char==='dolphin'?'blink':cfg.char;if(char.dataset.k!==k){char.dataset.k=k;char.src=IMG[k];}}
@@ -389,10 +396,84 @@ function loadRainFallback(){fetch('https://api.rainviewer.com/public/weather-map
  .then(function(j){var past=j.radar.past,last=past[past.length-1];rainPath=last.path;
   var d=new Date(last.time*1000),hh=('0'+d.getHours()).slice(-2),mm=('0'+d.getMinutes()).slice(-2);
   if(rainOn&&btnRL)btnRL.textContent='雨雲を消す '+hh+':'+mm;draw();})
- .catch(function(){rainOn=false;if(btnRL)btnRL.textContent='雨雲表示';draw();});}
+ .catch(function(){rainOn=false;if(btnRL)btnRL.textContent='雨雲表示';setPrecipVisible(false);draw();});}
 if(btnRL)btnRL.onclick=function(){rainOn=!rainOn;btnRL.textContent=rainOn?'雨雲を消す':'雨雲表示';
- if(rainOn)loadRain();draw();};
-setInterval(function(){if(rainOn)loadRain();},5*60*1000);
+ setPrecipVisible(rainOn);if(rainOn)loadRain();draw();};
+setInterval(function(){if(rainOn){loadRain();fetchPrecip();}},5*60*1000);
+
+// ---- precipitation amount display: legend, mm/h chip, rain/snow/cloud/thunder particles ----
+var precip={mm:0,snow:0,code:0,cloud:0},precipAnim=null,particles=[];
+function precipLabel(){
+ var c=precip.code,mm=precip.mm;
+ if(c>=95)return '⛈ 雷雨　雨量 約'+mm.toFixed(1)+'mm/時';
+ if(precip.snow>0||(c>=71&&c<=77)||c===85||c===86)return '❄ 雪　約'+mm.toFixed(1)+'mm/時';
+ if(mm>=30)return '☔ 非常に激しい雨　約'+mm.toFixed(1)+'mm/時';
+ if(mm>=10)return '☔ 強い雨　約'+mm.toFixed(1)+'mm/時';
+ if(mm>=1)return '🌧 雨　約'+mm.toFixed(1)+'mm/時';
+ if(mm>0)return '🌦 弱い雨　約'+mm.toFixed(1)+'mm/時';
+ if(precip.cloud>=70)return '☁ 曇り　雨量 0mm/時';
+ if(precip.cloud>=30)return '⛅ 雲多め　雨量 0mm/時';
+ return '☀ 雨なし　雨量 0mm/時';
+}
+function fetchPrecip(){
+ if(!center)return;
+ var ll=centerLatLon();
+ fetch('https://api.open-meteo.com/v1/forecast?latitude='+ll[0].toFixed(4)+'&longitude='+ll[1].toFixed(4)+'&current=precipitation,rain,showers,snowfall,weather_code,cloud_cover&timezone=Asia%2FTokyo')
+ .then(function(r){return r.json();}).then(function(j){
+  var c=j.current||{};
+  precip.mm=(c.precipitation!=null?c.precipitation:((c.rain||0)+(c.showers||0)));
+  precip.snow=c.snowfall||0;precip.code=c.weather_code||0;precip.cloud=c.cloud_cover||0;
+  var el=document.getElementById('precipInfo');
+  if(el&&rainOn){el.textContent=precipLabel();el.style.display='block';}
+  buildParticles();
+ }).catch(function(){});
+}
+function buildParticles(){
+ particles=[];
+ var W=innerWidth,H=innerHeight,mm=precip.mm;
+ var isSnow=precip.snow>0||(precip.code>=71&&precip.code<=77)||precip.code===85||precip.code===86;
+ var nDrops=mm>0?Math.min(280,Math.max(36,Math.round(mm*14))):0;
+ for(var i=0;i<nDrops;i++)particles.push({kind:isSnow?'snow':'rain',x:Math.random()*W,y:Math.random()*H,s:0.6+Math.random()*0.9,ph:Math.random()*6.28});
+ var nCloud=Math.round((precip.cloud||0)/14);
+ for(var k=0;k<nCloud;k++)particles.push({kind:'cloud',x:Math.random()*W,y:30+Math.random()*H*0.35,s:0.7+Math.random()*0.9,ph:Math.random()*6.28});
+}
+function precipTick(){
+ var cv=document.getElementById('precipCanvas');if(!cv)return;
+ var W=innerWidth,H=innerHeight;
+ if(cv.width!==W||cv.height!==H){cv.width=W;cv.height=H;}
+ var ctx=cv.getContext('2d');ctx.clearRect(0,0,W,H);
+ if(!rainOn)return;
+ var t=Date.now()/1000,mm=precip.mm;
+ // thunder flash
+ if(precip.code>=95&&(t%7)<0.12){ctx.fillStyle='rgba(255,250,200,0.35)';ctx.fillRect(0,0,W,H);
+  ctx.font='44px sans-serif';ctx.fillText('⚡',W*0.72,H*0.22);}
+ particles.forEach(function(pt){
+  if(pt.kind==='rain'){
+   var sp=(420+mm*28)*pt.s;pt.y+=sp/30;pt.x+=sp/30*0.18;
+   if(pt.y>H+20){pt.y=-20;pt.x=Math.random()*W;}
+   ctx.strokeStyle='rgba(40,110,220,0.55)';ctx.lineWidth=1.6;ctx.beginPath();
+   ctx.moveTo(pt.x,pt.y);ctx.lineTo(pt.x-3,pt.y+13*pt.s);ctx.stroke();
+  }else if(pt.kind==='snow'){
+   pt.y+=55*pt.s/30;pt.x+=Math.sin(t*1.6+pt.ph)*0.7;
+   if(pt.y>H+10){pt.y=-10;pt.x=Math.random()*W;}
+   ctx.fillStyle='rgba(255,255,255,0.95)';ctx.strokeStyle='rgba(150,180,210,0.7)';ctx.beginPath();
+   ctx.arc(pt.x,pt.y,3.2*pt.s,0,6.29);ctx.fill();ctx.stroke();
+  }else{
+   pt.x+=0.35*pt.s;if(pt.x>W+90)pt.x=-90;
+   ctx.fillStyle='rgba(255,255,255,0.75)';
+   [[0,0,34],[30,4,26],[-30,5,24],[8,-12,26]].forEach(function(o){
+    ctx.beginPath();ctx.arc(pt.x+o[0]*pt.s,pt.y+o[1]*pt.s,o[2]*pt.s,0,6.29);ctx.fill();});
+  }
+ });
+}
+function setPrecipVisible(on){
+ var lg=document.getElementById('rainLegend'),el=document.getElementById('precipInfo');
+ if(lg)lg.style.display=on?'block':'none';
+ if(el)el.style.display=on?'block':'none';
+ if(on){fetchPrecip();if(!precipAnim)precipAnim=setInterval(precipTick,33);}
+ else{var cv=document.getElementById('precipCanvas');if(cv)cv.getContext('2d').clearRect(0,0,cv.width,cv.height);}
+}
+
 
 
 // ---- railway layer (schematic train marks, not real-time positions) ----
