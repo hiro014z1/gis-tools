@@ -31,8 +31,15 @@ button:active{background:#e8f2fb}
 #pinMark{position:absolute;z-index:3;font-size:24px;transform:translate(-50%,-100%);pointer-events:none;display:none;filter:drop-shadow(0 3px 3px rgba(0,0,0,.3))}
 #centerPin{position:absolute;left:50%;top:50%;z-index:4;font-size:28px;transform:translate(-50%,-100%);pointer-events:none;display:none;filter:drop-shadow(0 3px 3px rgba(0,0,0,.3))}
 #heading{position:absolute;z-index:2;width:0;height:0;border-left:11px solid transparent;border-right:11px solid transparent;border-bottom:30px solid rgba(43,127,255,.45);transform-origin:50% 100%;pointer-events:none;display:none}
+@media (min-width:900px){
+#bubble{left:24px;right:auto;max-width:560px}
+#info{left:24px;right:auto}
+#bar{left:50%;right:auto;transform:translateX(-50%);width:min(760px,92vw)}
+#settings{left:auto;right:24px;width:440px}
+#outing{right:24px}
+}
 </style></head><body>
-<div id="ver" style="position:absolute;left:8px;bottom:calc(128px + env(safe-area-inset-bottom));font-size:10px;color:#89a;z-index:11;padding:8px;user-select:none;-webkit-user-select:none">v46</div>
+<div id="ver" style="position:absolute;left:8px;bottom:calc(128px + env(safe-area-inset-bottom));font-size:10px;color:#89a;z-index:11;padding:8px;user-select:none;-webkit-user-select:none">v47</div>
 <div id="mapfallback" style="position:absolute;inset:0;opacity:.45;background-repeat:no-repeat;background-position:center;background-size:cover;"></div>
 <div id="mapbg"></div>
 <div id="rainbg" style="position:absolute;inset:0;opacity:.65;pointer-events:none"></div>
@@ -58,7 +65,7 @@ button:active{background:#e8f2fb}
 <label>ODPTコンシューマーキー（任意・列車の実位置用）</label><input id="inOdptKey" type="password" placeholder="承認後に発行されたキーを貼り付け" autocomplete="off">
 <div class="hint">キーはこのスマホの中だけに保存され、公開ページには入りません。入れると東京メトロの列車が実際の駅間位置で表示されます（都営地下鉄はキーなしでも表示）。キーは他の人に渡さないでください。</div>
 <button id="btnResetPos" style="width:100%;margin-top:14px">位置をリセット</button>
-<div class="hint">画面の何もない場所をダブルタップすると、そこへ泳いできます。キャラクターをタップするとチャットが開きます。設定はこのスマホの中だけに保存されます。雨雲表示のデータ出典は気象庁です。ボタンや文字の位置は「位置をリセット」、または左下の v46 を長押しすると元に戻ります。</div>
+<div class="hint">画面の何もない場所をダブルタップすると、そこへ泳いできます。キャラクターをタップするとチャットが開きます。設定はこのスマホの中だけに保存されます。雨雲表示のデータ出典は気象庁です。ボタンや文字の位置は「位置をリセット」、または左下の v47 を長押しすると元に戻ります。</div>
 </div>
 <button id="btnRainLayer" style="position:absolute;right:12px;bottom:calc(76px + env(safe-area-inset-bottom));z-index:10;padding:10px 14px">雨雲表示</button>
 <button id="btnRail" style="position:absolute;right:12px;bottom:calc(128px + env(safe-area-inset-bottom));z-index:10;padding:10px 14px">🚃 鉄道表示</button>
@@ -93,8 +100,8 @@ const cfg=Object.assign({char:'dolphin',size:100,speed:100,place:'',useLoc:false
 if(!['dolphin','muse','cat'].includes(cfg.char))cfg.char='dolphin';
 cfg.size=Math.max(40,Math.min(200,+cfg.size||100));cfg.speed=Math.max(30,Math.min(250,+cfg.speed||100));
 const save=()=>localStorage.setItem('museWidgetMobile',JSON.stringify(cfg));
-if(new URLSearchParams(location.search).has('resetpos')){cfg.pillPos={};save();history.replaceState(null,'',location.pathname+'?v=46');}
-function resetPositions(){cfg.pillPos={};save();location.href=location.pathname+'?v=46';}
+if(new URLSearchParams(location.search).has('resetpos')){cfg.pillPos={};save();history.replaceState(null,'',location.pathname+'?v=47');}
+function resetPositions(){cfg.pillPos={};save();location.href=location.pathname+'?v=47';}
 let x=innerWidth-200,y=innerHeight*0.45,vx=-1,vy=0.3,target=null,eyesOpenUntil=0,nextOpen=Date.now()+5000,drag=null,moved=false,lastTap=0;
 const char=$('char');
 function applyChar(){char.style.width=(170*cfg.size/100)+'px';const k=cfg.char==='dolphin'?'blink':cfg.char;if(char.dataset.k!==k){char.dataset.k=k;char.src=IMG[k];}}
@@ -398,7 +405,11 @@ function viewBBox(){
  function corner(dx,dy){var px=(xy[0]*256+panX+dx)/256,py=(xy[1]*256+panY+dy)/256;
   return[Math.atan(Math.sinh(Math.PI*(1-2*py/n)))*180/Math.PI,px/n*360-180];}
  var a=corner(-W*0.6,-H*0.6),b=corner(W*0.6,H*0.6);
- return[Math.min(a[0],b[0]),Math.min(a[1],b[1]),Math.max(a[0],b[0]),Math.max(a[1],b[1])];}
+ var s=Math.min(a[0],b[0]),w2=Math.min(a[1],b[1]),nn=Math.max(a[0],b[0]),e=Math.max(a[1],b[1]);
+ var clat=(s+nn)/2,clon=(w2+e)/2,maxLat=0.022,maxLon=0.030;
+ if(nn-s>maxLat*2){s=clat-maxLat;nn=clat+maxLat;}
+ if(e-w2>maxLon*2){w2=clon-maxLon;e=clon+maxLon;}
+ return[s,w2,nn,e];}
 function railBubble(msg){var b=document.getElementById('bubble');if(b)b.textContent=msg;}
 function parseRailWays(list){
  railWays=[];
@@ -730,6 +741,24 @@ document.body.addEventListener('pointermove',function(e){if(!pointers[e.pointerI
 function endPointer(e){delete pointers[e.pointerId];if(Object.keys(pointers).length<2)pinchD=0;}
 document.body.addEventListener('pointerup',endPointer);
 document.body.addEventListener('pointercancel',endPointer);
+// mouse wheel zoom (PC), keeping the point under the cursor in place
+var wheelAcc=0;
+document.body.addEventListener('wheel',function(e){
+ if(e.target.closest&&e.target.closest('#settings,#outing'))return;
+ e.preventDefault();
+ wheelAcc+=e.deltaY;
+ if(Math.abs(wheelAcc)<40)return;
+ var dir=wheelAcc<0?1:-1;wheelAcc=0;
+ if((dir>0&&z>=18)||(dir<0&&z<=11))return;
+ var W=innerWidth,H=innerHeight,dx=e.clientX-W/2,dy=e.clientY-H/2;
+ var xy=tileXY(center[0],center[1]),cx=xy[0]*256+panX,cy=xy[1]*256+panY;
+ z+=dir;n=Math.pow(2,z);var s=dir>0?2:0.5;
+ var xy2=tileXY(center[0],center[1]);
+ panX=(cx+dx)*s-dx-xy2[0]*256;
+ panY=(cy+dy)*s-dy-xy2[1]*256;
+ draw();
+ if(railOn){clearTimeout(railTimer);railTimer=setTimeout(fetchRail,700);}
+},{passive:false});
 })();
 </script>
 </body></html>
