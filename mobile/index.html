@@ -27,11 +27,12 @@ button:active{background:#e8f2fb}
 #outing button{padding:8px 4px;font-size:13px;border-radius:11px}
 #outStatus{font-size:12px;color:#456;margin-top:6px;line-height:1.45}
 #routeSvg{position:absolute;inset:0;z-index:1;pointer-events:none}
+#railSvg{position:absolute;inset:0;z-index:1;pointer-events:none}
 #pinMark{position:absolute;z-index:3;font-size:24px;transform:translate(-50%,-100%);pointer-events:none;display:none;filter:drop-shadow(0 3px 3px rgba(0,0,0,.3))}
 #centerPin{position:absolute;left:50%;top:50%;z-index:4;font-size:28px;transform:translate(-50%,-100%);pointer-events:none;display:none;filter:drop-shadow(0 3px 3px rgba(0,0,0,.3))}
 #heading{position:absolute;z-index:2;width:0;height:0;border-left:11px solid transparent;border-right:11px solid transparent;border-bottom:30px solid rgba(43,127,255,.45);transform-origin:50% 100%;pointer-events:none;display:none}
 </style></head><body>
-<div id="ver" style="position:absolute;left:8px;bottom:calc(128px + env(safe-area-inset-bottom));font-size:10px;color:#89a;z-index:11;padding:8px;user-select:none;-webkit-user-select:none">v44</div>
+<div id="ver" style="position:absolute;left:8px;bottom:calc(128px + env(safe-area-inset-bottom));font-size:10px;color:#89a;z-index:11;padding:8px;user-select:none;-webkit-user-select:none">v45</div>
 <div id="mapfallback" style="position:absolute;inset:0;opacity:.45;background-repeat:no-repeat;background-position:center;background-size:cover;"></div>
 <div id="mapbg"></div>
 <div id="rainbg" style="position:absolute;inset:0;opacity:.65;pointer-events:none"></div>
@@ -55,12 +56,13 @@ button:active{background:#e8f2fb}
 <label>使用するAI</label>
 <select id="selAI"><option value="https://muse.ai">Muse</option><option value="https://copilot.microsoft.com">Copilot</option><option value="https://chatgpt.com">ChatGPT</option><option value="https://gemini.google.com">Gemini</option></select>
 <button id="btnResetPos" style="width:100%;margin-top:14px">位置をリセット</button>
-<div class="hint">画面の何もない場所をダブルタップすると、そこへ泳いできます。キャラクターをタップするとチャットが開きます。設定はこのスマホの中だけに保存されます。雨雲表示のデータ出典は気象庁です。ボタンや文字の位置は「位置をリセット」、または左下の v44 を長押しすると元に戻ります。</div>
+<div class="hint">画面の何もない場所をダブルタップすると、そこへ泳いできます。キャラクターをタップするとチャットが開きます。設定はこのスマホの中だけに保存されます。雨雲表示のデータ出典は気象庁です。ボタンや文字の位置は「位置をリセット」、または左下の v45 を長押しすると元に戻ります。</div>
 </div>
 <button id="btnRainLayer" style="position:absolute;right:12px;bottom:calc(76px + env(safe-area-inset-bottom));z-index:10;padding:10px 14px">雨雲表示</button>
+<button id="btnRail" style="position:absolute;right:12px;bottom:calc(128px + env(safe-area-inset-bottom));z-index:10;padding:10px 14px">🚃 鉄道表示</button>
 <button id="btnLocMain" style="position:absolute;left:12px;bottom:calc(76px + env(safe-area-inset-bottom));z-index:10;padding:10px 14px">📍 現在地</button>
 
-<svg id="routeSvg"></svg><div id="heading"></div><div id="pinMark">📍</div><div id="centerPin">📍</div>
+<svg id="railSvg"></svg><svg id="routeSvg"></svg><div id="heading"></div><div id="pinMark">📍</div><div id="centerPin">📍</div>
 <button id="btnOuting">🧭 お出かけ</button>
 <div id="outing">
 <div style="font-weight:700">お出かけモード</div>
@@ -89,8 +91,8 @@ const cfg=Object.assign({char:'dolphin',size:100,speed:100,place:'',useLoc:false
 if(!['dolphin','muse','cat'].includes(cfg.char))cfg.char='dolphin';
 cfg.size=Math.max(40,Math.min(200,+cfg.size||100));cfg.speed=Math.max(30,Math.min(250,+cfg.speed||100));
 const save=()=>localStorage.setItem('museWidgetMobile',JSON.stringify(cfg));
-if(new URLSearchParams(location.search).has('resetpos')){cfg.pillPos={};save();history.replaceState(null,'',location.pathname+'?v=44');}
-function resetPositions(){cfg.pillPos={};save();location.href=location.pathname+'?v=44';}
+if(new URLSearchParams(location.search).has('resetpos')){cfg.pillPos={};save();history.replaceState(null,'',location.pathname+'?v=45');}
+function resetPositions(){cfg.pillPos={};save();location.href=location.pathname+'?v=45';}
 let x=innerWidth-200,y=innerHeight*0.45,vx=-1,vy=0.3,target=null,eyesOpenUntil=0,nextOpen=Date.now()+5000,drag=null,moved=false,lastTap=0;
 const char=$('char');
 function applyChar(){char.style.width=(170*cfg.size/100)+'px';const k=cfg.char==='dolphin'?'blink':cfg.char;if(char.dataset.k!==k){char.dataset.k=k;char.src=IMG[k];}}
@@ -282,7 +284,7 @@ function detachEl(el){
  }
  return r;
 }
-['clock','weather','btnChat','btnTrain','btnRain','btnSet','btnLocMain','btnRainLayer','btnOuting'].forEach(function(id){var el=$(id);cfg.pillPos=cfg.pillPos||{};
+['clock','weather','btnChat','btnTrain','btnRain','btnSet','btnLocMain','btnRainLayer','btnOuting','btnRail'].forEach(function(id){var el=$(id);cfg.pillPos=cfg.pillPos||{};
  el.style.touchAction='none';el.style.webkitTouchCallout='none';el.style.userSelect='none';
  if(el.tagName==='A')el.draggable=false;
  el.addEventListener('contextmenu',function(e){e.preventDefault();});
@@ -339,7 +341,7 @@ function draw(){
     ri.style.cssText='position:absolute;width:'+(256*scale)+'px;height:'+(256*scale)+'px;image-rendering:auto';
     ri.style.left=(W/2+(rx*256-rcx)*scale)+'px';ri.style.top=(H/2+(ry*256-rcy)*scale)+'px';
     rain.appendChild(ri);}}}
-drawOuting(cx,cy,W,H);
+drawOuting(cx,cy,W,H);drawRail(cx,cy,W,H);
 }
 function setCenter(lat,lon){center=[lat,lon];panX=0;panY=0;draw();}
 // exact address geocoding (Nominatim), fallback to saved/default
@@ -381,6 +383,127 @@ function loadRainFallback(){fetch('https://api.rainviewer.com/public/weather-map
 if(btnRL)btnRL.onclick=function(){rainOn=!rainOn;btnRL.textContent=rainOn?'雨雲を消す':'雨雲表示';
  if(rainOn)loadRain();draw();};
 setInterval(function(){if(rainOn)loadRain();},5*60*1000);
+
+
+// ---- railway layer (schematic train marks, not real-time positions) ----
+var railOn=false,railWays=[],railFetchKey='',railTimer=null,railAnim=null,railScreen=[];
+var RAIL_COLORS=[['京浜東北','#00b2e5'],['根岸','#00b2e5'],['山手','#80c241'],['高崎','#f68b1e'],['宇都宮','#f68b1e'],['東北本線','#f68b1e'],['湘南新宿','#e21f26'],['上野東京','#a05eb5'],['常磐','#00b261'],['総武','#f9c700'],['中央','#f15a22'],['京葉','#c9242f'],['武蔵野','#f15a22'],['埼京','#00ac9a'],['川越','#00ac9a'],['横須賀','#007ac0'],['東海道','#f68b1e'],['横浜線','#9acd32'],['南武','#ffd400'],['鶴見','#00b2e5'],['日比谷','#b5b5ac'],['銀座','#f39700'],['丸ノ内','#e60012'],['東西','#00a7db'],['千代田','#009944'],['有楽町','#d7c447'],['半蔵門','#9b7cb6'],['南北','#00ada9'],['副都心','#bb641d'],['都営浅草','#e85298'],['浅草線','#e85298'],['都営三田','#0079c2'],['三田線','#0079c2'],['都営新宿','#6cbb5a'],['新宿線','#6cbb5a'],['大江戸','#b6007a'],['東武','#0f6cc6'],['西武','#00a0e9'],['京成','#005aaa'],['京王','#dd0077'],['小田急','#2a7fff'],['東急','#e60012'],['京急','#00a0de'],['相鉄','#1d2088'],['りんかい','#00418e'],['つくば','#9e1f63'],['埼玉高速','#8fc31f'],['みなとみらい','#09357f'],['新幹線','#0072ba'],['ゆりかもめ','#00418e'],['多摩モノレール','#ffc20e'],['日暮里','#ff6b9d'],['舎人','#ff6b9d']];
+function railColor(name){for(var i=0;i<RAIL_COLORS.length;i++){if(name&&name.indexOf(RAIL_COLORS[i][0])>=0)return RAIL_COLORS[i][1];}
+ var h=0,s=name||'鉄道';for(var j=0;j<s.length;j++)h=(h*31+s.charCodeAt(j))%360;return 'hsl('+h+',70%,45%)';}
+function viewBBox(){
+ var W=innerWidth,H=innerHeight,xy=tileXY(center[0],center[1]);
+ function corner(dx,dy){var px=(xy[0]*256+panX+dx)/256,py=(xy[1]*256+panY+dy)/256;
+  return[Math.atan(Math.sinh(Math.PI*(1-2*py/n)))*180/Math.PI,px/n*360-180];}
+ var a=corner(-W*0.6,-H*0.6),b=corner(W*0.6,H*0.6);
+ return[Math.min(a[0],b[0]),Math.min(a[1],b[1]),Math.max(a[0],b[0]),Math.max(a[1],b[1])];}
+function railBubble(msg){var b=document.getElementById('bubble');if(b)b.textContent=msg;}
+function parseRailWays(list){
+ railWays=[];
+ list.forEach(function(w){
+  if(!w.pts||w.pts.length<2)return;
+  var name=(w.name||'').replace(/^JR/,'')||'鉄道';
+  railWays.push({name:name,color:railColor(w.name||''),pts:w.pts});
+ });}
+function fetchRail(){
+ if(!railOn||!center)return;
+ if(z<13){railBubble('鉄道表示は、地図をもう少し拡大してから使ってください。');return;}
+ var bb=viewBBox(),key=bb.map(function(v){return v.toFixed(3);}).join(',');
+ if(key===railFetchKey&&railWays.length)return;
+ railFetchKey=key;
+ var btn=document.getElementById('btnRail');if(btn)btn.textContent='🚃 取得中…';
+ railBubble('表示中の範囲の鉄道を取得しています…');
+ var q='[out:json][timeout:20];way["railway"~"^(rail|subway|light_rail|tram|monorail|narrow_gauge)$"]["service"!~"^(yard|siding|spur|crossover)$"]('+bb.join(',')+');out geom;';
+ function done(list){
+  if(!railOn)return;
+  parseRailWays(list);
+  if(btn)btn.textContent='🚃 鉄道を消す';
+  if(railWays.length){var names={};railWays.forEach(function(w){names[w.name]=1;});
+   railBubble('鉄道を表示しました（'+Object.keys(names).join('・')+'）。電車マークは路線上のイメージで、実際の位置ではありません。');}
+  else railBubble('この範囲では鉄道が見つかりませんでした。');
+  draw();}
+ function fail(){railFetchKey='';if(btn)btn.textContent='🚃 鉄道を消す';
+  railBubble('鉄道データを取得できませんでした。少し待って、鉄道を消してからもう一度表示してみてください。');}
+ fetch('https://overpass-api.de/api/interpreter',{method:'POST',
+  headers:{'Content-Type':'application/x-www-form-urlencoded'},
+  body:'data='+encodeURIComponent(q),signal:(function(){try{var c=new AbortController();setTimeout(function(){c.abort();},25000);return c.signal;}catch(e){return undefined;}})()})
+ .then(function(r){if(!r.ok)throw 0;return r.json();})
+ .then(function(j){done((j.elements||[]).map(function(e){return{name:(e.tags&&e.tags.name)||'',
+   pts:(e.geometry||[]).map(function(g){return[g.lat,g.lon];})};}));})
+ .catch(function(){
+  // fallback: OSM map API (XML)
+  fetch('https://api.openstreetmap.org/api/0.6/map?bbox='+bb[1]+','+bb[0]+','+bb[3]+','+bb[2])
+  .then(function(r){if(!r.ok)throw 0;return r.text();})
+  .then(function(txt){
+   var doc=new DOMParser().parseFromString(txt,'text/xml'),nodes={},list=[];
+   var ns=doc.getElementsByTagName('node');
+   for(var i=0;i<ns.length;i++)nodes[ns[i].getAttribute('id')]=[parseFloat(ns[i].getAttribute('lat')),parseFloat(ns[i].getAttribute('lon'))];
+   var ws=doc.getElementsByTagName('way');
+   for(var k=0;k<ws.length;k++){var tags={},tg=ws[k].getElementsByTagName('tag');
+    for(var m=0;m<tg.length;m++)tags[tg[m].getAttribute('k')]=tg[m].getAttribute('v');
+    if(!/^(rail|subway|light_rail|tram|monorail|narrow_gauge)$/.test(tags.railway||''))continue;
+    if(/^(yard|siding|spur|crossover)$/.test(tags.service||''))continue;
+    var pts=[],nd=ws[k].getElementsByTagName('nd');
+    for(var s2=0;s2<nd.length;s2++){var pt=nodes[nd[s2].getAttribute('ref')];if(pt)pts.push(pt);}
+    list.push({name:tags.name||'',pts:pts});}
+   done(list);})
+  .catch(fail);});
+}
+function drawRail(cx,cy,W,H){
+ var svg=document.getElementById('railSvg');if(!svg)return;
+ svg.setAttribute('viewBox','0 0 '+W+' '+H);svg.setAttribute('width',W);svg.setAttribute('height',H);
+ railScreen=[];
+ if(!railOn||!railWays.length){svg.innerHTML='';return;}
+ var html='',labeled={};
+ railWays.forEach(function(w,idx){
+  var pts=w.pts.map(function(pt){return xyToScreen(pt[0],pt[1],cx,cy,W,H);});
+  var cum=[0];
+  for(var i=1;i<pts.length;i++)cum.push(cum[i-1]+Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]));
+  railScreen.push({pts:pts,cum:cum,total:cum[cum.length-1],color:w.color,name:w.name});
+  var pstr=pts.map(function(q){return q[0].toFixed(1)+','+q[1].toFixed(1);}).join(' ');
+  html+='<polyline points="'+pstr+'" fill="none" stroke="#ffffff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" opacity="0.75"/>';
+  html+='<polyline points="'+pstr+'" fill="none" stroke="'+w.color+'" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" opacity="0.95"/>';
+ });
+ railScreen.forEach(function(w){
+  if(labeled[w.name]||w.total<160)return;
+  var mid=railPointAt(w,w.total/2);
+  if(mid[0]<10||mid[0]>W-10||mid[1]<10||mid[1]>H-10)return;
+  labeled[w.name]=1;
+  html+='<text x="'+mid[0].toFixed(0)+'" y="'+(mid[1]-14).toFixed(0)+'" font-size="12" font-weight="700" fill="'+w.color+'" stroke="#ffffff" stroke-width="3" paint-order="stroke" text-anchor="middle">'+w.name+'</text>';
+ });
+ railScreen.forEach(function(w,idx){
+  if(w.total<120)return;
+  html+='<g id="railTrain'+idx+'"><circle r="13" fill="'+w.color+'" stroke="#ffffff" stroke-width="2.5"/><text y="5" font-size="14" text-anchor="middle">🚃</text></g>';
+ });
+ svg.innerHTML=html;
+ railTick();
+}
+function railPointAt(w,d){
+ d=Math.max(0,Math.min(w.total,d));
+ var i=1;while(i<w.cum.length-1&&w.cum[i]<d)i++;
+ var seg=(w.cum[i]-w.cum[i-1])||1,f=(d-w.cum[i-1])/seg;
+ return[w.pts[i-1][0]+(w.pts[i][0]-w.pts[i-1][0])*f,w.pts[i-1][1]+(w.pts[i][1]-w.pts[i-1][1])*f];
+}
+function railTick(){
+ if(!railOn)return;
+ var t=Date.now()/1000;
+ railScreen.forEach(function(w,idx){
+  var g=document.getElementById('railTrain'+idx);if(!g||w.total<120)return;
+  var speed=45,span=w.total,phase=(idx%2)?(span-((t*speed+idx*137)%span)):((t*speed+idx*137)%span);
+  var q=railPointAt(w,phase);
+  g.setAttribute('transform','translate('+q[0].toFixed(1)+','+q[1].toFixed(1)+')');
+ });
+}
+var btnRail=document.getElementById('btnRail');
+if(btnRail)btnRail.onclick=function(){
+ railOn=!railOn;
+ this.textContent=railOn?'🚃 鉄道を消す':'🚃 鉄道表示';
+ if(railOn){fetchRail();if(!railAnim)railAnim=setInterval(railTick,120);}
+ else{railWays=[];railFetchKey='';draw();}
+};
+// refetch after moving the map to a new area
+document.body.addEventListener('pointerup',function(){
+ if(!railOn)return;clearTimeout(railTimer);
+ railTimer=setTimeout(fetchRail,700);});
 
 // ---- outing mode ----
 var dest=cfg.outDest||null,routePts=null,follow=false,watchId=null,headingDeg=null,pinMode=false;
