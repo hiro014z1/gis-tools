@@ -39,16 +39,16 @@ button:active{background:#e8f2fb}
 #outing{right:24px}
 }
 </style></head><body>
-<div id="ver" style="position:absolute;left:8px;bottom:calc(128px + env(safe-area-inset-bottom));font-size:10px;color:#89a;z-index:11;padding:8px;user-select:none;-webkit-user-select:none">v50</div>
+<div id="ver" style="position:absolute;left:8px;bottom:calc(128px + env(safe-area-inset-bottom));font-size:10px;color:#89a;z-index:11;padding:8px;user-select:none;-webkit-user-select:none">v51</div>
 <div id="mapfallback" style="position:absolute;inset:0;opacity:.45;background-repeat:no-repeat;background-position:center;background-size:cover;"></div>
 <div id="mapbg"></div>
 <div id="rainbg" style="position:absolute;inset:0;opacity:.65;pointer-events:none"></div>
 <canvas id="precipCanvas" style="position:absolute;inset:0;z-index:1;pointer-events:none"></canvas>
 <div id="precipInfo" style="position:absolute;left:14px;top:132px;z-index:9;background:rgba(255,255,255,.92);border:1px solid #cfe3ee;border-radius:999px;padding:6px 14px;font-weight:700;font-size:14px;display:none"></div>
-<div id="rainLegend" style="position:absolute;left:12px;bottom:calc(160px + env(safe-area-inset-bottom));z-index:9;background:rgba(255,255,255,.9);border:1px solid #cfe3ee;border-radius:10px;padding:6px 8px;font-size:10px;color:#345;display:none">
-<div style="font-weight:700;margin-bottom:3px">雨の強さ（mm/時）</div>
-<div style="width:168px;height:10px;border-radius:5px;background:linear-gradient(to right,#a0d2ff,#218cff,#0041ff,#fff500,#ff9900,#ff2800,#b40068)"></div>
-<div style="display:flex;justify-content:space-between;width:168px;margin-top:2px"><span>1</span><span>5</span><span>10</span><span>20</span><span>30</span><span>50</span><span>80+</span></div>
+<div id="rainLegend" style="position:absolute;left:12px;bottom:calc(160px + env(safe-area-inset-bottom));z-index:9;background:rgba(255,255,255,.92);border:1px solid #cfe3ee;border-radius:10px;padding:7px 9px;font-size:11px;color:#345;display:none">
+<div style="font-weight:700">雨の強さ <span id="rainStrength"></span></div>
+<div id="rainMeter" style="display:flex;gap:3px;margin:4px 0"></div>
+<label style="display:flex;align-items:center;gap:5px;cursor:pointer"><input type="checkbox" id="chkMesh"> メッシュも表示</label>
 </div>
 <div id="mapdot"></div><div style="position:absolute;left:6px;bottom:86px;font-size:10px;color:#678;z-index:1">© OpenStreetMap contributors</div>
 <div id="bubble">何かお手伝いしましょうか？</div>
@@ -72,7 +72,7 @@ button:active{background:#e8f2fb}
 <label>ODPTコンシューマーキー（任意・列車の実位置用）</label><input id="inOdptKey" type="password" placeholder="承認後に発行されたキーを貼り付け" autocomplete="off">
 <div class="hint">キーはこのスマホの中だけに保存され、公開ページには入りません。入れると東京メトロの列車が実際の駅間位置で表示されます（都営地下鉄はキーなしでも表示）。キーは他の人に渡さないでください。</div>
 <button id="btnResetPos" style="width:100%;margin-top:14px">位置をリセット</button>
-<div class="hint">画面の何もない場所をダブルタップすると、そこへ泳いできます。キャラクターをタップするとチャットが開きます。設定はこのスマホの中だけに保存されます。雨雲表示のデータ出典は気象庁です。ボタンや文字の位置は「位置をリセット」、または左下の v50 を長押しすると元に戻ります。</div>
+<div class="hint">画面の何もない場所をダブルタップすると、そこへ泳いできます。キャラクターをタップするとチャットが開きます。設定はこのスマホの中だけに保存されます。雨雲表示のデータ出典は気象庁です。ボタンや文字の位置は「位置をリセット」、または左下の v51 を長押しすると元に戻ります。</div>
 </div>
 <button id="btnRainLayer" style="position:absolute;right:12px;bottom:calc(76px + env(safe-area-inset-bottom));z-index:10;padding:10px 14px">雨雲表示</button>
 <button id="btnRail" style="position:absolute;right:12px;bottom:calc(128px + env(safe-area-inset-bottom));z-index:10;padding:10px 14px">🚃 鉄道表示</button>
@@ -107,8 +107,8 @@ const cfg=Object.assign({char:'dolphin',size:100,speed:100,place:'',useLoc:false
 if(!['dolphin','muse','cat'].includes(cfg.char))cfg.char='dolphin';
 cfg.size=Math.max(40,Math.min(200,+cfg.size||100));cfg.speed=Math.max(30,Math.min(250,+cfg.speed||100));
 const save=()=>localStorage.setItem('museWidgetMobile',JSON.stringify(cfg));
-if(new URLSearchParams(location.search).has('resetpos')){cfg.pillPos={};save();history.replaceState(null,'',location.pathname+'?v=50');}
-function resetPositions(){cfg.pillPos={};save();location.href=location.pathname+'?v=50';}
+if(new URLSearchParams(location.search).has('resetpos')){cfg.pillPos={};save();history.replaceState(null,'',location.pathname+'?v=51');}
+function resetPositions(){cfg.pillPos={};save();location.href=location.pathname+'?v=51';}
 let x=innerWidth-200,y=innerHeight*0.45,vx=-1,vy=0.3,target=null,eyesOpenUntil=0,nextOpen=Date.now()+5000,drag=null,moved=false,lastTap=0;
 const char=$('char');
 function applyChar(){char.style.width=(170*cfg.size/100)+'px';const k=cfg.char==='dolphin'?'blink':cfg.char;if(char.dataset.k!==k){char.dataset.k=k;char.src=IMG[k];}}
@@ -347,7 +347,7 @@ function draw(){
  else dot.style.display='none';
  if(fb)fb.style.display='none';
  if(rain){rain.innerHTML='';
-  if(rainOn&&(rainJma||rainPath)){var rz=rainJma?10:Math.min(z,7),scale=Math.pow(2,z-rz);
+  if(rainOn&&window.rainMeshOn&&(rainJma||rainPath)){var rz=rainJma?10:Math.min(z,7),scale=Math.pow(2,z-rz);
    var rcx=cx/scale,rcy=cy/scale;
    var rx0=Math.floor((rcx-W/2/scale)/256),rx1=Math.floor((rcx+W/2/scale)/256);
    var ry0=Math.floor((rcy-H/2/scale)/256),ry1=Math.floor((rcy+H/2/scale)/256);
@@ -425,6 +425,11 @@ function fetchPrecip(){
   precip.snow=c.snowfall||0;precip.code=c.weather_code||0;precip.cloud=c.cloud_cover||0;
   var el=document.getElementById('precipInfo');
   if(el&&rainOn){el.textContent=precipLabel();el.style.display='block';}
+  var meter=document.getElementById('rainMeter'),st=document.getElementById('rainStrength');
+  if(meter){var lv=precip.mm>=30?5:precip.mm>=10?4:precip.mm>=3?3:precip.mm>=1?2:precip.mm>0?1:0;
+   var cols=['#a0d2ff','#218cff','#fff500','#ff9900','#ff2800'],mh='';
+   for(var mi=0;mi<5;mi++)mh+='<div style="width:26px;height:10px;border-radius:3px;background:'+(mi<lv?cols[mi]:'#dde6ee')+'"></div>';
+   meter.innerHTML=mh;if(st)st.textContent=lv?('レベル'+lv+'／5'):'なし';}
   buildParticles();
  }).catch(function(){var el=document.getElementById('precipInfo');if(el&&rainOn)el.textContent='雨量を取得できませんでした（色の凡例で見てください）';});
 }
@@ -432,7 +437,7 @@ function buildParticles(){
  particles=[];
  var W=innerWidth,H=innerHeight,mm=precip.mm;
  var isSnow=precip.snow>0||(precip.code>=71&&precip.code<=77)||precip.code===85||precip.code===86;
- var nDrops=mm>0?Math.min(280,Math.max(36,Math.round(mm*14))):0;
+ var nDrops=mm>0?Math.min(240,Math.max(42,Math.round(mm*16))):0;
  for(var i=0;i<nDrops;i++)particles.push({kind:isSnow?'snow':'rain',x:Math.random()*W,y:Math.random()*H,s:0.6+Math.random()*0.9,ph:Math.random()*6.28});
  var nCloud=Math.round((precip.cloud||0)/14);
  for(var k=0;k<nCloud;k++)particles.push({kind:'cloud',x:Math.random()*W,y:30+Math.random()*H*0.35,s:0.7+Math.random()*0.9,ph:Math.random()*6.28});
@@ -449,10 +454,16 @@ function precipTick(){
   ctx.font='44px sans-serif';ctx.fillText('⚡',W*0.72,H*0.22);}
  particles.forEach(function(pt){
   if(pt.kind==='rain'){
-   var sp=(420+mm*28)*pt.s;pt.y+=sp/30;pt.x+=sp/30*0.18;
+   var sp=(300+mm*30)*pt.s;pt.y+=sp/30;pt.x+=sp/30*0.18;
    if(pt.y>H+20){pt.y=-20;pt.x=Math.random()*W;}
-   ctx.strokeStyle='rgba(40,110,220,0.55)';ctx.lineWidth=1.6;ctx.beginPath();
-   ctx.moveTo(pt.x,pt.y);ctx.lineTo(pt.x-3,pt.y+13*pt.s);ctx.stroke();
+   var ds=(7+Math.min(10,mm))*pt.s;
+   ctx.fillStyle='rgba(70,150,235,0.88)';ctx.beginPath();
+   ctx.moveTo(pt.x,pt.y-ds);
+   ctx.bezierCurveTo(pt.x+ds*0.72,pt.y-ds*0.1,pt.x+ds*0.55,pt.y+ds*0.75,pt.x,pt.y+ds*0.85);
+   ctx.bezierCurveTo(pt.x-ds*0.55,pt.y+ds*0.75,pt.x-ds*0.72,pt.y-ds*0.1,pt.x,pt.y-ds);
+   ctx.fill();
+   ctx.fillStyle=(precip.code>=95||mm>=10)?'rgba(150,160,175,0.92)':'rgba(255,255,255,0.88)';ctx.beginPath();
+   ctx.arc(pt.x-ds*0.22,pt.y+ds*0.28,ds*0.16,0,6.29);ctx.fill();
   }else if(pt.kind==='snow'){
    pt.y+=55*pt.s/30;pt.x+=Math.sin(t*1.6+pt.ph)*0.7;
    if(pt.y>H+10){pt.y=-10;pt.x=Math.random()*W;}
@@ -461,11 +472,13 @@ function precipTick(){
   }else{
    pt.x+=0.35*pt.s;if(pt.x>W+90)pt.x=-90;
    ctx.fillStyle='rgba(255,255,255,0.75)';
-   [[0,0,34],[30,4,26],[-30,5,24],[8,-12,26]].forEach(function(o){
+   [[0,0,46],[42,6,34],[-42,7,32],[10,-16,36]].forEach(function(o){
     ctx.beginPath();ctx.arc(pt.x+o[0]*pt.s,pt.y+o[1]*pt.s,o[2]*pt.s,0,6.29);ctx.fill();});
   }
  });
 }
+window.rainMeshOn=false;
+document.addEventListener('change',function(e){if(e.target&&e.target.id==='chkMesh'){window.rainMeshOn=e.target.checked;draw();}});
 function setPrecipVisible(on){
  var lg=document.getElementById('rainLegend'),el=document.getElementById('precipInfo');
  if(lg)lg.style.display=on?'block':'none';
