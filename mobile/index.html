@@ -40,7 +40,7 @@ button:active{background:#e8f2fb}
 }
 #btnRain{min-width:max-content;padding-left:16px;padding-right:16px}
 </style></head><body>
-<div id="ver" style="position:absolute;left:8px;bottom:calc(128px + env(safe-area-inset-bottom));font-size:10px;color:#89a;z-index:11;padding:8px;user-select:none;-webkit-user-select:none">v61</div>
+<div id="ver" style="position:absolute;left:8px;bottom:calc(128px + env(safe-area-inset-bottom));font-size:10px;color:#89a;z-index:11;padding:8px;user-select:none;-webkit-user-select:none">v62</div>
 <div id="mapfallback" style="position:absolute;inset:0;opacity:.45;background-repeat:no-repeat;background-position:center;background-size:cover;"></div>
 <div id="mapbg"></div>
 <div id="rainbg" style="position:absolute;inset:0;opacity:.65;pointer-events:none"></div>
@@ -56,6 +56,7 @@ button:active{background:#e8f2fb}
 <div id="info"><div class="pill" id="clock">--:--</div><div class="pill" id="weather">天気…</div></div>
 <img id="char" alt="">
 <div id="settings">
+<div style="position:sticky;top:-16px;background:#fff;padding:10px 0 6px;display:flex;align-items:center;justify-content:space-between;z-index:1"><span style="font-weight:700">設定</span><button type="button" onclick="document.getElementById('settings').style.display='none'" style="flex:none;width:44px;padding:8px 0" title="閉じる">✕</button></div>
 <label>キャラクター</label>
 <select id="selChar"><option value="dolphin">イルカ</option><option value="muse">Muse</option><option value="cat">猫</option></select>
 <label>大きさ (%)</label><input id="inSize" type="number" min="40" max="200" step="10">
@@ -80,7 +81,7 @@ button:active{background:#e8f2fb}
 <input id="inRainSite" placeholder="https://example.com/">
 <div class="hint">キーはこのスマホの中だけに保存され、公開ページには入りません。入れると東京メトロの列車が実際の駅間位置で表示されます（都営地下鉄はキーなしでも表示）。キーは他の人に渡さないでください。</div>
 <button id="btnResetPos" style="width:100%;margin-top:14px">位置をリセット</button>
-<div class="hint">画面の何もない場所をダブルタップすると、そこへ泳いできます。キャラクターをタップするとチャットが開きます。設定はこのスマホの中だけに保存されます。雨雲表示のデータ出典は気象庁です。ボタンや文字の位置は「位置をリセット」、または左下の v61 を長押しすると元に戻ります。</div>
+<div class="hint">画面の何もない場所をダブルタップすると、そこへ泳いできます。キャラクターをタップするとチャットが開きます。設定はこのスマホの中だけに保存されます。雨雲表示のデータ出典は気象庁です。ボタンや文字の位置は「位置をリセット」、または左下の v62 を長押しすると元に戻ります。</div>
 </div>
 <button id="btnRainLayer" style="position:absolute;right:12px;bottom:calc(76px + env(safe-area-inset-bottom));z-index:10;padding:10px 14px">雨雲表示</button>
 <button id="btnRail" style="position:absolute;right:12px;bottom:calc(128px + env(safe-area-inset-bottom));z-index:10;padding:10px 14px">🚃 鉄道表示</button>
@@ -100,7 +101,7 @@ button:active{background:#e8f2fb}
 <button id="sideTab" style="position:absolute;right:0;top:42%;z-index:81;width:26px;padding:16px 0;border-radius:12px 0 0 12px;background:#fff;border:1px solid #cfe3ee;font-size:14px;flex:none;touch-action:none">◀</button>
 <div id="sidePanel" style="position:absolute;right:0;top:0;height:100dvh;width:238px;z-index:80;background:rgba(255,255,255,.96);box-shadow:-6px 0 24px rgba(0,0,0,.16);padding:18px 12px;transform:translateX(105%);transition:transform .25s;overflow-y:auto">
 <div id="drawerResize" title="ドラッグで幅を変更" style="position:absolute;left:0;top:0;width:14px;height:100%;cursor:ew-resize;touch-action:none;z-index:2"><div style="position:absolute;left:5px;top:50%;width:4px;height:56px;margin-top:-28px;border-radius:2px;background:#b9d2e2"></div></div>
-<div style="font-weight:700;margin-bottom:6px">メニュー</div>
+<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px"><span style="font-weight:700">メニュー</span><button id="drawerClose" type="button" style="flex:none;width:44px;padding:8px 0" title="閉じる">✕</button></div>
 <div style="font-size:12px;color:#789;margin-bottom:10px;line-height:1.5">↑↓で順番を変えられます。✕でそのアイコンを画面から消し、＋で戻します。消してもここからは使えます。</div>
 <div id="drawerList" style="display:flex;flex-direction:column;gap:8px"></div>
 <label style="display:flex;gap:7px;align-items:flex-start;margin-top:18px;font-size:13px;color:#345;cursor:pointer"><input type="checkbox" id="chkTuck" style="margin-top:2px"> 地図の上のアイコンを全部このタブにしまう</label>
@@ -124,8 +125,8 @@ const cfg=Object.assign({char:'dolphin',size:100,speed:100,place:'',useLoc:false
 if(!['dolphin','muse','cat'].includes(cfg.char))cfg.char='dolphin';
 cfg.size=Math.max(40,Math.min(200,+cfg.size||100));cfg.speed=Math.max(30,Math.min(250,+cfg.speed||100));
 const save=()=>localStorage.setItem('museWidgetMobile',JSON.stringify(cfg));
-if(new URLSearchParams(location.search).has('resetpos')){cfg.pillPos={};save();history.replaceState(null,'',location.pathname+'?v=61');}
-function resetPositions(){cfg.pillPos={};save();location.href=location.pathname+'?v=61';}
+if(new URLSearchParams(location.search).has('resetpos')){cfg.pillPos={};save();history.replaceState(null,'',location.pathname+'?v=62');}
+function resetPositions(){cfg.pillPos={};save();location.href=location.pathname+'?v=62';}
 let x=innerWidth-200,y=innerHeight*0.45,vx=-1,vy=0.3,target=null,eyesOpenUntil=0,nextOpen=Date.now()+5000,drag=null,moved=false,lastTap=0;
 const char=$('char');
 function applyChar(){char.style.display=cfg.charVisible===false?'none':'block';char.style.width=(170*cfg.size/100)+'px';const k=cfg.char==='dolphin'?'blink':cfg.char;if(char.dataset.k!==k){char.dataset.k=k;char.src=IMG[k];}}
@@ -904,7 +905,8 @@ if(dest)document.getElementById('outDest').value=cfg.outDestLabel||'';
    bar.style.display=(tuck||barIds.every(function(id){return hidden.indexOf(id)>=0;}))?'none':'';}
   var info=document.getElementById('info');
   if(info)info.style.display=(tuck||(hidden.indexOf('clock')>=0&&hidden.indexOf('weather')>=0))?'none':'';
-  var chk=document.getElementById('chkTuck');if(chk)chk.checked=tuck;
+  var dc=document.getElementById('drawerClose');if(dc)dc.onclick=function(){setOpen(false);};
+ var chk=document.getElementById('chkTuck');if(chk)chk.checked=tuck;
  }
  function build(){
   var c=loadCfg(),hidden=c.hiddenBtns||[];
@@ -980,6 +982,10 @@ if(dest)document.getElementById('outDest').value=cfg.outDestLabel||'';
   handle.addEventListener('pointerup',function(){if(resizing)saveCfg({drawerWidth:Math.round(drawerWidth)});resizing=null;});
   handle.addEventListener('pointercancel',function(){resizing=null;});
  }
+ document.addEventListener('keydown',function(e){if(e.key!=='Escape')return;
+  var s=document.getElementById('settings');if(s)s.style.display='none';
+  var o=document.getElementById('outing');if(o)o.style.display='none';
+  if(open)setOpen(false);});
  build();applyTuck();
 })();
 
