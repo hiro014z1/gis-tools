@@ -40,7 +40,7 @@ button:active{background:#e8f2fb}
 }
 #btnRain{min-width:max-content;padding-left:16px;padding-right:16px}
 </style></head><body>
-<div id="ver" style="position:absolute;left:8px;bottom:calc(128px + env(safe-area-inset-bottom));font-size:10px;color:#89a;z-index:11;padding:8px;user-select:none;-webkit-user-select:none">v60</div>
+<div id="ver" style="position:absolute;left:8px;bottom:calc(128px + env(safe-area-inset-bottom));font-size:10px;color:#89a;z-index:11;padding:8px;user-select:none;-webkit-user-select:none">v61</div>
 <div id="mapfallback" style="position:absolute;inset:0;opacity:.45;background-repeat:no-repeat;background-position:center;background-size:cover;"></div>
 <div id="mapbg"></div>
 <div id="rainbg" style="position:absolute;inset:0;opacity:.65;pointer-events:none"></div>
@@ -80,7 +80,7 @@ button:active{background:#e8f2fb}
 <input id="inRainSite" placeholder="https://example.com/">
 <div class="hint">キーはこのスマホの中だけに保存され、公開ページには入りません。入れると東京メトロの列車が実際の駅間位置で表示されます（都営地下鉄はキーなしでも表示）。キーは他の人に渡さないでください。</div>
 <button id="btnResetPos" style="width:100%;margin-top:14px">位置をリセット</button>
-<div class="hint">画面の何もない場所をダブルタップすると、そこへ泳いできます。キャラクターをタップするとチャットが開きます。設定はこのスマホの中だけに保存されます。雨雲表示のデータ出典は気象庁です。ボタンや文字の位置は「位置をリセット」、または左下の v60 を長押しすると元に戻ります。</div>
+<div class="hint">画面の何もない場所をダブルタップすると、そこへ泳いできます。キャラクターをタップするとチャットが開きます。設定はこのスマホの中だけに保存されます。雨雲表示のデータ出典は気象庁です。ボタンや文字の位置は「位置をリセット」、または左下の v61 を長押しすると元に戻ります。</div>
 </div>
 <button id="btnRainLayer" style="position:absolute;right:12px;bottom:calc(76px + env(safe-area-inset-bottom));z-index:10;padding:10px 14px">雨雲表示</button>
 <button id="btnRail" style="position:absolute;right:12px;bottom:calc(128px + env(safe-area-inset-bottom));z-index:10;padding:10px 14px">🚃 鉄道表示</button>
@@ -124,8 +124,8 @@ const cfg=Object.assign({char:'dolphin',size:100,speed:100,place:'',useLoc:false
 if(!['dolphin','muse','cat'].includes(cfg.char))cfg.char='dolphin';
 cfg.size=Math.max(40,Math.min(200,+cfg.size||100));cfg.speed=Math.max(30,Math.min(250,+cfg.speed||100));
 const save=()=>localStorage.setItem('museWidgetMobile',JSON.stringify(cfg));
-if(new URLSearchParams(location.search).has('resetpos')){cfg.pillPos={};save();history.replaceState(null,'',location.pathname+'?v=60');}
-function resetPositions(){cfg.pillPos={};save();location.href=location.pathname+'?v=60';}
+if(new URLSearchParams(location.search).has('resetpos')){cfg.pillPos={};save();history.replaceState(null,'',location.pathname+'?v=61');}
+function resetPositions(){cfg.pillPos={};save();location.href=location.pathname+'?v=61';}
 let x=innerWidth-200,y=innerHeight*0.45,vx=-1,vy=0.3,target=null,eyesOpenUntil=0,nextOpen=Date.now()+5000,drag=null,moved=false,lastTap=0;
 const char=$('char');
 function applyChar(){char.style.display=cfg.charVisible===false?'none':'block';char.style.width=(170*cfg.size/100)+'px';const k=cfg.char==='dolphin'?'blink':cfg.char;if(char.dataset.k!==k){char.dataset.k=k;char.src=IMG[k];}}
@@ -613,6 +613,16 @@ function drawRail(cx,cy,W,H){railDrawParams=[cx,cy,W,H];
  railScreen.forEach(function(w,idx){
   if(w.total<120||realNames[w.name])return;
   html+='<g id="railTrain'+idx+'"><circle r="13" fill="'+w.color+'" stroke="#ffffff" stroke-width="2.5"/><text y="5" font-size="14" text-anchor="middle">🚃</text></g>';
+ });
+ // underground segment + station dots so real trains have a visible track
+ realTrains.forEach(function(tr){
+  if(!tr.to)return;
+  var a=xyToScreen(tr.from[0],tr.from[1],cx,cy,W,H),b=xyToScreen(tr.to[0],tr.to[1],cx,cy,W,H);
+  if((a[0]<-60||a[0]>W+60||a[1]<-60||a[1]>H+60)&&(b[0]<-60||b[0]>W+60||b[1]<-60||b[1]>H+60))return;
+  html+='<line x1="'+a[0].toFixed(1)+'" y1="'+a[1].toFixed(1)+'" x2="'+b[0].toFixed(1)+'" y2="'+b[1].toFixed(1)+'" stroke="#ffffff" stroke-width="7" stroke-linecap="round" opacity="0.7"/>';
+  html+='<line x1="'+a[0].toFixed(1)+'" y1="'+a[1].toFixed(1)+'" x2="'+b[0].toFixed(1)+'" y2="'+b[1].toFixed(1)+'" stroke="'+tr.color+'" stroke-width="4" stroke-linecap="round" stroke-dasharray="1 7" opacity="0.95"/>';
+  html+='<circle cx="'+a[0].toFixed(1)+'" cy="'+a[1].toFixed(1)+'" r="5" fill="#ffffff" stroke="'+tr.color+'" stroke-width="2.5"/>';
+  html+='<circle cx="'+b[0].toFixed(1)+'" cy="'+b[1].toFixed(1)+'" r="5" fill="#ffffff" stroke="'+tr.color+'" stroke-width="2.5"/>';
  });
  realTrains.forEach(function(tr,idx){
   var pos=realTrainPos(tr),q=xyToScreen(pos[0],pos[1],cx,cy,W,H);
