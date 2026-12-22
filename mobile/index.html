@@ -40,7 +40,7 @@ button:active{background:#e8f2fb}
 }
 #btnRain{min-width:max-content;padding-left:16px;padding-right:16px}
 </style></head><body>
-<div id="ver" style="position:absolute;left:8px;bottom:calc(128px + env(safe-area-inset-bottom));font-size:10px;color:#89a;z-index:11;padding:8px;user-select:none;-webkit-user-select:none">v62</div>
+<div id="ver" style="position:absolute;left:8px;bottom:calc(128px + env(safe-area-inset-bottom));font-size:10px;color:#89a;z-index:11;padding:8px;user-select:none;-webkit-user-select:none">v63</div>
 <div id="mapfallback" style="position:absolute;inset:0;opacity:.45;background-repeat:no-repeat;background-position:center;background-size:cover;"></div>
 <div id="mapbg"></div>
 <div id="rainbg" style="position:absolute;inset:0;opacity:.65;pointer-events:none"></div>
@@ -81,7 +81,7 @@ button:active{background:#e8f2fb}
 <input id="inRainSite" placeholder="https://example.com/">
 <div class="hint">キーはこのスマホの中だけに保存され、公開ページには入りません。入れると東京メトロの列車が実際の駅間位置で表示されます（都営地下鉄はキーなしでも表示）。キーは他の人に渡さないでください。</div>
 <button id="btnResetPos" style="width:100%;margin-top:14px">位置をリセット</button>
-<div class="hint">画面の何もない場所をダブルタップすると、そこへ泳いできます。キャラクターをタップするとチャットが開きます。設定はこのスマホの中だけに保存されます。雨雲表示のデータ出典は気象庁です。ボタンや文字の位置は「位置をリセット」、または左下の v62 を長押しすると元に戻ります。</div>
+<div class="hint">画面の何もない場所をダブルタップすると、そこへ泳いできます。キャラクターをタップするとチャットが開きます。設定はこのスマホの中だけに保存されます。雨雲表示のデータ出典は気象庁です。ボタンや文字の位置は「位置をリセット」、または左下の v63 を長押しすると元に戻ります。</div>
 </div>
 <button id="btnRainLayer" style="position:absolute;right:12px;bottom:calc(76px + env(safe-area-inset-bottom));z-index:10;padding:10px 14px">雨雲表示</button>
 <button id="btnRail" style="position:absolute;right:12px;bottom:calc(128px + env(safe-area-inset-bottom));z-index:10;padding:10px 14px">🚃 鉄道表示</button>
@@ -125,8 +125,8 @@ const cfg=Object.assign({char:'dolphin',size:100,speed:100,place:'',useLoc:false
 if(!['dolphin','muse','cat'].includes(cfg.char))cfg.char='dolphin';
 cfg.size=Math.max(40,Math.min(200,+cfg.size||100));cfg.speed=Math.max(30,Math.min(250,+cfg.speed||100));
 const save=()=>localStorage.setItem('museWidgetMobile',JSON.stringify(cfg));
-if(new URLSearchParams(location.search).has('resetpos')){cfg.pillPos={};save();history.replaceState(null,'',location.pathname+'?v=62');}
-function resetPositions(){cfg.pillPos={};save();location.href=location.pathname+'?v=62';}
+if(new URLSearchParams(location.search).has('resetpos')){cfg.pillPos={};save();history.replaceState(null,'',location.pathname+'?v=63');}
+function resetPositions(){cfg.pillPos={};save();location.href=location.pathname+'?v=63';}
 let x=innerWidth-200,y=innerHeight*0.45,vx=-1,vy=0.3,target=null,eyesOpenUntil=0,nextOpen=Date.now()+5000,drag=null,moved=false,lastTap=0;
 const char=$('char');
 function applyChar(){char.style.display=cfg.charVisible===false?'none':'block';char.style.width=(170*cfg.size/100)+'px';const k=cfg.char==='dolphin'?'blink':cfg.char;if(char.dataset.k!==k){char.dataset.k=k;char.src=IMG[k];}}
@@ -556,7 +556,7 @@ function fetchRail(){
   parseRailWays(list);
   if(btn)btn.textContent='🚃 鉄道を消す';
   if(railWays.length){var names={};railWays.forEach(function(w){names[w.name]=1;});
-   railBubble('鉄道を表示しました（'+Object.keys(names).join('・')+'）。都営地下鉄'+(odptKey()?'と東京メトロ':'')+'の電車は実際の駅間位置、それ以外は路線上のイメージです。');}
+   railBubble('鉄道を表示しました（'+Object.keys(names).join('・')+'）。都営地下鉄'+(odptKey()?'・東京メトロ・JR東日本':'')+'の電車は実際の駅間位置、それ以外は路線上のイメージです。');}
   else railBubble('この範囲では鉄道が見つかりませんでした。');
   draw();}
  var railRetried=false;
@@ -669,7 +669,17 @@ document.body.addEventListener('pointerup',function(){
 // ---- real train positions (ODPT): Toei keyless, Tokyo Metro with user's key ----
 var realTrains=[],stationCoords={},stationsLoaded={},realTimer=null,segStart={};
 var RAILWAY_INFO={'Toei.Asakusa':['都営浅草線','#e85298'],'Toei.Mita':['都営三田線','#0079c2'],'Toei.Shinjuku':['都営新宿線','#6cbb5a'],'Toei.Oedo':['都営大江戸線','#b6007a'],
-'TokyoMetro.Ginza':['銀座線','#f39700'],'TokyoMetro.Marunouchi':['丸ノ内線','#e60012'],'TokyoMetro.Hibiya':['日比谷線','#b5b5ac'],'TokyoMetro.Tozai':['東西線','#00a7db'],'TokyoMetro.Chiyoda':['千代田線','#009944'],'TokyoMetro.Yurakucho':['有楽町線','#d7c447'],'TokyoMetro.Hanzomon':['半蔵門線','#9b7cb6'],'TokyoMetro.Namboku':['南北線','#00ada9'],'TokyoMetro.Fukutoshin':['副都心線','#bb641d']};
+'TokyoMetro.Ginza':['銀座線','#f39700'],'TokyoMetro.Marunouchi':['丸ノ内線','#e60012'],'TokyoMetro.Hibiya':['日比谷線','#b5b5ac'],'TokyoMetro.Tozai':['東西線','#00a7db'],'TokyoMetro.Chiyoda':['千代田線','#009944'],'TokyoMetro.Yurakucho':['有楽町線','#d7c447'],'TokyoMetro.Hanzomon':['半蔵門線','#9b7cb6'],'TokyoMetro.Namboku':['南北線','#00ada9'],'TokyoMetro.Fukutoshin':['副都心線','#bb641d'],
+'JR-East.KeihinTohokuNegishi':['京浜東北線','#00b2e5'],'JR-East.Takasaki':['高崎線','#f68b1e'],
+'JR-East.Utsunomiya':['宇都宮線','#f68b1e'],'JR-East.Yamanote':['山手線','#80c241'],
+'JR-East.ChuoRapid':['中央線','#f15a22'],'JR-East.ChuoSobuLocal':['総武線','#ffd400'],
+'JR-East.SobuRapid':['総武線','#007ac0'],'JR-East.Joban':['常磐線','#00b261'],
+'JR-East.SaikyoKawagoe':['埼京線','#00ac9a'],'JR-East.Musashino':['武蔵野線','#f15a22'],
+'JR-East.Keiyo':['京葉線','#c9242f'],'JR-East.Yokohama':['横浜線','#9acd32'],
+'JR-East.Nambu':['南武線','#ffd400'],'JR-East.Ome':['青梅線','#f15a22'],
+'JR-East.Kawagoe':['川越線','#00ac9a'],'JR-East.Tokaido':['東海道線','#f68b1e'],
+'JR-East.ShonanShinjuku':['湘南新宿ライン','#e21f26'],'JR-East.UenoTokyo':['上野東京ライン','#f68b1e'],
+'JR-East.Yokosuka':['横須賀線','#007ac0'],'JR-East.Negishi':['根岸線','#00b2e5']};
 function odptKey(){try{return (JSON.parse(localStorage.getItem('museWidgetMobile')||'{}').odptKey||'').trim();}catch(e){return '';}}
 function loadStations(op,useKey){
  var tag=op+(useKey?'K':'');
@@ -682,10 +692,11 @@ function loadStations(op,useKey){
 function fetchRealTrains(){
  if(!railOn)return;
  var jobs=[loadStations('Toei',false)];
- if(odptKey())jobs.push(loadStations('TokyoMetro',true));
+ if(odptKey()){jobs.push(loadStations('TokyoMetro',true));jobs.push(loadStations('JR-East',true));}
  Promise.all(jobs).then(function(){
   var urls=['https://api-public.odpt.org/api/v4/odpt:Train?odpt:operator=odpt.Operator:Toei'];
-  if(odptKey())urls.push('https://api.odpt.org/api/v4/odpt:Train?odpt:operator=odpt.Operator:TokyoMetro&acl:consumerKey='+encodeURIComponent(odptKey()));
+  if(odptKey()){urls.push('https://api.odpt.org/api/v4/odpt:Train?odpt:operator=odpt.Operator:TokyoMetro&acl:consumerKey='+encodeURIComponent(odptKey()));
+   urls.push('https://api.odpt.org/api/v4/odpt:Train?odpt:operator=odpt.Operator:JR-East&acl:consumerKey='+encodeURIComponent(odptKey()));}
   return Promise.all(urls.map(function(u){return fetch(u).then(function(r){return r.ok?r.json():[];}).catch(function(){return[];});}));
  }).then(function(lists){
   var out=[],now=Date.now();
