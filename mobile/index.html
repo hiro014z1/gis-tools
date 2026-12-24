@@ -83,7 +83,7 @@ button:active{background:#e8f2fb}
 #alignMenu{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom));z-index:95;background:#fff;border:1px solid #cfe3ee;border-radius:16px;box-shadow:0 8px 30px rgba(0,0,0,.2);padding:10px;display:none;gap:6px;align-items:center}
 #alignMenu button{flex:none;padding:10px 12px;font-size:14px;border-radius:12px}
 </style></head><body>
-<div id="ver" style="position:absolute;left:8px;bottom:calc(128px + env(safe-area-inset-bottom));font-size:10px;color:#89a;z-index:11;padding:8px;user-select:none;-webkit-user-select:none">v85</div>
+<div id="ver" style="position:absolute;left:8px;bottom:calc(128px + env(safe-area-inset-bottom));font-size:10px;color:#89a;z-index:11;padding:8px;user-select:none;-webkit-user-select:none">v86</div>
 <div id="mapfallback" style="position:absolute;inset:0;opacity:.45;background-repeat:no-repeat;background-position:center;background-size:cover;"></div>
 <div id="mapbg"></div>
 <div id="rainbg" style="position:absolute;inset:0;opacity:.65;pointer-events:none"></div>
@@ -127,7 +127,7 @@ button:active{background:#e8f2fb}
 <div id="lineList" style="display:flex;flex-wrap:wrap;gap:6px"></div>
 <label>使用するAI</label>
 <select id="selAI"><option value="https://muse.ai">Muse</option><option value="https://copilot.microsoft.com">Copilot</option><option value="https://chatgpt.com">ChatGPT</option><option value="https://gemini.google.com">Gemini</option></select>
-<label>ODPTコンシューマーキー（任意・列車の実位置用）</label><input id="inOdptKey" type="password" placeholder="承認後に発行されたキーを貼り付け" autocomplete="off">
+<label>ODPTコンシューマーキー（任意・列車の実位置用）</label><input id="inOdptKey" type="password" placeholder="承認後に発行されたキーを貼り付け" autocomplete="off"><button id="btnKeyTest" type="button" style="margin-top:6px">KEYをテスト（JR・メトロの電車が取れるか確認）</button><div class="hint" id="keyTestResult"></div>
 <label>Gemini APIキー（任意・イルカとチャット用）</label><input id="inGeminiKey" type="password" placeholder="Google AI Studioで発行したキーを貼り付け" autocomplete="off">
 <div class="hint">キーはこの端末の中だけに保存されます。入れると、イルカをタップしてその場でチャットでき、「○○に行きたい」「電車を見せて」のような言葉でウィジェットを操作できます。キーは <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">Google AI Studio</a> で無料で発行できます。</div>
 <label>雨雲情報のリンク先（他サイトのURL・空欄なら気象庁）</label>
@@ -210,8 +210,8 @@ let bubbleTimer=null;
  }).observe(b,{childList:true,characterData:true,subtree:true});
  addEventListener('resize',placeInfo);
 })();
-if(new URLSearchParams(location.search).has('resetpos')){cfg.pillPos={};save();history.replaceState(null,'',location.pathname+'?v=85');}
-function resetPositions(){cfg.pillPos={};save();location.href=location.pathname+'?v=85';}
+if(new URLSearchParams(location.search).has('resetpos')){cfg.pillPos={};save();history.replaceState(null,'',location.pathname+'?v=86');}
+function resetPositions(){cfg.pillPos={};save();location.href=location.pathname+'?v=86';}
 let x=innerWidth-200,y=innerHeight*0.45,vx=-1,vy=0.3,target=null,eyesOpenUntil=0,nextOpen=Date.now()+5000,drag=null,moved=false,lastTap=0;
 const char=$('char');
 function applyChar(){char.style.display=cfg.charVisible===false?'none':'block';char.style.width=(170*cfg.size/100)+'px';const k=cfg.char==='dolphin'?'blink':cfg.char;if(char.dataset.k!==k){char.dataset.k=k;char.src=IMG[k];}}
@@ -388,7 +388,24 @@ $('inFrom').value=cfg.from;$('inTo').value=cfg.to;$('selAI').value=cfg.ai;
 $('inFrom').oninput=e=>{cfg.from=e.target.value.trim();save();};
 $('inTo').oninput=e=>{cfg.to=e.target.value.trim();save();};
 $('selAI').onchange=e=>{cfg.ai=e.target.value;save();$('btnChat').href=cfg.ai;};
-$('inOdptKey').value=cfg.odptKey||'';$('inRainSite').value=cfg.rainSite||'';$('inRainSite').onchange=e=>{cfg.rainSite=e.target.value.trim();save();};$('inOdptKey').onchange=e=>{cfg.odptKey=e.target.value.trim();save();if(window.railKeyChanged)railKeyChanged();};
+$('inOdptKey').value=cfg.odptKey||'';$('inRainSite').value=cfg.rainSite||'';$('inRainSite').onchange=e=>{cfg.rainSite=e.target.value.trim();save();};$('inOdptKey').oninput=e=>{cfg.odptKey=e.target.value.trim();save();};
+$('inOdptKey').onchange=e=>{cfg.odptKey=e.target.value.trim();save();if(window.railKeyChanged)railKeyChanged();};
+$('btnKeyTest').onclick=async()=>{
+ const out=$('keyTestResult');
+ if(!cfg.odptKey){out.textContent='KEYが入っていません。';return;}
+ out.textContent='確認しています…';
+ const parts=[];
+ for(const op of ['TokyoMetro','JR-East']){
+  try{
+   const r=await fetch('https://api.odpt.org/api/v4/odpt:Train?odpt:operator=odpt.Operator:'+op
+    +'&acl:consumerKey='+encodeURIComponent(cfg.odptKey));
+   const j=await r.json();
+   if(!r.ok)parts.push(op+': エラー '+(j.message||j.error||r.status));
+   else parts.push(op+': 電車'+(Array.isArray(j)?j.length:0)+'件');
+  }catch(e){parts.push(op+': 通信エラー');}
+ }
+ out.textContent='結果：'+parts.join('／')+'（0件なら、その事業者のデータがまだ使えない状態です）';
+};
 $('btnChat').href=cfg.ai;
 $('btnTrain').addEventListener('click',e=>{if(cfg.from&&cfg.to){e.preventDefault();location.href='https://transit.yahoo.co.jp/search/result?from='+encodeURIComponent(cfg.from)+'&to='+encodeURIComponent(cfg.to);}});
 $('btnLoc').onclick=()=>locate(true);$('btnLocMain').onclick=()=>locate(true);
