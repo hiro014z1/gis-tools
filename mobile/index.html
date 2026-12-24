@@ -506,7 +506,7 @@ async function sendChat(){
  inp.value='';addChat('me',msg);
  if(!cfg.geminiKey){addChat('ai','設定にGemini APIキーを入れるとチャットできます。⚙設定からどうぞ。');return;}
  const wait=addChat('ai','考えています…');
- const sys='あなたはイルカ型ウィジェットのアシスタントです。現在の状況: '+situationText()+'。'日本語で短く返事してください。'
+ const sys='あなたはイルカ型ウィジェットのアシスタントです。現在の状況: '+situationText()+'。'+'日本語で短く返事してください。'
   +'ユーザーの依頼がウィジェット操作なら action を付けてください。'
   +'actionの種類: outing{dest,mode:foot|bike|car|transit}, rail{on:true/false}, rain{on:true/false}, '
   +'align{dir:top|bottom|left|right}, commute{from,to}, fontsize{delta:数値}, locate{}, settings{}, none{}。'
