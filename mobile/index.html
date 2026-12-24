@@ -83,7 +83,7 @@ button:active{background:#e8f2fb}
 #alignMenu{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom));z-index:95;background:#fff;border:1px solid #cfe3ee;border-radius:16px;box-shadow:0 8px 30px rgba(0,0,0,.2);padding:10px;display:none;gap:6px;align-items:center}
 #alignMenu button{flex:none;padding:10px 12px;font-size:14px;border-radius:12px}
 </style></head><body>
-<div id="ver" style="position:absolute;left:8px;bottom:calc(128px + env(safe-area-inset-bottom));font-size:10px;color:#89a;z-index:11;padding:8px;user-select:none;-webkit-user-select:none">v88</div>
+<div id="ver" style="position:absolute;left:8px;bottom:calc(128px + env(safe-area-inset-bottom));font-size:10px;color:#89a;z-index:11;padding:8px;user-select:none;-webkit-user-select:none">v89</div>
 <div id="mapfallback" style="position:absolute;inset:0;opacity:.45;background-repeat:no-repeat;background-position:center;background-size:cover;"></div>
 <div id="mapbg"></div>
 <div id="rainbg" style="position:absolute;inset:0;opacity:.65;pointer-events:none"></div>
@@ -211,8 +211,8 @@ let bubbleTimer=null;
  }).observe(b,{childList:true,characterData:true,subtree:true});
  addEventListener('resize',placeInfo);
 })();
-if(new URLSearchParams(location.search).has('resetpos')){cfg.pillPos={};save();history.replaceState(null,'',location.pathname+'?v=88');}
-function resetPositions(){cfg.pillPos={};save();location.href=location.pathname+'?v=88';}
+if(new URLSearchParams(location.search).has('resetpos')){cfg.pillPos={};save();history.replaceState(null,'',location.pathname+'?v=89');}
+function resetPositions(){cfg.pillPos={};save();location.href=location.pathname+'?v=89';}
 let x=innerWidth-200,y=innerHeight*0.45,vx=-1,vy=0.3,target=null,eyesOpenUntil=0,nextOpen=Date.now()+5000,drag=null,moved=false,lastTap=0;
 const char=$('char');
 function applyChar(){char.style.display=cfg.charVisible===false?'none':'block';char.style.width=(170*cfg.size/100)+'px';const k=cfg.char==='dolphin'?'blink':cfg.char;if(char.dataset.k!==k){char.dataset.k=k;char.src=IMG[k];}}
@@ -1221,6 +1221,41 @@ function showTrainInfo(tr){
   railBubble(msg||(tr.name+'：次の駅は'+stationName(tr.toId||tr.fromId)+'です'+delayTxt+'（時刻表が見つかりませんでした）'));
  });
 }
+function showStationInfo(stationId){
+ railBubble(stationName(stationId)+'駅の時刻表を確認しています…');
+ var urls=['https://api-public.odpt.org/api/v4/odpt:StationTimetable?odpt:station='+encodeURIComponent(stationId)];
+ if(odptKey())urls.push('https://api.odpt.org/api/v4/odpt:StationTimetable?odpt:station='+encodeURIComponent(stationId)
+  +'&acl:consumerKey='+encodeURIComponent(odptKey()));
+ var now=new Date(),nowMin=now.getHours()*60+now.getMinutes();
+ var cal=(now.getDay()===0||now.getDay()===6)?'SaturdayHoliday':'Weekday';
+ var tryUrl=function(i){
+  if(i>=urls.length){railBubble(stationName(stationId)+'駅の時刻表を取得できませんでした。');return;}
+  fetch(urls[i]).then(function(r){return r.ok?r.json():[];}).then(function(list){
+   var deps=[];
+   (list||[]).forEach(function(tt){
+    if((tt['odpt:calendar']||'').indexOf(cal)<0)return;
+    var rw=(tt['odpt:railway']||'').replace('odpt.Railway:','');
+    var line=(RAILWAY_INFO[rw]||[rw])[0];
+    (tt['odpt:stationTimetableObject']||[]).forEach(function(o){
+     var dep=o['odpt:departureTime'],arr=o['odpt:arrivalTime'];
+     var tm=dep||arr;if(!tm)return;
+     var pp=tm.split(':'),dm=(+pp[0])*60+(+pp[1]);if(dm<180)dm+=1440;
+     var nm=nowMin<180?nowMin+1440:nowMin;
+     if(dm>=nm)deps.push({dm:dm,line:line,dep:dep,arr:arr,
+      dest:(o['odpt:destinationStation']||[])[0]||''});
+    });
+   });
+   if(!deps.length){tryUrl(i+1);return;}
+   deps.sort(function(a,b){return a.dm-b.dm;});
+   var lines=deps.slice(0,6).map(function(d){
+    return d.line+' '+(d.arr?d.arr+'着':'')+(d.dep?d.dep+'発':'')
+     +(d.dest?'（'+stationName(d.dest)+'方面）':'');
+   });
+   railBubble(stationName(stationId)+'駅：'+lines.join('／'));
+  }).catch(function(){tryUrl(i+1);});
+ };
+ tryUrl(0);
+}
 (function(){
  var downPos=null;
  document.addEventListener('pointerdown',function(e){downPos=[e.clientX,e.clientY];},true);
@@ -1229,13 +1264,20 @@ function showTrainInfo(tr){
   if(downPos&&Math.hypot(e.clientX-downPos[0],e.clientY-downPos[1])>8)return;
   if(e.target.closest&&e.target.closest('button,a,#settings,#sidePanel,#outing,input,select,label'))return;
   var cx=railDrawParams[0],cy=railDrawParams[1],W=railDrawParams[2],H=railDrawParams[3];
-  var best=null,bestD=60;
+  var best=null,bestD=80;
   visibleReal.forEach(function(v){
    var pos=realTrainPos(v.tr),q=xyToScreen(pos[0],pos[1],cx,cy,W,H);
    var d=Math.hypot(e.clientX-q[0],e.clientY-q[1]);
    if(d<bestD){bestD=d;best=v.tr;}
   });
   if(best){showTrainInfo(best);return;}
+  var stBest=null,stD=90;
+  Object.keys(stationCoords).forEach(function(id){
+   var q=xyToScreen(stationCoords[id][0],stationCoords[id][1],cx,cy,W,H);
+   var d=Math.hypot(e.clientX-q[0],e.clientY-q[1]);
+   if(d<stD){stD=d;stBest=id;}
+  });
+  if(stBest){showStationInfo(stBest);return;}
   // illustrative marks: explain instead of staying silent
   var tnow=Date.now()/1000,hit=null,hitD=60;
   railScreen.forEach(function(w,idx){
