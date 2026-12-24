@@ -83,7 +83,7 @@ button:active{background:#e8f2fb}
 #alignMenu{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom));z-index:95;background:#fff;border:1px solid #cfe3ee;border-radius:16px;box-shadow:0 8px 30px rgba(0,0,0,.2);padding:10px;display:none;gap:6px;align-items:center}
 #alignMenu button{flex:none;padding:10px 12px;font-size:14px;border-radius:12px}
 </style></head><body>
-<div id="ver" style="position:absolute;left:8px;bottom:calc(128px + env(safe-area-inset-bottom));font-size:10px;color:#89a;z-index:11;padding:8px;user-select:none;-webkit-user-select:none">v100</div>
+<div id="ver" style="position:absolute;left:8px;bottom:calc(128px + env(safe-area-inset-bottom));font-size:10px;color:#89a;z-index:11;padding:8px;user-select:none;-webkit-user-select:none">v101</div>
 <div id="mapfallback" style="position:absolute;inset:0;opacity:.45;background-repeat:no-repeat;background-position:center;background-size:cover;"></div>
 <div id="mapbg"></div>
 <div id="rainbg" style="position:absolute;inset:0;opacity:.65;pointer-events:none"></div>
@@ -211,8 +211,8 @@ let bubbleTimer=null;
  }).observe(b,{childList:true,characterData:true,subtree:true});
  addEventListener('resize',placeInfo);
 })();
-if(new URLSearchParams(location.search).has('resetpos')){cfg.pillPos={};save();history.replaceState(null,'',location.pathname+'?v=100');}
-function resetPositions(){cfg.pillPos={};save();location.href=location.pathname+'?v=100';}
+if(new URLSearchParams(location.search).has('resetpos')){cfg.pillPos={};save();history.replaceState(null,'',location.pathname+'?v=101');}
+function resetPositions(){cfg.pillPos={};save();location.href=location.pathname+'?v=101';}
 let x=innerWidth-200,y=innerHeight*0.45,vx=-1,vy=0.3,target=null,eyesOpenUntil=0,nextOpen=Date.now()+5000,drag=null,moved=false,lastTap=0;
 const char=$('char');
 function applyChar(){char.style.display=cfg.charVisible===false?'none':'block';char.style.width=(170*cfg.size/100)+'px';const k=cfg.char==='dolphin'?'blink':cfg.char;if(char.dataset.k!==k){char.dataset.k=k;char.src=IMG[k];}}
@@ -1134,21 +1134,31 @@ function drawRail(cx,cy,W,H){railDrawParams=[cx,cy,W,H];
   if(!tr.to)return;
   var a=xyToScreen(tr.from[0],tr.from[1],cx,cy,W,H),b=xyToScreen(tr.to[0],tr.to[1],cx,cy,W,H);
   if((a[0]<-60||a[0]>W+60||a[1]<-60||a[1]>H+60)&&(b[0]<-60||b[0]>W+60||b[1]<-60||b[1]>H+60))return;
-  html+='<line x1="'+a[0].toFixed(1)+'" y1="'+a[1].toFixed(1)+'" x2="'+b[0].toFixed(1)+'" y2="'+b[1].toFixed(1)+'" stroke="#ffffff" stroke-width="7" stroke-linecap="round" opacity="0.7"/>';
-  html+='<line x1="'+a[0].toFixed(1)+'" y1="'+a[1].toFixed(1)+'" x2="'+b[0].toFixed(1)+'" y2="'+b[1].toFixed(1)+'" stroke="'+tr.color+'" stroke-width="4" stroke-linecap="round" stroke-dasharray="1 7" opacity="0.95"/>';
   html+='<circle cx="'+a[0].toFixed(1)+'" cy="'+a[1].toFixed(1)+'" r="5" fill="#ffffff" stroke="'+tr.color+'" stroke-width="2.5"/>';
   html+='<circle cx="'+b[0].toFixed(1)+'" cy="'+b[1].toFixed(1)+'" r="5" fill="#ffffff" stroke="'+tr.color+'" stroke-width="2.5"/>';
  });
  html+=stationMarksHtml(cx,cy,W,H);
  visibleReal=[];
  realTrains.forEach(function(tr,idx){
-  var pos=realTrainPos(tr),q=xyToScreen(pos[0],pos[1],cx,cy,W,H);
+  var pos=realTrainPos(tr),q=snapToRail(xyToScreen(pos[0],pos[1],cx,cy,W,H));
   if(q[0]<-30||q[0]>W+30||q[1]<-30||q[1]>H+30)return;
   visibleReal.push({tr:tr,idx:idx});
   html+='<g id="realTrain'+idx+'" transform="translate('+q[0].toFixed(1)+','+q[1].toFixed(1)+')"><circle r="15" fill="'+tr.color+'" stroke="#ffffff" stroke-width="3"/><text y="5" font-size="15" text-anchor="middle">🚃</text></g>';
  });
  svg.innerHTML=html;
  railTick();
+}
+function snapToRail(q){
+ var best=null,bd=80;
+ railScreen.forEach(function(w){
+  for(var i=1;i<w.pts.length;i++){
+   var a=w.pts[i-1],b=w.pts[i],dx=b[0]-a[0],dy=b[1]-a[1],L=dx*dx+dy*dy;
+   var f=L?Math.max(0,Math.min(1,((q[0]-a[0])*dx+(q[1]-a[1])*dy)/L)):0;
+   var x=a[0]+dx*f,y=a[1]+dy*f,d=Math.hypot(q[0]-x,q[1]-y);
+   if(d<bd){bd=d;best=[x,y];}
+  }
+ });
+ return best||q;
 }
 function railPointAt(w,d){
  d=Math.max(0,Math.min(w.total,d));
@@ -1160,7 +1170,7 @@ function railTick(){
  if(!railOn)return;
  if(railDrawParams){var cx=railDrawParams[0],cy=railDrawParams[1],W=railDrawParams[2],H=railDrawParams[3];
   visibleReal.forEach(function(v){var tr=v.tr,idx=v.idx;var g=document.getElementById('realTrain'+idx);if(!g)return;
-   var pos=realTrainPos(tr),q=xyToScreen(pos[0],pos[1],cx,cy,W,H);
+   var pos=realTrainPos(tr),q=snapToRail(xyToScreen(pos[0],pos[1],cx,cy,W,H));
    g.setAttribute('transform','translate('+q[0].toFixed(1)+','+q[1].toFixed(1)+')');});}
  var t=Date.now()/1000;
  railScreen.forEach(function(w,idx){
