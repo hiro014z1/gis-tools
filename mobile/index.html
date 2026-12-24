@@ -83,7 +83,7 @@ button:active{background:#e8f2fb}
 #alignMenu{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom));z-index:95;background:#fff;border:1px solid #cfe3ee;border-radius:16px;box-shadow:0 8px 30px rgba(0,0,0,.2);padding:10px;display:none;gap:6px;align-items:center}
 #alignMenu button{flex:none;padding:10px 12px;font-size:14px;border-radius:12px}
 </style></head><body>
-<div id="ver" style="position:absolute;left:8px;bottom:calc(128px + env(safe-area-inset-bottom));font-size:10px;color:#89a;z-index:11;padding:8px;user-select:none;-webkit-user-select:none">v97</div>
+<div id="ver" style="position:absolute;left:8px;bottom:calc(128px + env(safe-area-inset-bottom));font-size:10px;color:#89a;z-index:11;padding:8px;user-select:none;-webkit-user-select:none">v98</div>
 <div id="mapfallback" style="position:absolute;inset:0;opacity:.45;background-repeat:no-repeat;background-position:center;background-size:cover;"></div>
 <div id="mapbg"></div>
 <div id="rainbg" style="position:absolute;inset:0;opacity:.65;pointer-events:none"></div>
@@ -211,8 +211,8 @@ let bubbleTimer=null;
  }).observe(b,{childList:true,characterData:true,subtree:true});
  addEventListener('resize',placeInfo);
 })();
-if(new URLSearchParams(location.search).has('resetpos')){cfg.pillPos={};save();history.replaceState(null,'',location.pathname+'?v=97');}
-function resetPositions(){cfg.pillPos={};save();location.href=location.pathname+'?v=97';}
+if(new URLSearchParams(location.search).has('resetpos')){cfg.pillPos={};save();history.replaceState(null,'',location.pathname+'?v=98');}
+function resetPositions(){cfg.pillPos={};save();location.href=location.pathname+'?v=98';}
 let x=innerWidth-200,y=innerHeight*0.45,vx=-1,vy=0.3,target=null,eyesOpenUntil=0,nextOpen=Date.now()+5000,drag=null,moved=false,lastTap=0;
 const char=$('char');
 function applyChar(){char.style.display=cfg.charVisible===false?'none':'block';char.style.width=(170*cfg.size/100)+'px';const k=cfg.char==='dolphin'?'blink':cfg.char;if(char.dataset.k!==k){char.dataset.k=k;char.src=IMG[k];}}
@@ -408,13 +408,13 @@ $('btnKeyTest').onclick=async()=>{
   try{
    const [r,host]=await odptGet('/api/v4/odpt:Train?odpt:operator=odpt.Operator:'+op
     +'&acl:consumerKey='+encodeURIComponent(cfg.odptKey));
-   const j=await r.json();
-   if(!r.ok)parts.push(op+': エラー '+(j.message||j.error||r.status));
+   const tx=await r.text();let j=null;try{j=JSON.parse(tx);}catch(e){}
+   if(!r.ok)parts.push(op+': エラー '+((j&&(j.message||j.error))||tx.slice(0,60)||r.status));
    else parts.push(op+': 電車'+(Array.isArray(j)?j.length:0)+'件('+host+')');
    const [r2]=await odptGet('/api/v4/odpt:Station?odpt:operator=odpt.Operator:'+op
     +'&acl:consumerKey='+encodeURIComponent(cfg.odptKey));
-   const j2=await r2.json();
-   if(!r2.ok)parts.push(op+'駅: エラー '+(j2.message||j2.error||r2.status));
+   const tx2=await r2.text();let j2=null;try{j2=JSON.parse(tx2);}catch(e){}
+   if(!r2.ok)parts.push(op+'駅: エラー '+((j2&&(j2.message||j2.error))||tx2.slice(0,60)||r2.status));
    else parts.push(op+'駅'+(Array.isArray(j2)?j2.length:0)+'件'
     +(Array.isArray(j2)&&j2[0]?'（例:'+(j2[0]['dc:title']||j2[0]['owl:sameAs']||'')+'）':''));
   }catch(e){parts.push(op+': 通信エラー');}
