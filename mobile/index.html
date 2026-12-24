@@ -83,7 +83,7 @@ button:active{background:#e8f2fb}
 #alignMenu{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom));z-index:95;background:#fff;border:1px solid #cfe3ee;border-radius:16px;box-shadow:0 8px 30px rgba(0,0,0,.2);padding:10px;display:none;gap:6px;align-items:center}
 #alignMenu button{flex:none;padding:10px 12px;font-size:14px;border-radius:12px}
 </style></head><body>
-<div id="ver" style="position:absolute;left:8px;bottom:calc(128px + env(safe-area-inset-bottom));font-size:10px;color:#89a;z-index:11;padding:8px;user-select:none;-webkit-user-select:none">v93</div>
+<div id="ver" style="position:absolute;left:8px;bottom:calc(128px + env(safe-area-inset-bottom));font-size:10px;color:#89a;z-index:11;padding:8px;user-select:none;-webkit-user-select:none">v94</div>
 <div id="mapfallback" style="position:absolute;inset:0;opacity:.45;background-repeat:no-repeat;background-position:center;background-size:cover;"></div>
 <div id="mapbg"></div>
 <div id="rainbg" style="position:absolute;inset:0;opacity:.65;pointer-events:none"></div>
@@ -211,8 +211,8 @@ let bubbleTimer=null;
  }).observe(b,{childList:true,characterData:true,subtree:true});
  addEventListener('resize',placeInfo);
 })();
-if(new URLSearchParams(location.search).has('resetpos')){cfg.pillPos={};save();history.replaceState(null,'',location.pathname+'?v=93');}
-function resetPositions(){cfg.pillPos={};save();location.href=location.pathname+'?v=93';}
+if(new URLSearchParams(location.search).has('resetpos')){cfg.pillPos={};save();history.replaceState(null,'',location.pathname+'?v=94');}
+function resetPositions(){cfg.pillPos={};save();location.href=location.pathname+'?v=94';}
 let x=innerWidth-200,y=innerHeight*0.45,vx=-1,vy=0.3,target=null,eyesOpenUntil=0,nextOpen=Date.now()+5000,drag=null,moved=false,lastTap=0;
 const char=$('char');
 function applyChar(){char.style.display=cfg.charVisible===false?'none':'block';char.style.width=(170*cfg.size/100)+'px';const k=cfg.char==='dolphin'?'blink':cfg.char;if(char.dataset.k!==k){char.dataset.k=k;char.src=IMG[k];}}
@@ -1053,6 +1053,25 @@ function fetchRail(){
    done(list);})
   .catch(fail);});
 }
+var osmStations=[],osmStKey='',osmStTimer=null;
+function fetchOsmStations(){
+ if(typeof z==='undefined'||z<13||!center)return;
+ var bb=viewBBox(),key=bb.map(function(v){return v.toFixed(3);}).join(',');
+ if(key===osmStKey)return;osmStKey=key;
+ try{var cached=JSON.parse(localStorage.getItem('osmSt_'+key)||'null');
+  if(cached&&cached.length){osmStations=cached;draw();}}catch(e){}
+ var q='[out:json][timeout:20];node["railway"~"^(station|halt)$"]('+bb.join(',')+');out;';
+ fetch('https://overpass-api.de/api/interpreter',{method:'POST',
+  headers:{'Content-Type':'application/x-www-form-urlencoded'},
+  body:'data='+encodeURIComponent(q)})
+ .then(function(r){if(!r.ok)throw 0;return r.json();})
+ .then(function(j){
+  osmStations=(j.elements||[]).filter(function(e){return e.tags&&e.tags.name;})
+   .map(function(e){return{name:e.tags.name,lat:e.lat,lon:e.lon};});
+  try{localStorage.setItem('osmSt_'+key,JSON.stringify(osmStations));}catch(e){}
+  draw();})
+ .catch(function(){osmStKey='';});
+}
 function stationMarksHtml(cx,cy,W,H){
  var html='';
  if(typeof stationCoords==='undefined'||!stationCoords)return html;
@@ -1077,10 +1096,21 @@ function stationMarksHtml(cx,cy,W,H){
    +(nm?'<text x="'+(q[0]+13).toFixed(1)+'" y="'+(q[1]+4).toFixed(1)+'" font-size="11" font-weight="700" fill="#37474f" stroke="#ffffff" stroke-width="3" paint-order="stroke">'+nm+'</text>':'')
    +'</g>';
  });
+ osmStations.forEach(function(st){
+  if(stCount>=80)return;
+  var q=xyToScreen(st.lat,st.lon,cx,cy,W,H);
+  if(q[0]<0||q[0]>W||q[1]<0||q[1]>H)return;
+  var key=st.name+'|'+Math.round(q[0]/24)+'|'+Math.round(q[1]/24);
+  if(stSeen[key])return;stSeen[key]=1;stCount++;
+  html+='<g><circle cx="'+q[0].toFixed(1)+'" cy="'+q[1].toFixed(1)+'" r="10" fill="#ffffff" stroke="#37474f" stroke-width="2.5"/>'
+   +'<text x="'+q[0].toFixed(1)+'" y="'+(q[1]+4).toFixed(1)+'" font-size="11" text-anchor="middle">🚉</text>'
+   +'<text x="'+(q[0]+13).toFixed(1)+'" y="'+(q[1]+4).toFixed(1)+'" font-size="11" font-weight="700" fill="#37474f" stroke="#ffffff" stroke-width="3" paint-order="stroke">'+st.name+'</text></g>';
+ });
  return html;
 }
 var railDrawParams=null;
 function drawRail(cx,cy,W,H){railDrawParams=[cx,cy,W,H];
+ clearTimeout(osmStTimer);osmStTimer=setTimeout(fetchOsmStations,600);
  var svg=document.getElementById('railSvg');if(!svg)return;
  svg.setAttribute('viewBox','0 0 '+W+' '+H);svg.setAttribute('width',W);svg.setAttribute('height',H);
  railScreen=[];
@@ -1305,6 +1335,20 @@ function showStationInfo(stationId){
    if(d<stD){stD=d;stBest=id;}
   });
   if(stBest){showStationInfo(stBest);return;}
+  var osmBest=null,osmD=90;
+  osmStations.forEach(function(st){
+   var q=xyToScreen(st.lat,st.lon,cx,cy,W,H);
+   var d=Math.hypot(e.clientX-q[0],e.clientY-q[1]);
+   if(d<osmD){osmD=d;osmBest=st;}
+  });
+  if(osmBest){
+   var nm=osmBest.name.replace(/駅$/,''),match=null;
+   Object.keys(stationNames).forEach(function(id){
+    if(!match&&stationNames[id]===nm)match=id;});
+   if(match)showStationInfo(match);
+   else railBubble(osmBest.name+'：この駅の時刻表データが見つかりませんでした。');
+   return;
+  }
   // illustrative marks: explain instead of staying silent
   var tnow=Date.now()/1000,hit=null,hitD=60;
   railScreen.forEach(function(w,idx){
