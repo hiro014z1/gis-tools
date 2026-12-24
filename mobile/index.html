@@ -83,7 +83,7 @@ button:active{background:#e8f2fb}
 #alignMenu{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom));z-index:95;background:#fff;border:1px solid #cfe3ee;border-radius:16px;box-shadow:0 8px 30px rgba(0,0,0,.2);padding:10px;display:none;gap:6px;align-items:center}
 #alignMenu button{flex:none;padding:10px 12px;font-size:14px;border-radius:12px}
 </style></head><body>
-<div id="ver" style="position:absolute;left:8px;bottom:calc(128px + env(safe-area-inset-bottom));font-size:10px;color:#89a;z-index:11;padding:8px;user-select:none;-webkit-user-select:none">v98</div>
+<div id="ver" style="position:absolute;left:8px;bottom:calc(128px + env(safe-area-inset-bottom));font-size:10px;color:#89a;z-index:11;padding:8px;user-select:none;-webkit-user-select:none">v99</div>
 <div id="mapfallback" style="position:absolute;inset:0;opacity:.45;background-repeat:no-repeat;background-position:center;background-size:cover;"></div>
 <div id="mapbg"></div>
 <div id="rainbg" style="position:absolute;inset:0;opacity:.65;pointer-events:none"></div>
@@ -211,8 +211,8 @@ let bubbleTimer=null;
  }).observe(b,{childList:true,characterData:true,subtree:true});
  addEventListener('resize',placeInfo);
 })();
-if(new URLSearchParams(location.search).has('resetpos')){cfg.pillPos={};save();history.replaceState(null,'',location.pathname+'?v=98');}
-function resetPositions(){cfg.pillPos={};save();location.href=location.pathname+'?v=98';}
+if(new URLSearchParams(location.search).has('resetpos')){cfg.pillPos={};save();history.replaceState(null,'',location.pathname+'?v=99');}
+function resetPositions(){cfg.pillPos={};save();location.href=location.pathname+'?v=99';}
 let x=innerWidth-200,y=innerHeight*0.45,vx=-1,vy=0.3,target=null,eyesOpenUntil=0,nextOpen=Date.now()+5000,drag=null,moved=false,lastTap=0;
 const char=$('char');
 function applyChar(){char.style.display=cfg.charVisible===false?'none':'block';char.style.width=(170*cfg.size/100)+'px';const k=cfg.char==='dolphin'?'blink':cfg.char;if(char.dataset.k!==k){char.dataset.k=k;char.src=IMG[k];}}
@@ -391,18 +391,22 @@ $('inTo').oninput=e=>{cfg.to=e.target.value.trim();save();};
 $('selAI').onchange=e=>{cfg.ai=e.target.value;save();$('btnChat').href=cfg.ai;};
 $('inOdptKey').value=cfg.odptKey||'';$('inRainSite').value=cfg.rainSite||'';$('inRainSite').onchange=e=>{cfg.rainSite=e.target.value.trim();save();};$('inOdptKey').oninput=e=>{cfg.odptKey=e.target.value.trim();save();};
 $('inOdptKey').onchange=e=>{cfg.odptKey=e.target.value.trim();save();if(window.railKeyChanged)railKeyChanged();};
+window.odptFetch=async function(url){
+ const r=await fetch(url);
+ if(r.status===403&&url.indexOf('https://api.odpt.org')===0){
+  try{return await fetch(url.replace('https://api.odpt.org','https://api-challenge.odpt.org'));}
+  catch(e){return r;}
+ }
+ return r;
+};
 $('btnKeyTest').onclick=async()=>{
  const out=$('keyTestResult');
  if(!cfg.odptKey){out.textContent='KEYが入っていません。';return;}
  out.textContent='確認しています…';
  const parts=[];
  const odptGet=async(path)=>{
-  let lastErr=null;
-  for(const host of ['api.odpt.org','api-challenge.odpt.org']){
-   try{const r=await fetch('https://'+host+path);return[r,host];}
-   catch(e){lastErr=e;}
-  }
-  throw lastErr;
+  const r=await window.odptFetch('https://api.odpt.org'+path);
+  return[r,(r.url||'').indexOf('api-challenge')>=0?'api-challenge.odpt.org':'api.odpt.org'];
  };
  for(const op of ['TokyoMetro','JR-East']){
   try{
@@ -666,7 +670,7 @@ async function fetchTrainStatus(){
   try{
    const url=(useKey?'https://api.odpt.org':'https://api-public.odpt.org')+'/api/v4/odpt:TrainInformation?odpt:operator='+op
     +(useKey?'&acl:consumerKey='+encodeURIComponent(cfg.odptKey):'');
-   const r=await fetch(url);if(!r.ok)continue;
+   const r=await odptFetch(url);if(!r.ok)continue;
    (await r.json()).forEach(x=>{info[x['odpt:railway']]=(x['odpt:trainInformationText']||{}).ja||'';});
   }catch(e){}
  }
@@ -677,7 +681,7 @@ async function fetchTrainStatus(){
   return ids.some(x=>x&&x.includes(':JR-East.'));});
  if(needJR&&cfg.odptKey){
   try{
-   const r=await fetch('https://api.odpt.org/api/v4/odpt:Train?odpt:operator=odpt.Operator:JR-East'
+   const r=await odptFetch('https://api.odpt.org/api/v4/odpt:Train?odpt:operator=odpt.Operator:JR-East'
     +'&acl:consumerKey='+encodeURIComponent(cfg.odptKey));
    if(r.ok)(await r.json()).forEach(tr=>{
     const rw=tr['odpt:railway'];if(!rw)return;
@@ -748,7 +752,7 @@ async function nearestNextTrain(){
  const cal=(now.getDay()===0||now.getDay()===6)?'SaturdayHoliday':'Weekday';
  for(const url of urls){
   try{
-   const r=await fetch(url);if(!r.ok)continue;
+   const r=await odptFetch(url);if(!r.ok)continue;
    const deps=[];
    (await r.json()).forEach(tt=>{
     if(!(tt['odpt:calendar']||'').includes(cal))return;
@@ -1216,7 +1220,7 @@ function loadStations(op,useKey){
  try{var cached=JSON.parse(localStorage.getItem('odptStations2_'+op)||'null');
   if(cached&&Object.keys(cached).length){Object.keys(cached).forEach(function(k){stationCoords[k]=[cached[k][0],cached[k][1]];stationNames[k]=cached[k][2]||'';});stationsLoaded[tag]=1;return Promise.resolve();}}catch(e){}
  var url=(useKey?'https://api.odpt.org':'https://api-public.odpt.org')+'/api/v4/odpt:Station?odpt:operator=odpt.Operator:'+op+(useKey?'&acl:consumerKey='+encodeURIComponent(odptKey()):'');
- return fetch(url).then(function(r){if(!r.ok)throw 0;return r.json();}).then(function(j){
+ return odptFetch(url).then(function(r){if(!r.ok)throw 0;return r.json();}).then(function(j){
   var mine={};
   (j||[]).forEach(function(s){if(s['owl:sameAs']&&s['geo:lat']!=null){stationCoords[s['owl:sameAs']]=[s['geo:lat'],s['geo:long']];stationNames[s['owl:sameAs']]=s['dc:title']||'';mine[s['owl:sameAs']]=[s['geo:lat'],s['geo:long'],stationNames[s['owl:sameAs']]];}});
   try{localStorage.setItem('odptStations2_'+op,JSON.stringify(mine));}catch(e){}
@@ -1233,7 +1237,7 @@ function fetchRealTrains(){
  function updateOp(op,useKey){
   loadStations(op,useKey).then(function(){
    var url=(useKey?'https://api.odpt.org':'https://api-public.odpt.org')+'/api/v4/odpt:Train?odpt:operator=odpt.Operator:'+op+(useKey?'&acl:consumerKey='+encodeURIComponent(odptKey()):'');
-   return fetch(url).then(function(r){return r.ok?r.json():[];});
+   return odptFetch(url).then(function(r){return r.ok?r.json():[];});
   }).then(function(j){
    var out=[],now=Date.now();
    (j||[]).forEach(function(tr){
@@ -1262,7 +1266,7 @@ function showTrainInfo(tr){
  railBubble(tr.name+'の時刻表を確認しています…');
  var key=tr.op+'|'+tr.num;
  var got=ttCache[key]?Promise.resolve(ttCache[key]):
-  fetch((tr.op==='Toei'?'https://api-public.odpt.org':'https://api.odpt.org')+'/api/v4/odpt:TrainTimetable?odpt:operator=odpt.Operator:'+tr.op+'&odpt:trainNumber='+encodeURIComponent(tr.num)+(tr.op==='Toei'?'':'&acl:consumerKey='+encodeURIComponent(odptKey())))
+  odptFetch((tr.op==='Toei'?'https://api-public.odpt.org':'https://api.odpt.org')+'/api/v4/odpt:TrainTimetable?odpt:operator=odpt.Operator:'+tr.op+'&odpt:trainNumber='+encodeURIComponent(tr.num)+(tr.op==='Toei'?'':'&acl:consumerKey='+encodeURIComponent(odptKey())))
   .then(function(r){return r.ok?r.json():[];}).then(function(j){ttCache[key]=j||[];return ttCache[key];}).catch(function(){return[];});
  got.then(function(list){
   var dow=new Date().getDay(),want=(dow===0||dow===6)?'SaturdayHoliday':'Weekday';
@@ -1291,7 +1295,7 @@ function showStationInfo(stationId){
  var cal=(now.getDay()===0||now.getDay()===6)?'SaturdayHoliday':'Weekday';
  var tryUrl=function(i){
   if(i>=urls.length){railBubble(stationName(stationId)+'駅の時刻表を取得できませんでした。');return;}
-  fetch(urls[i]).then(function(r){return r.ok?r.json():[];}).then(function(list){
+  odptFetch(urls[i]).then(function(r){return r.ok?r.json():[];}).then(function(list){
    var deps=[];
    (list||[]).forEach(function(tt){
     if((tt['odpt:calendar']||'').indexOf(cal)<0)return;
@@ -1394,7 +1398,7 @@ function fetchTimetable(tr){
  var key=tr.op+'|'+tr.num;
  if(!tr.num||ttCache[key]||ttPending[key])return;
  ttPending[key]=1;
- fetch((tr.op==='Toei'?'https://api-public.odpt.org':'https://api.odpt.org')+'/api/v4/odpt:TrainTimetable?odpt:operator=odpt.Operator:'+tr.op+'&odpt:trainNumber='+encodeURIComponent(tr.num)+(tr.op==='Toei'?'':'&acl:consumerKey='+encodeURIComponent(odptKey())))
+ odptFetch((tr.op==='Toei'?'https://api-public.odpt.org':'https://api.odpt.org')+'/api/v4/odpt:TrainTimetable?odpt:operator=odpt.Operator:'+tr.op+'&odpt:trainNumber='+encodeURIComponent(tr.num)+(tr.op==='Toei'?'':'&acl:consumerKey='+encodeURIComponent(odptKey())))
   .then(function(r){return r.ok?r.json():[];})
   .then(function(j){ttCache[key]=j||[];delete ttPending[key];})
   .catch(function(){ttCache[key]=[];delete ttPending[key];});
