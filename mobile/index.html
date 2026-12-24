@@ -83,7 +83,7 @@ button:active{background:#e8f2fb}
 #alignMenu{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom));z-index:95;background:#fff;border:1px solid #cfe3ee;border-radius:16px;box-shadow:0 8px 30px rgba(0,0,0,.2);padding:10px;display:none;gap:6px;align-items:center}
 #alignMenu button{flex:none;padding:10px 12px;font-size:14px;border-radius:12px}
 </style></head><body>
-<div id="ver" style="position:absolute;left:8px;bottom:calc(128px + env(safe-area-inset-bottom));font-size:10px;color:#89a;z-index:11;padding:8px;user-select:none;-webkit-user-select:none">v87</div>
+<div id="ver" style="position:absolute;left:8px;bottom:calc(128px + env(safe-area-inset-bottom));font-size:10px;color:#89a;z-index:11;padding:8px;user-select:none;-webkit-user-select:none">v88</div>
 <div id="mapfallback" style="position:absolute;inset:0;opacity:.45;background-repeat:no-repeat;background-position:center;background-size:cover;"></div>
 <div id="mapbg"></div>
 <div id="rainbg" style="position:absolute;inset:0;opacity:.65;pointer-events:none"></div>
@@ -166,6 +166,7 @@ button:active{background:#e8f2fb}
 <div id="chatLog"></div>
 <div id="chatRow"><button id="chatMic" type="button" title="音声入力">🎤</button><input id="chatInput" type="text" placeholder="例：大宮公園に行きたい／電車を見せて"><button id="chatSend" type="button">送信</button></div>
 </div>
+<div id="nextTrainChip" style="position:absolute;left:10px;bottom:calc(150px + env(safe-area-inset-bottom));z-index:11;background:rgba(255,255,255,.94);border:1px solid #cfe3ee;border-radius:999px;padding:7px 12px;font-size:13px;display:none;box-shadow:0 2px 10px rgba(0,0,0,.12)"></div>
 <div id="bar">
 <a class="barbtn iconbtn ext" data-icon="💬" title="チャット" id="btnChat" href="https://muse.ai">チャット</a>
 <a class="barbtn iconbtn ext" data-icon="🚉" title="通勤情報（サイトへ）" id="btnTrain" href="https://transit.yahoo.co.jp/diainfo/area/4">通勤情報</a>
@@ -210,8 +211,8 @@ let bubbleTimer=null;
  }).observe(b,{childList:true,characterData:true,subtree:true});
  addEventListener('resize',placeInfo);
 })();
-if(new URLSearchParams(location.search).has('resetpos')){cfg.pillPos={};save();history.replaceState(null,'',location.pathname+'?v=87');}
-function resetPositions(){cfg.pillPos={};save();location.href=location.pathname+'?v=87';}
+if(new URLSearchParams(location.search).has('resetpos')){cfg.pillPos={};save();history.replaceState(null,'',location.pathname+'?v=88');}
+function resetPositions(){cfg.pillPos={};save();location.href=location.pathname+'?v=88';}
 let x=innerWidth-200,y=innerHeight*0.45,vx=-1,vy=0.3,target=null,eyesOpenUntil=0,nextOpen=Date.now()+5000,drag=null,moved=false,lastTap=0;
 const char=$('char');
 function applyChar(){char.style.display=cfg.charVisible===false?'none':'block';char.style.width=(170*cfg.size/100)+'px';const k=cfg.char==='dolphin'?'blink':cfg.char;if(char.dataset.k!==k){char.dataset.k=k;char.src=IMG[k];}}
@@ -771,6 +772,13 @@ async function greet(){
   +(status?status+'。':'')+(rain?rain+'。':'')+(next?next+'。':'');
 }
 setTimeout(greet,2500);
+async function updateNextChip(){
+ const txt=await nearestNextTrain();
+ const chip=$('nextTrainChip');
+ if(txt&&txt.indexOf('次の電車は')>=0){chip.textContent='🚃 '+txt;chip.style.display='block';}
+}
+setTimeout(updateNextChip,3500);
+setInterval(updateNextChip,60e3);
 setInterval(()=>checkRainApproach(true),15*60e3);
 function showAlignMenu(){var m=$('alignMenu');if(m)m.style.display='flex';}
 function hideAlignMenu(){var m=$('alignMenu');if(m)m.style.display='none';}
@@ -1240,9 +1248,45 @@ function showTrainInfo(tr){
  },true);
 })();
 window.railKeyChanged=function(){stationsLoaded={};if(railOn)fetchRealTrains();};
+var ttPending={};
+function fetchTimetable(tr){
+ var key=tr.op+'|'+tr.num;
+ if(!tr.num||ttCache[key]||ttPending[key])return;
+ ttPending[key]=1;
+ fetch((tr.op==='Toei'?'https://api-public.odpt.org':'https://api.odpt.org')+'/api/v4/odpt:TrainTimetable?odpt:operator=odpt.Operator:'+tr.op+'&odpt:trainNumber='+encodeURIComponent(tr.num)+(tr.op==='Toei'?'':'&acl:consumerKey='+encodeURIComponent(odptKey())))
+  .then(function(r){return r.ok?r.json():[];})
+  .then(function(j){ttCache[key]=j||[];delete ttPending[key];})
+  .catch(function(){ttCache[key]=[];delete ttPending[key];});
+}
+function hmToMs(hm){
+ var p=hm.split(':'),now=new Date();
+ var d=new Date(now.getFullYear(),now.getMonth(),now.getDate(),+p[0],+p[1]);
+ if(d.getTime()-now.getTime()>12*3600e3)d.setDate(d.getDate()-1);
+ if(now.getTime()-d.getTime()>12*3600e3)d.setDate(d.getDate()+1);
+ return d.getTime();
+}
+function timetableFraction(tr){
+ var list=ttCache[tr.op+'|'+tr.num];
+ if(!list||!list.length)return null;
+ var dow=new Date().getDay(),want=(dow===0||dow===6)?'SaturdayHoliday':'Weekday',tt=null;
+ list.forEach(function(x){if(!tt&&(x['odpt:calendar']||'').indexOf(want)>=0)tt=x;});
+ if(!tt)tt=list[0];
+ var objs=tt['odpt:trainTimetableObject']||[],dep=null,arr=null;
+ for(var i=0;i<objs.length;i++){
+  if(objs[i]['odpt:departureStation']===tr.fromId&&objs[i]['odpt:departureTime'])dep=objs[i]['odpt:departureTime'];
+  if(objs[i]['odpt:arrivalStation']===tr.toId&&objs[i]['odpt:arrivalTime'])arr=objs[i]['odpt:arrivalTime'];
+ }
+ if(!dep||!arr)return null;
+ var depMs=hmToMs(dep)+(tr.delay||0)*1000,arrMs=hmToMs(arr)+(tr.delay||0)*1000;
+ if(arrMs<=depMs)return null;
+ var f=(Date.now()-depMs)/(arrMs-depMs);
+ return Math.max(0,Math.min(0.97,f));
+}
 function realTrainPos(tr){
  if(!tr.to)return tr.from;
- var f=Math.min(0.92,(Date.now()-(segStart[tr.seg]||Date.now()))/90000);
+ fetchTimetable(tr);
+ var f=timetableFraction(tr);
+ if(f==null)f=Math.min(0.92,(Date.now()-(segStart[tr.seg]||Date.now()))/90000);
  return[tr.from[0]+(tr.to[0]-tr.from[0])*f,tr.from[1]+(tr.to[1]-tr.from[1])*f];
 }
 
