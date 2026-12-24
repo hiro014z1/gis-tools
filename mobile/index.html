@@ -83,7 +83,7 @@ button:active{background:#e8f2fb}
 #alignMenu{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom));z-index:95;background:#fff;border:1px solid #cfe3ee;border-radius:16px;box-shadow:0 8px 30px rgba(0,0,0,.2);padding:10px;display:none;gap:6px;align-items:center}
 #alignMenu button{flex:none;padding:10px 12px;font-size:14px;border-radius:12px}
 </style></head><body>
-<div id="ver" style="position:absolute;left:8px;bottom:calc(128px + env(safe-area-inset-bottom));font-size:10px;color:#89a;z-index:11;padding:8px;user-select:none;-webkit-user-select:none">v86</div>
+<div id="ver" style="position:absolute;left:8px;bottom:calc(128px + env(safe-area-inset-bottom));font-size:10px;color:#89a;z-index:11;padding:8px;user-select:none;-webkit-user-select:none">v87</div>
 <div id="mapfallback" style="position:absolute;inset:0;opacity:.45;background-repeat:no-repeat;background-position:center;background-size:cover;"></div>
 <div id="mapbg"></div>
 <div id="rainbg" style="position:absolute;inset:0;opacity:.65;pointer-events:none"></div>
@@ -210,8 +210,8 @@ let bubbleTimer=null;
  }).observe(b,{childList:true,characterData:true,subtree:true});
  addEventListener('resize',placeInfo);
 })();
-if(new URLSearchParams(location.search).has('resetpos')){cfg.pillPos={};save();history.replaceState(null,'',location.pathname+'?v=86');}
-function resetPositions(){cfg.pillPos={};save();location.href=location.pathname+'?v=86';}
+if(new URLSearchParams(location.search).has('resetpos')){cfg.pillPos={};save();history.replaceState(null,'',location.pathname+'?v=87');}
+function resetPositions(){cfg.pillPos={};save();location.href=location.pathname+'?v=87';}
 let x=innerWidth-200,y=innerHeight*0.45,vx=-1,vy=0.3,target=null,eyesOpenUntil=0,nextOpen=Date.now()+5000,drag=null,moved=false,lastTap=0;
 const char=$('char');
 function applyChar(){char.style.display=cfg.charVisible===false?'none':'block';char.style.width=(170*cfg.size/100)+'px';const k=cfg.char==='dolphin'?'blink':cfg.char;if(char.dataset.k!==k){char.dataset.k=k;char.src=IMG[k];}}
@@ -379,7 +379,7 @@ $('btnRain').addEventListener('click',e=>{
   if(cfg.lat!=null){e.preventDefault();location.href=rainUrl(cfg.lat,cfg.lon);return;}
   if(navigator.geolocation){e.preventDefault();navigator.geolocation.getCurrentPosition(pos=>{cfg.lat=Math.round(pos.coords.latitude*1000)/1000;cfg.lon=Math.round(pos.coords.longitude*1000)/1000;save();location.href=rainUrl(cfg.lat,cfg.lon);},()=>{location.href='https://www.jma.go.jp/bosai/nowc/';},{timeout:8000,maximumAge:600000});}
 });
-const LINES=['京浜東北線','高崎線','宇都宮線','山手線','中央線','総武線','常磐線','埼京線','湘南新宿ライン','上野東京ライン','日比谷線','銀座線','丸ノ内線','東西線','千代田線','有楽町線','半蔵門線','南北線','副都心線','都営浅草線','都営三田線','都営新宿線','東武東上線','東武スカイツリーライン','西武池袋線','西武新宿線','東急東横線','東急田園都市線','小田急線','京王線','京急線','京成線','つくばエクスプレス','りんかい線','ゆりかもめ'];
+const LINES=['京浜東北線','高崎線','宇都宮線','山手線','中央線','総武線','常磐線','埼京線','湘南新宿ライン','上野東京ライン','日比谷線','銀座線','丸ノ内線','東西線','千代田線','有楽町線','半蔵門線','南北線','副都心線','都営浅草線','都営三田線','都営新宿線','都営大江戸線','東武東上線','東武スカイツリーライン','西武池袋線','西武新宿線','東急東横線','東急田園都市線','小田急線','京王線','京急線','京成線','つくばエクスプレス','りんかい線','ゆりかもめ'];
 const ll=$('lineList');
 LINES.forEach(n=>{const b=document.createElement('button');b.type='button';b.textContent=n;b.style.cssText='flex:none;padding:7px 10px;font-size:13px;border-radius:999px';
  const paint=()=>{const on=cfg.lines.includes(n);b.style.background=on?'#bfe3f7':'#fff';b.style.borderColor=on?'#5aa7d6':'#cfe3ee';};paint();
@@ -636,15 +636,15 @@ $('inGeminiKey').onchange=e=>{cfg.geminiKey=e.target.value.trim();save();$('bubb
 // ---- greeting / train status / rain approach / nearest station ----
 const LINE_IDS={'京浜東北線':'odpt.Railway:JR-East.KeihinTohokuNegishi','高崎線':'odpt.Railway:JR-East.Takasaki',
 '宇都宮線':'odpt.Railway:JR-East.Utsunomiya','山手線':'odpt.Railway:JR-East.Yamanote','中央線':'odpt.Railway:JR-East.ChuoRapid',
-'総武線':'odpt.Railway:JR-East.Sobu','常磐線':'odpt.Railway:JR-East.Joban','埼京線':'odpt.Railway:JR-East.SaikyoKawagoe',
+'総武線':['odpt.Railway:JR-East.ChuoSobuLocal','odpt.Railway:JR-East.SobuRapid'],'常磐線':'odpt.Railway:JR-East.Joban','埼京線':'odpt.Railway:JR-East.SaikyoKawagoe',
 '湘南新宿ライン':'odpt.Railway:JR-East.ShonanShinjuku','上野東京ライン':'odpt.Railway:JR-East.UenoTokyo',
 '日比谷線':'odpt.Railway:TokyoMetro.Hibiya','銀座線':'odpt.Railway:TokyoMetro.Ginza','丸ノ内線':'odpt.Railway:TokyoMetro.Marunouchi',
 '東西線':'odpt.Railway:TokyoMetro.Tozai','千代田線':'odpt.Railway:TokyoMetro.Chiyoda','有楽町線':'odpt.Railway:TokyoMetro.Yurakucho',
 '半蔵門線':'odpt.Railway:TokyoMetro.Hanzomon','南北線':'odpt.Railway:TokyoMetro.Namboku','副都心線':'odpt.Railway:TokyoMetro.Fukutoshin',
-'浅草線':'odpt.Railway:Toei.Asakusa','三田線':'odpt.Railway:Toei.Mita','新宿線':'odpt.Railway:Toei.Shinjuku','大江戸線':'odpt.Railway:Toei.Oedo'};
-let trainStatusCache='',rainForecastCache='';
+'都営浅草線':'odpt.Railway:Toei.Asakusa','都営三田線':'odpt.Railway:Toei.Mita','都営新宿線':'odpt.Railway:Toei.Shinjuku','都営大江戸線':'odpt.Railway:Toei.Oedo'};
+let trainStatusCache='',rainForecastCache='',lastRainAnnounced=0;
 async function fetchTrainStatus(){
- const ops=[['odpt.Operator:Toei',false],['odpt.Operator:TokyoMetro',true],['odpt.Operator:JR-East',true]];
+ const ops=[['odpt.Operator:Toei',false],['odpt.Operator:TokyoMetro',true]];
  const info={};
  for(const [op,useKey] of ops){
   if(useKey&&!cfg.odptKey)continue;
@@ -655,16 +655,45 @@ async function fetchTrainStatus(){
    (await r.json()).forEach(x=>{info[x['odpt:railway']]=(x['odpt:trainInformationText']||{}).ja||'';});
   }catch(e){}
  }
+ // JR East does not publish TrainInformation; estimate from train delay data.
+ const jrDelay={};
+ const needJR=(cfg.lines||[]).some(name=>{
+  const id=LINE_IDS[name];const ids=Array.isArray(id)?id:[id];
+  return ids.some(x=>x&&x.includes(':JR-East.'));});
+ if(needJR&&cfg.odptKey){
+  try{
+   const r=await fetch('https://api.odpt.org/api/v4/odpt:Train?odpt:operator=odpt.Operator:JR-East'
+    +'&acl:consumerKey='+encodeURIComponent(cfg.odptKey));
+   if(r.ok)(await r.json()).forEach(tr=>{
+    const rw=tr['odpt:railway'];if(!rw)return;
+    const d=tr['odpt:delay']||0;
+    const a=jrDelay[rw]||(jrDelay[rw]={count:0,max:0,late:0});
+    a.count++;if(d>a.max)a.max=d;if(d>=300)a.late++;
+   });
+  }catch(e){}
+ }
+ let usedJR=false;
  const parts=(cfg.lines||[]).map(name=>{
   const id=LINE_IDS[name];
   if(!id)return name+'：情報なし';
-  if(!(id in info))return name+'：'+(cfg.odptKey?'情報なし':'KEY未入力のため不明');
-  const txt=info[id];
-  if(!txt||/平常|通常通り|遅れは|遅延は/.test(txt)&&!/見合わせ|遅れています|遅延しています/.test(txt))
+  const ids=Array.isArray(id)?id:[id];
+  if(ids[0].includes(':JR-East.')){
+   usedJR=true;
+   if(!cfg.odptKey)return name+'：KEY未入力のため不明';
+   let count=0,max=0,late=0;
+   ids.forEach(x=>{const a=jrDelay[x];if(a){count+=a.count;max=Math.max(max,a.max);late+=a.late;}});
+   if(!count)return name+'：列車位置データなし';
+   if(max<300)return name+'は大きな遅れなし';
+   return name+'は最大約'+Math.round(max/60)+'分遅れの列車が'+late+'本';
+  }
+  const found=ids.filter(x=>x in info);
+  if(!found.length)return name+'：'+((cfg.odptKey||ids[0].includes(':Toei.'))?'情報なし':'KEY未入力のため不明');
+  const txt=info[found[0]];
+  if(!txt||(/平常|通常通り|遅れは|遅延は/.test(txt)&&!/見合わせ|遅れています|遅延しています/.test(txt)))
    return name+'は平常運転';
   return name+'：'+txt;
  });
- trainStatusCache=parts.join('。');
+ trainStatusCache=parts.join('。')+(usedJR?'（JRは列車の遅れから推定）':'');
  return trainStatusCache;
 }
 function hereLatLon(){return (cfg.lat!=null&&cfg.lon!=null)?[cfg.lat,cfg.lon]:[35.855,139.655];}
@@ -682,7 +711,7 @@ async function checkRainApproach(announce){
   if(firstRain){
    const min=Math.max(1,Math.round((firstRain-now)/60000));
    rainForecastCache='約'+min+'分後に雨が降りそうです';
-   if(announce)$('bubble').textContent='☔ '+rainForecastCache+'。傘の準備をどうぞ。';
+   if(announce&&Math.abs(firstRain-lastRainAnnounced)>30*60e3){lastRainAnnounced=firstRain;$('bubble').textContent='☔ '+rainForecastCache+'。傘の準備をどうぞ。';}
   }else rainForecastCache='この先2時間、雨の心配はなさそうです';
  }catch(e){}
  return rainForecastCache;
@@ -696,7 +725,7 @@ async function nearestNextTrain(){
     if(!best||d<best.d)best={id:id,name:v[2]||id.split('.').pop(),d:d};});
   }catch(e){}
  });
- if(!best)return '最寄り駅の情報がまだありません（鉄道表示を一度ONにすると駅を覚えます）';
+ if(!best||best.d>2.5)return '近くに覚えている駅がありません（鉄道表示を一度ONにすると駅を覚えます）';
  const urls=['https://api-public.odpt.org/api/v4/odpt:StationTimetable?odpt:station='+encodeURIComponent(best.id)];
  if(cfg.odptKey)urls.push('https://api.odpt.org/api/v4/odpt:StationTimetable?odpt:station='+encodeURIComponent(best.id)
   +'&acl:consumerKey='+encodeURIComponent(cfg.odptKey));
@@ -710,8 +739,8 @@ async function nearestNextTrain(){
     if(!(tt['odpt:calendar']||'').includes(cal))return;
     (tt['odpt:stationTimetableObject']||[]).forEach(o=>{
      const t=o['odpt:departureTime'];if(!t)return;
-     const [h,m]=t.split(':').map(Number);let dm=h*60+m;if(dm<180)dm+=1440;
-     if(dm>=nowMin)deps.push({t:t,dm:dm,dest:(o['odpt:destinationStation']||[])[0]||''});
+     const [h,m]=t.split(':').map(Number);let dm=h*60+m;if(dm<nowMin)dm+=1440;
+     if(dm<nowMin+720)deps.push({t:t,dm:dm,dest:(o['odpt:destinationStation']||[])[0]||''});
     });
    });
    if(deps.length){
@@ -734,7 +763,9 @@ function situationText(){
 async function greet(){
  const h=new Date().getHours();
  const hello=h<5?'こんばんは':h<11?'おはようございます':h<18?'こんにちは':'こんばんは';
+ const bubbleBefore=$('bubble').textContent;
  const [status,rain,next]=await Promise.all([fetchTrainStatus(),checkRainApproach(false),nearestNextTrain()]);
+ if($('bubble').textContent!==bubbleBefore)return;
  const w=$('weather')?$('weather').textContent:'';
  $('bubble').textContent=hello+'。'+(w&&!w.includes('…')?w+'。':'')
   +(status?status+'。':'')+(rain?rain+'。':'')+(next?next+'。':'');
