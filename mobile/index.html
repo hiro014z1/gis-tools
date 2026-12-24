@@ -83,7 +83,7 @@ button:active{background:#e8f2fb}
 #alignMenu{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom));z-index:95;background:#fff;border:1px solid #cfe3ee;border-radius:16px;box-shadow:0 8px 30px rgba(0,0,0,.2);padding:10px;display:none;gap:6px;align-items:center}
 #alignMenu button{flex:none;padding:10px 12px;font-size:14px;border-radius:12px}
 </style></head><body>
-<div id="ver" style="position:absolute;left:8px;bottom:calc(128px + env(safe-area-inset-bottom));font-size:10px;color:#89a;z-index:11;padding:8px;user-select:none;-webkit-user-select:none">v99</div>
+<div id="ver" style="position:absolute;left:8px;bottom:calc(128px + env(safe-area-inset-bottom));font-size:10px;color:#89a;z-index:11;padding:8px;user-select:none;-webkit-user-select:none">v100</div>
 <div id="mapfallback" style="position:absolute;inset:0;opacity:.45;background-repeat:no-repeat;background-position:center;background-size:cover;"></div>
 <div id="mapbg"></div>
 <div id="rainbg" style="position:absolute;inset:0;opacity:.65;pointer-events:none"></div>
@@ -211,8 +211,8 @@ let bubbleTimer=null;
  }).observe(b,{childList:true,characterData:true,subtree:true});
  addEventListener('resize',placeInfo);
 })();
-if(new URLSearchParams(location.search).has('resetpos')){cfg.pillPos={};save();history.replaceState(null,'',location.pathname+'?v=99');}
-function resetPositions(){cfg.pillPos={};save();location.href=location.pathname+'?v=99';}
+if(new URLSearchParams(location.search).has('resetpos')){cfg.pillPos={};save();history.replaceState(null,'',location.pathname+'?v=100');}
+function resetPositions(){cfg.pillPos={};save();location.href=location.pathname+'?v=100';}
 let x=innerWidth-200,y=innerHeight*0.45,vx=-1,vy=0.3,target=null,eyesOpenUntil=0,nextOpen=Date.now()+5000,drag=null,moved=false,lastTap=0;
 const char=$('char');
 function applyChar(){char.style.display=cfg.charVisible===false?'none':'block';char.style.width=(170*cfg.size/100)+'px';const k=cfg.char==='dolphin'?'blink':cfg.char;if(char.dataset.k!==k){char.dataset.k=k;char.src=IMG[k];}}
@@ -1020,6 +1020,7 @@ function parseRailWays(list){
   var name=(w.name||'').replace(/^JR/,'')||'鉄道';
   railWays.push({name:name,color:railColor(w.name||''),pts:w.pts});
  });}
+var n02Lines=null,n02LinesLoading=false;
 function fetchRail(){
  if(!railOn||!center)return;
  if(z<13){railBubble('鉄道表示は、地図をもう少し拡大してから使ってください。');return;}
@@ -1027,49 +1028,32 @@ function fetchRail(){
  if(key===railFetchKey&&railWays.length)return;
  railFetchKey=key;
  var btn=document.getElementById('btnRail');
- var cached=null;
- try{cached=JSON.parse(localStorage.getItem('railWays_'+key)||'null');}catch(e){}
- if(cached&&cached.length){parseRailWays(cached);draw();}
- else{railBubble('表示中の範囲の鉄道を取得しています…');}
- if(btn)btn.textContent='🚃 取得中…';
- var q='[out:json][timeout:20];way["railway"~"^(rail|subway|light_rail|tram|monorail|narrow_gauge)$"]["service"!~"^(yard|siding|spur|crossover)$"]('+bb.join(',')+');out geom;';
- function done(list){
-  if(!railOn)return;railRetried=false;
-  try{var slim=list.map(function(w){return{name:w.name,pts:w.pts.map(function(pt){return[+pt[0].toFixed(5),+pt[1].toFixed(5)];})};});
-   localStorage.setItem('railWays_'+key,JSON.stringify(slim));}catch(e){}
+ function apply(){
+  var list=[];
+  n02Lines.forEach(function(L){
+   var pts=L[1],inside=false;
+   for(var i=0;i<pts.length;i++){if(pts[i][0]>=bb[0]&&pts[i][0]<=bb[2]&&pts[i][1]>=bb[1]&&pts[i][1]<=bb[3]){inside=true;break;}}
+   if(inside)list.push({name:L[0],pts:pts});
+  });
   parseRailWays(list);
   if(btn)btn.textContent='🚃 鉄道を消す';
-  if(railWays.length){var names={};railWays.forEach(function(w){names[w.name]=1;});
-   railBubble(odptKey()?'鉄道を表示しました（JR・地下鉄は実際の電車、私鉄はイメージ）':'鉄道を表示しました（KEY未入力のためJR・メトロはイメージ）');}
-  else railBubble('この範囲では鉄道が見つかりませんでした。');
-  draw();}
- var railRetried=false;
- function fail(){if(!railRetried&&railOn){railRetried=true;railFetchKey='';setTimeout(fetchRail,3000);return;}railFetchKey='';if(btn)btn.textContent='🚃 鉄道を消す';
-  railBubble('鉄道データを取得できませんでした。少し待って、鉄道を消してからもう一度表示してみてください。');}
- fetch('https://overpass-api.de/api/interpreter',{method:'POST',
-  headers:{'Content-Type':'application/x-www-form-urlencoded'},
-  body:'data='+encodeURIComponent(q),signal:(function(){try{var c=new AbortController();setTimeout(function(){c.abort();},25000);return c.signal;}catch(e){return undefined;}})()})
- .then(function(r){if(!r.ok)throw 0;return r.json();})
- .then(function(j){done((j.elements||[]).map(function(e){return{name:(e.tags&&e.tags.name)||'',
-   pts:(e.geometry||[]).map(function(g){return[g.lat,g.lon];})};}));})
- .catch(function(){
-  // fallback: OSM map API (XML)
-  fetch('https://api.openstreetmap.org/api/0.6/map?bbox='+bb[1]+','+bb[0]+','+bb[3]+','+bb[2])
-  .then(function(r){if(!r.ok)throw 0;return r.text();})
-  .then(function(txt){
-   var doc=new DOMParser().parseFromString(txt,'text/xml'),nodes={},list=[];
-   var ns=doc.getElementsByTagName('node');
-   for(var i=0;i<ns.length;i++)nodes[ns[i].getAttribute('id')]=[parseFloat(ns[i].getAttribute('lat')),parseFloat(ns[i].getAttribute('lon'))];
-   var ws=doc.getElementsByTagName('way');
-   for(var k=0;k<ws.length;k++){var tags={},tg=ws[k].getElementsByTagName('tag');
-    for(var m=0;m<tg.length;m++)tags[tg[m].getAttribute('k')]=tg[m].getAttribute('v');
-    if(!/^(rail|subway|light_rail|tram|monorail|narrow_gauge)$/.test(tags.railway||''))continue;
-    if(/^(yard|siding|spur|crossover)$/.test(tags.service||''))continue;
-    var pts=[],nd=ws[k].getElementsByTagName('nd');
-    for(var s2=0;s2<nd.length;s2++){var pt=nodes[nd[s2].getAttribute('ref')];if(pt)pts.push(pt);}
-    list.push({name:tags.name||'',pts:pts});}
-   done(list);})
-  .catch(fail);});
+  railBubble(railWays.length
+   ?(odptKey()?'鉄道を表示しました（JR・地下鉄は実際の電車、私鉄はイメージ）':'鉄道を表示しました（KEY未入力のためJR・メトロはイメージ）')
+   :'この範囲では鉄道が見つかりませんでした。');
+  draw();
+ }
+ if(n02Lines){apply();return;}
+ if(btn)btn.textContent='🚃 取得中…';
+ railBubble('表示中の範囲の鉄道を取得しています…');
+ if(n02LinesLoading)return;
+ n02LinesLoading=true;
+ fetch('lines.json').then(function(r){return r.json();}).then(function(j){
+  n02Lines=j;n02LinesLoading=false;railFetchKey='';fetchRail();
+ }).catch(function(){
+  n02LinesLoading=false;railFetchKey='';
+  if(btn)btn.textContent='🚃 鉄道を消す';
+  railBubble('鉄道データを取得できませんでした。少し待って、鉄道を消してからもう一度表示してみてください。');
+ });
 }
 var osmStations=[],osmStKey='',osmStTimer=null;
 function fetchOsmStations(){
