@@ -83,7 +83,7 @@ button:active{background:#e8f2fb}
 #alignMenu{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom));z-index:95;background:#fff;border:1px solid #cfe3ee;border-radius:16px;box-shadow:0 8px 30px rgba(0,0,0,.2);padding:10px;display:none;gap:6px;align-items:center}
 #alignMenu button{flex:none;padding:10px 12px;font-size:14px;border-radius:12px}
 </style></head><body>
-<div id="ver" style="position:absolute;left:8px;bottom:calc(128px + env(safe-area-inset-bottom));font-size:10px;color:#89a;z-index:11;padding:8px;user-select:none;-webkit-user-select:none">v90</div>
+<div id="ver" style="position:absolute;left:8px;bottom:calc(128px + env(safe-area-inset-bottom));font-size:10px;color:#89a;z-index:11;padding:8px;user-select:none;-webkit-user-select:none">v91</div>
 <div id="mapfallback" style="position:absolute;inset:0;opacity:.45;background-repeat:no-repeat;background-position:center;background-size:cover;"></div>
 <div id="mapbg"></div>
 <div id="rainbg" style="position:absolute;inset:0;opacity:.65;pointer-events:none"></div>
@@ -211,8 +211,8 @@ let bubbleTimer=null;
  }).observe(b,{childList:true,characterData:true,subtree:true});
  addEventListener('resize',placeInfo);
 })();
-if(new URLSearchParams(location.search).has('resetpos')){cfg.pillPos={};save();history.replaceState(null,'',location.pathname+'?v=90');}
-function resetPositions(){cfg.pillPos={};save();location.href=location.pathname+'?v=90';}
+if(new URLSearchParams(location.search).has('resetpos')){cfg.pillPos={};save();history.replaceState(null,'',location.pathname+'?v=91');}
+function resetPositions(){cfg.pillPos={};save();location.href=location.pathname+'?v=91';}
 let x=innerWidth-200,y=innerHeight*0.45,vx=-1,vy=0.3,target=null,eyesOpenUntil=0,nextOpen=Date.now()+5000,drag=null,moved=false,lastTap=0;
 const char=$('char');
 function applyChar(){char.style.display=cfg.charVisible===false?'none':'block';char.style.width=(170*cfg.size/100)+'px';const k=cfg.char==='dolphin'?'blink':cfg.char;if(char.dataset.k!==k){char.dataset.k=k;char.src=IMG[k];}}
@@ -1053,12 +1053,29 @@ function fetchRail(){
    done(list);})
   .catch(fail);});
 }
+function stationMarksHtml(cx,cy,W,H){
+ var html='';
+ var stSeen={},stCount=0;
+ Object.keys(stationCoords).forEach(function(id){
+  if(stCount>=80)return;
+  var q=xyToScreen(stationCoords[id][0],stationCoords[id][1],cx,cy,W,H);
+  if(q[0]<0||q[0]>W||q[1]<0||q[1]>H)return;
+  var nm=stationNames[id]||'';
+  var key=nm+'|'+Math.round(q[0]/24)+'|'+Math.round(q[1]/24);
+  if(stSeen[key])return;stSeen[key]=1;stCount++;
+  html+='<g><circle cx="'+q[0].toFixed(1)+'" cy="'+q[1].toFixed(1)+'" r="10" fill="#ffffff" stroke="#37474f" stroke-width="2.5"/>'
+   +'<text x="'+q[0].toFixed(1)+'" y="'+(q[1]+4).toFixed(1)+'" font-size="11" text-anchor="middle">🚉</text>'
+   +(nm?'<text x="'+(q[0]+13).toFixed(1)+'" y="'+(q[1]+4).toFixed(1)+'" font-size="11" font-weight="700" fill="#37474f" stroke="#ffffff" stroke-width="3" paint-order="stroke">'+nm+'</text>':'')
+   +'</g>';
+ });
+ return html;
+}
 var railDrawParams=null;
 function drawRail(cx,cy,W,H){railDrawParams=[cx,cy,W,H];
  var svg=document.getElementById('railSvg');if(!svg)return;
  svg.setAttribute('viewBox','0 0 '+W+' '+H);svg.setAttribute('width',W);svg.setAttribute('height',H);
  railScreen=[];
- if(!railOn){svg.innerHTML='';return;}
+ if(!railOn){svg.innerHTML=stationMarksHtml(cx,cy,W,H);return;}
  var html='',labeled={};
  railWays.forEach(function(w,idx){
   var pts=w.pts.map(function(pt){return xyToScreen(pt[0],pt[1],cx,cy,W,H);});
@@ -1091,20 +1108,7 @@ function drawRail(cx,cy,W,H){railDrawParams=[cx,cy,W,H];
   html+='<circle cx="'+a[0].toFixed(1)+'" cy="'+a[1].toFixed(1)+'" r="5" fill="#ffffff" stroke="'+tr.color+'" stroke-width="2.5"/>';
   html+='<circle cx="'+b[0].toFixed(1)+'" cy="'+b[1].toFixed(1)+'" r="5" fill="#ffffff" stroke="'+tr.color+'" stroke-width="2.5"/>';
  });
- // station marks: tap targets for departure times
- var stSeen={},stCount=0;
- Object.keys(stationCoords).forEach(function(id){
-  if(stCount>=80)return;
-  var q=xyToScreen(stationCoords[id][0],stationCoords[id][1],cx,cy,W,H);
-  if(q[0]<0||q[0]>W||q[1]<0||q[1]>H)return;
-  var nm=stationNames[id]||'';
-  var key=nm+'|'+Math.round(q[0]/24)+'|'+Math.round(q[1]/24);
-  if(stSeen[key])return;stSeen[key]=1;stCount++;
-  html+='<g><circle cx="'+q[0].toFixed(1)+'" cy="'+q[1].toFixed(1)+'" r="10" fill="#ffffff" stroke="#37474f" stroke-width="2.5"/>'
-   +'<text x="'+q[0].toFixed(1)+'" y="'+(q[1]+4).toFixed(1)+'" font-size="11" text-anchor="middle">🚉</text>'
-   +(nm?'<text x="'+(q[0]+13).toFixed(1)+'" y="'+(q[1]+4).toFixed(1)+'" font-size="11" font-weight="700" fill="#37474f" stroke="#ffffff" stroke-width="3" paint-order="stroke">'+nm+'</text>':'')
-   +'</g>';
- });
+ html+=stationMarksHtml(cx,cy,W,H);
  visibleReal=[];
  realTrains.forEach(function(tr,idx){
   var pos=realTrainPos(tr),q=xyToScreen(pos[0],pos[1],cx,cy,W,H);
@@ -1274,7 +1278,7 @@ function showStationInfo(stationId){
  var downPos=null;
  document.addEventListener('pointerdown',function(e){downPos=[e.clientX,e.clientY];},true);
  document.addEventListener('pointerup',function(e){
-  if(!railOn||!railDrawParams)return;
+  if(!railDrawParams)return;
   if(downPos&&Math.hypot(e.clientX-downPos[0],e.clientY-downPos[1])>8)return;
   if(e.target.closest&&e.target.closest('button,a,#settings,#sidePanel,#outing,input,select,label'))return;
   var cx=railDrawParams[0],cy=railDrawParams[1],W=railDrawParams[2],H=railDrawParams[3];
@@ -1300,10 +1304,16 @@ function showStationInfo(stationId){
    var q=railPointAt(w,phase),d=Math.hypot(e.clientX-q[0],e.clientY-q[1]);
    if(d<hitD){hitD=d;hit=w;}
   });
-  if(hit)railBubble((hit.name||'この路線')+'のマークはイメージ表示です。'+(odptKey()?'実際の電車データがない路線です。':'設定にKEYを入れると、JR・東京メトロは実際の電車になり、次の駅の到着時刻も出ます。'));
+  if(hit&&railOn)railBubble((hit.name||'この路線')+'のマークはイメージ表示です。'+(odptKey()?'実際の電車データがない路線です。':'設定にKEYを入れると、JR・東京メトロは実際の電車になり、次の駅の到着時刻も出ます。'));
  },true);
 })();
-window.railKeyChanged=function(){stationsLoaded={};if(railOn)fetchRealTrains();};
+window.railKeyChanged=function(){stationsLoaded={};loadAllStations();if(railOn)fetchRealTrains();};
+function loadAllStations(){
+ loadStations('Toei',false).then(function(){draw();});
+ if(odptKey()){loadStations('TokyoMetro',true).then(function(){draw();});
+  loadStations('JR-East',true).then(function(){draw();});}
+}
+loadAllStations();
 var ttPending={};
 function fetchTimetable(tr){
  var key=tr.op+'|'+tr.num;
