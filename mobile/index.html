@@ -83,7 +83,7 @@ button:active{background:#e8f2fb}
 #alignMenu{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom));z-index:95;background:#fff;border:1px solid #cfe3ee;border-radius:16px;box-shadow:0 8px 30px rgba(0,0,0,.2);padding:10px;display:none;gap:6px;align-items:center}
 #alignMenu button{flex:none;padding:10px 12px;font-size:14px;border-radius:12px}
 </style></head><body>
-<div id="ver" style="position:absolute;left:8px;bottom:calc(128px + env(safe-area-inset-bottom));font-size:10px;color:#89a;z-index:11;padding:8px;user-select:none;-webkit-user-select:none">v84</div>
+<div id="ver" style="position:absolute;left:8px;bottom:calc(128px + env(safe-area-inset-bottom));font-size:10px;color:#89a;z-index:11;padding:8px;user-select:none;-webkit-user-select:none">v85</div>
 <div id="mapfallback" style="position:absolute;inset:0;opacity:.45;background-repeat:no-repeat;background-position:center;background-size:cover;"></div>
 <div id="mapbg"></div>
 <div id="rainbg" style="position:absolute;inset:0;opacity:.65;pointer-events:none"></div>
@@ -210,8 +210,8 @@ let bubbleTimer=null;
  }).observe(b,{childList:true,characterData:true,subtree:true});
  addEventListener('resize',placeInfo);
 })();
-if(new URLSearchParams(location.search).has('resetpos')){cfg.pillPos={};save();history.replaceState(null,'',location.pathname+'?v=84');}
-function resetPositions(){cfg.pillPos={};save();location.href=location.pathname+'?v=84';}
+if(new URLSearchParams(location.search).has('resetpos')){cfg.pillPos={};save();history.replaceState(null,'',location.pathname+'?v=85');}
+function resetPositions(){cfg.pillPos={};save();location.href=location.pathname+'?v=85';}
 let x=innerWidth-200,y=innerHeight*0.45,vx=-1,vy=0.3,target=null,eyesOpenUntil=0,nextOpen=Date.now()+5000,drag=null,moved=false,lastTap=0;
 const char=$('char');
 function applyChar(){char.style.display=cfg.charVisible===false?'none':'block';char.style.width=(170*cfg.size/100)+'px';const k=cfg.char==='dolphin'?'blink':cfg.char;if(char.dataset.k!==k){char.dataset.k=k;char.src=IMG[k];}}
@@ -506,7 +506,7 @@ async function sendChat(){
  inp.value='';addChat('me',msg);
  if(!cfg.geminiKey){addChat('ai','設定にGemini APIキーを入れるとチャットできます。⚙設定からどうぞ。');return;}
  const wait=addChat('ai','考えています…');
- const sys='あなたはイルカ型ウィジェットのアシスタントです。日本語で短く返事してください。'
+ const sys='あなたはイルカ型ウィジェットのアシスタントです。現在の状況: '+situationText()+'。'日本語で短く返事してください。'
   +'ユーザーの依頼がウィジェット操作なら action を付けてください。'
   +'actionの種類: outing{dest,mode:foot|bike|car|transit}, rail{on:true/false}, rain{on:true/false}, '
   +'align{dir:top|bottom|left|right}, commute{from,to}, fontsize{delta:数値}, locate{}, settings{}, none{}。'
@@ -615,6 +615,115 @@ $('chatInput').addEventListener('keydown',e=>{if(e.key==='Enter')sendChat();});
 $('chatClose').onclick=()=>{$('chatPanel').style.display='none';};
 $('inGeminiKey').value=cfg.geminiKey||'';
 $('inGeminiKey').onchange=e=>{cfg.geminiKey=e.target.value.trim();save();$('bubble').textContent=cfg.geminiKey?'Geminiキーを保存しました。イルカをタップして話しかけてください。':'Geminiキーを消しました。';};
+
+// ---- greeting / train status / rain approach / nearest station ----
+const LINE_IDS={'京浜東北線':'odpt.Railway:JR-East.KeihinTohokuNegishi','高崎線':'odpt.Railway:JR-East.Takasaki',
+'宇都宮線':'odpt.Railway:JR-East.Utsunomiya','山手線':'odpt.Railway:JR-East.Yamanote','中央線':'odpt.Railway:JR-East.ChuoRapid',
+'総武線':'odpt.Railway:JR-East.Sobu','常磐線':'odpt.Railway:JR-East.Joban','埼京線':'odpt.Railway:JR-East.SaikyoKawagoe',
+'湘南新宿ライン':'odpt.Railway:JR-East.ShonanShinjuku','上野東京ライン':'odpt.Railway:JR-East.UenoTokyo',
+'日比谷線':'odpt.Railway:TokyoMetro.Hibiya','銀座線':'odpt.Railway:TokyoMetro.Ginza','丸ノ内線':'odpt.Railway:TokyoMetro.Marunouchi',
+'東西線':'odpt.Railway:TokyoMetro.Tozai','千代田線':'odpt.Railway:TokyoMetro.Chiyoda','有楽町線':'odpt.Railway:TokyoMetro.Yurakucho',
+'半蔵門線':'odpt.Railway:TokyoMetro.Hanzomon','南北線':'odpt.Railway:TokyoMetro.Namboku','副都心線':'odpt.Railway:TokyoMetro.Fukutoshin',
+'浅草線':'odpt.Railway:Toei.Asakusa','三田線':'odpt.Railway:Toei.Mita','新宿線':'odpt.Railway:Toei.Shinjuku','大江戸線':'odpt.Railway:Toei.Oedo'};
+let trainStatusCache='',rainForecastCache='';
+async function fetchTrainStatus(){
+ const ops=[['odpt.Operator:Toei',false],['odpt.Operator:TokyoMetro',true],['odpt.Operator:JR-East',true]];
+ const info={};
+ for(const [op,useKey] of ops){
+  if(useKey&&!cfg.odptKey)continue;
+  try{
+   const url=(useKey?'https://api.odpt.org':'https://api-public.odpt.org')+'/api/v4/odpt:TrainInformation?odpt:operator='+op
+    +(useKey?'&acl:consumerKey='+encodeURIComponent(cfg.odptKey):'');
+   const r=await fetch(url);if(!r.ok)continue;
+   (await r.json()).forEach(x=>{info[x['odpt:railway']]=(x['odpt:trainInformationText']||{}).ja||'';});
+  }catch(e){}
+ }
+ const parts=(cfg.lines||[]).map(name=>{
+  const id=LINE_IDS[name];
+  if(!id)return name+'：情報なし';
+  if(!(id in info))return name+'：'+(cfg.odptKey?'情報なし':'KEY未入力のため不明');
+  const txt=info[id];
+  if(!txt||/平常|通常通り|遅れは|遅延は/.test(txt)&&!/見合わせ|遅れています|遅延しています/.test(txt))
+   return name+'は平常運転';
+  return name+'：'+txt;
+ });
+ trainStatusCache=parts.join('。');
+ return trainStatusCache;
+}
+function hereLatLon(){return (cfg.lat!=null&&cfg.lon!=null)?[cfg.lat,cfg.lon]:[35.855,139.655];}
+async function checkRainApproach(announce){
+ try{
+  const [lat,lon]=hereLatLon();
+  const r=await fetch('https://api.open-meteo.com/v1/forecast?latitude='+lat+'&longitude='+lon
+   +'&minutely_15=precipitation&forecast_days=1&timezone=Asia%2FTokyo');
+  const j=await r.json(),times=j.minutely_15.time,vals=j.minutely_15.precipitation;
+  const now=Date.now();let firstRain=null;
+  for(let i=0;i<times.length;i++){
+   const tt=new Date(times[i]+'+09:00').getTime();
+   if(tt>now&&tt<now+2*3600e3&&vals[i]>=0.1){firstRain=tt;break;}
+  }
+  if(firstRain){
+   const min=Math.max(1,Math.round((firstRain-now)/60000));
+   rainForecastCache='約'+min+'分後に雨が降りそうです';
+   if(announce)$('bubble').textContent='☔ '+rainForecastCache+'。傘の準備をどうぞ。';
+  }else rainForecastCache='この先2時間、雨の心配はなさそうです';
+ }catch(e){}
+ return rainForecastCache;
+}
+async function nearestNextTrain(){
+ const [lat,lon]=hereLatLon();let best=null;
+ ['odptStations2_Toei','odptStations2_TokyoMetro','odptStations2_JR-East'].forEach(k=>{
+  try{const m=JSON.parse(localStorage.getItem(k)||'{}');
+   Object.keys(m).forEach(id=>{const v=m[id];
+    const d=Math.hypot((v[0]-lat)*111,(v[1]-lon)*91);
+    if(!best||d<best.d)best={id:id,name:v[2]||id.split('.').pop(),d:d};});
+  }catch(e){}
+ });
+ if(!best)return '最寄り駅の情報がまだありません（鉄道表示を一度ONにすると駅を覚えます）';
+ const urls=['https://api-public.odpt.org/api/v4/odpt:StationTimetable?odpt:station='+encodeURIComponent(best.id)];
+ if(cfg.odptKey)urls.push('https://api.odpt.org/api/v4/odpt:StationTimetable?odpt:station='+encodeURIComponent(best.id)
+  +'&acl:consumerKey='+encodeURIComponent(cfg.odptKey));
+ const now=new Date(),nowMin=now.getHours()*60+now.getMinutes();
+ const cal=(now.getDay()===0||now.getDay()===6)?'SaturdayHoliday':'Weekday';
+ for(const url of urls){
+  try{
+   const r=await fetch(url);if(!r.ok)continue;
+   const deps=[];
+   (await r.json()).forEach(tt=>{
+    if(!(tt['odpt:calendar']||'').includes(cal))return;
+    (tt['odpt:stationTimetableObject']||[]).forEach(o=>{
+     const t=o['odpt:departureTime'];if(!t)return;
+     const [h,m]=t.split(':').map(Number);let dm=h*60+m;if(dm<180)dm+=1440;
+     if(dm>=nowMin)deps.push({t:t,dm:dm,dest:(o['odpt:destinationStation']||[])[0]||''});
+    });
+   });
+   if(deps.length){
+    deps.sort((a,b)=>a.dm-b.dm);
+    const n=deps[0];
+    return '最寄りは'+best.name+'（約'+best.d.toFixed(1)+'km）、次の電車は'+n.t+'発'
+     +(n.dest?'（'+n.dest.split('.').pop()+'方面）':'');
+   }
+  }catch(e){}
+ }
+ return '最寄りは'+best.name+'ですが、次の電車の時刻を取得できませんでした';
+}
+function situationText(){
+ const w=$('weather')?$('weather').textContent:'';
+ return '日時 '+new Date().toLocaleString('ja-JP')+'、天気 '+w
+  +'、通勤 '+(cfg.from||'')+'→'+(cfg.to||'')
+  +(trainStatusCache?'、運行状況 '+trainStatusCache:'')
+  +(rainForecastCache?'、雨の見通し '+rainForecastCache:'');
+}
+async function greet(){
+ const h=new Date().getHours();
+ const hello=h<5?'こんばんは':h<11?'おはようございます':h<18?'こんにちは':'こんばんは';
+ const [status,rain,next]=await Promise.all([fetchTrainStatus(),checkRainApproach(false),nearestNextTrain()]);
+ const w=$('weather')?$('weather').textContent:'';
+ $('bubble').textContent=hello+'。'+(w&&!w.includes('…')?w+'。':'')
+  +(status?status+'。':'')+(rain?rain+'。':'')+(next?next+'。':'');
+}
+setTimeout(greet,2500);
+setInterval(()=>checkRainApproach(true),15*60e3);
 function showAlignMenu(){var m=$('alignMenu');if(m)m.style.display='flex';}
 function hideAlignMenu(){var m=$('alignMenu');if(m)m.style.display='none';}
 function alignIcons(dir){
