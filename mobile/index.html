@@ -1430,7 +1430,7 @@ function busHtml(cx,cy,W,H){
   var st=busStops[id];
   if(st&&st.lat!=null)return[st.lat,st.lon];
   if(!st||!st.name)return null;
-  var norm=function(v){return String(v||'').replace(/[\\s　・()（）]/g,'');};
+  var norm=function(v){return String(v||'').replace(/[\s　・()（）]/g,'');};
   var target=norm(st.name),exact=null,partial=null;
   ksjBus.stops.some(function(candidate){
    var name=norm(candidate.name);
