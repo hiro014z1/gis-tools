@@ -83,7 +83,7 @@ button:active{background:#e8f2fb}
 #alignMenu{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom));z-index:95;background:#fff;border:1px solid #cfe3ee;border-radius:16px;box-shadow:0 8px 30px rgba(0,0,0,.2);padding:10px;display:none;gap:6px;align-items:center}
 #alignMenu button{flex:none;padding:10px 12px;font-size:14px;border-radius:12px}
 </style></head><body>
-<div id="ver" style="position:absolute;left:8px;bottom:calc(128px + env(safe-area-inset-bottom));font-size:10px;color:#89a;z-index:11;padding:8px;user-select:none;-webkit-user-select:none">v121</div>
+<div id="ver" style="position:absolute;left:8px;bottom:calc(128px + env(safe-area-inset-bottom));font-size:10px;color:#89a;z-index:11;padding:8px;user-select:none;-webkit-user-select:none">v122</div>
 <div id="mapfallback" style="position:absolute;inset:0;opacity:.45;background-repeat:no-repeat;background-position:center;background-size:cover;"></div>
 <div id="mapbg"></div>
 <div id="rainbg" style="position:absolute;inset:0;opacity:.65;pointer-events:none"></div>
@@ -264,8 +264,8 @@ let bubbleTimer=null;
  }).observe(b,{childList:true,characterData:true,subtree:true});
  addEventListener('resize',placeInfo);
 })();
-if(new URLSearchParams(location.search).has('resetpos')){cfg.pillPos={};save();history.replaceState(null,'',location.pathname+'?v=121');}
-function resetPositions(){cfg.pillPos={};save();location.href=location.pathname+'?v=121';}
+if(new URLSearchParams(location.search).has('resetpos')){cfg.pillPos={};save();history.replaceState(null,'',location.pathname+'?v=122');}
+function resetPositions(){cfg.pillPos={};save();location.href=location.pathname+'?v=122';}
 let x=innerWidth-200,y=innerHeight*0.45,vx=-1,vy=0.3,target=null,eyesOpenUntil=0,nextOpen=Date.now()+5000,drag=null,moved=false,lastTap=0;
 const char=$('char');
 function applyChar(){char.style.display=cfg.charVisible===false?'none':'block';char.style.width=(170*cfg.size/100)+'px';const k=cfg.char==='dolphin'?'blink':cfg.char;if(char.dataset.k!==k){char.dataset.k=k;char.src=IMG[k];}}
@@ -1497,7 +1497,7 @@ function busHtml(cx,cy,W,H){
   if(seen[key])return;seen[key]=1;count++;
   html+='<g><circle cx="'+q[0].toFixed(1)+'" cy="'+q[1].toFixed(1)+'" r="7" fill="#ffffff" stroke="#f58220" stroke-width="2.5"/>'
    +'<text x="'+q[0].toFixed(1)+'" y="'+(q[1]+3.5).toFixed(1)+'" font-size="8" text-anchor="middle">🚌</text>'
-   +(z>=14?'<text x="'+(q[0]+9).toFixed(1)+'" y="'+(q[1]+3.5).toFixed(1)+'" font-size="10" font-weight="700" fill="#555" stroke="#ffffff" stroke-width="3" paint-order="stroke">'+st.name+'</text>':'')+'</g>';
+   +(z>=15?'<text x="'+(q[0]+9).toFixed(1)+'" y="'+(q[1]+3.5).toFixed(1)+'" font-size="10" font-weight="700" fill="#555" stroke="#ffffff" stroke-width="3" paint-order="stroke">'+st.name+'</text>':'')+'</g>';
  });
  Object.keys(busStops).forEach(function(id){
   if(count>=(z<13?32:60))return;
@@ -1507,7 +1507,7 @@ function busHtml(cx,cy,W,H){
   if(seen[key])return;seen[key]=1;count++;
   html+='<g><circle cx="'+q[0].toFixed(1)+'" cy="'+q[1].toFixed(1)+'" r="7" fill="#ffffff" stroke="'+(st.op==='TobuBus'?'#f58220':'#9fc105')+'" stroke-width="2.5"/>'
    +'<text x="'+q[0].toFixed(1)+'" y="'+(q[1]+3.5).toFixed(1)+'" font-size="8" text-anchor="middle">🚌</text>'
-   +(z>=14?'<text x="'+(q[0]+9).toFixed(1)+'" y="'+(q[1]+3.5).toFixed(1)+'" font-size="10" font-weight="700" fill="#555" stroke="#ffffff" stroke-width="3" paint-order="stroke">'+st.name+'</text>':'')+'</g>';
+   +(z>=15?'<text x="'+(q[0]+9).toFixed(1)+'" y="'+(q[1]+3.5).toFixed(1)+'" font-size="10" font-weight="700" fill="#555" stroke="#ffffff" stroke-width="3" paint-order="stroke">'+st.name+'</text>':'')+'</g>';
  });
  busList.forEach(function(b,idx){
   var q=xyToScreen.apply(null,busPos(b).concat([cx,cy,W,H]));
