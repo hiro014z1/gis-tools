@@ -83,7 +83,7 @@ button:active{background:#e8f2fb}
 #alignMenu{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom));z-index:95;background:#fff;border:1px solid #cfe3ee;border-radius:16px;box-shadow:0 8px 30px rgba(0,0,0,.2);padding:10px;display:none;gap:6px;align-items:center}
 #alignMenu button{flex:none;padding:10px 12px;font-size:14px;border-radius:12px}
 </style></head><body>
-<div id="ver" style="position:absolute;left:8px;bottom:calc(128px + env(safe-area-inset-bottom));font-size:10px;color:#89a;z-index:11;padding:8px;user-select:none;-webkit-user-select:none">v104</div>
+<div id="ver" style="position:absolute;left:8px;bottom:calc(128px + env(safe-area-inset-bottom));font-size:10px;color:#89a;z-index:11;padding:8px;user-select:none;-webkit-user-select:none">v105</div>
 <div id="mapfallback" style="position:absolute;inset:0;opacity:.45;background-repeat:no-repeat;background-position:center;background-size:cover;"></div>
 <div id="mapbg"></div>
 <div id="rainbg" style="position:absolute;inset:0;opacity:.65;pointer-events:none"></div>
@@ -249,8 +249,8 @@ let bubbleTimer=null;
  }).observe(b,{childList:true,characterData:true,subtree:true});
  addEventListener('resize',placeInfo);
 })();
-if(new URLSearchParams(location.search).has('resetpos')){cfg.pillPos={};save();history.replaceState(null,'',location.pathname+'?v=104');}
-function resetPositions(){cfg.pillPos={};save();location.href=location.pathname+'?v=104';}
+if(new URLSearchParams(location.search).has('resetpos')){cfg.pillPos={};save();history.replaceState(null,'',location.pathname+'?v=105');}
+function resetPositions(){cfg.pillPos={};save();location.href=location.pathname+'?v=105';}
 let x=innerWidth-200,y=innerHeight*0.45,vx=-1,vy=0.3,target=null,eyesOpenUntil=0,nextOpen=Date.now()+5000,drag=null,moved=false,lastTap=0;
 const char=$('char');
 function applyChar(){char.style.display=cfg.charVisible===false?'none':'block';char.style.width=(170*cfg.size/100)+'px';const k=cfg.char==='dolphin'?'blink':cfg.char;if(char.dataset.k!==k){char.dataset.k=k;char.src=IMG[k];}}
@@ -369,6 +369,11 @@ function locate(manual){
   if(notify){$('locStatus').textContent='現在地を確認しています…';if(btn)btn.textContent='📍 取得中…';if(bubble)bubble.textContent=stale&&!manual?'前の現在地が古いので取り直しています…':'現在地を確認しています…';}
   var best=null,done=false,wid=null,timer=setTimeout(function(){finish();},14000);
   function apply(pos,final){
+    if((pos.coords.accuracy||0)>1000&&cfg.lat!=null){
+      if(final){var msg='位置の誤差が約'+Math.round(pos.coords.accuracy)+'mと大きいため、保存済みの場所のままにしました。PCでは地図を合わせて設定の「地図の中心を現在地として保存」が確実です';
+        $('locStatus').textContent=msg;if(bubble)bubble.textContent=msg;}
+      return;
+    }
     cfg.useLoc=true;cfg.lat=pos.coords.latitude;cfg.lon=pos.coords.longitude;
     cfg.locAcc=Math.round(pos.coords.accuracy||0);cfg.locTime=Date.now();cfg.locManual=false;save();
     if(window.centerMap)centerMap(cfg.lat,cfg.lon);
@@ -1221,7 +1226,7 @@ function railTick(){
 }
 
 // ---- bus layer: Toei real positions (keyless), Tobu Bus timetable-estimated (key) ----
-var busOn=false,busStops={},busList=[],busTimer=null,busLoaded={},busDiag='',ksjBus={stops:[],lines:[]},ksjBusKey='';
+var busOn=false,busStops={},busList=[],busTimer=null,busLoaded={},busDiag='',ksjBus={stops:[],lines:[]},ksjBusKey='',ksjCache={};
 function busStopName(id){var st=busStops[id];return st?st.name:'';}
 function loadBusStops(op,useKey){
  if(busLoaded['stops_'+op])return Promise.resolve();
@@ -1297,26 +1302,42 @@ function busPos(b){
  return[b.from.lat+(b.to.lat-b.from.lat)*b.frac,b.from.lon+(b.to.lon-b.from.lon)*b.frac];
 }
 
-function loadKsjBus(){
- if(!center)return;
- var k=Math.floor(center[0]*4)+'_'+Math.floor(center[1]*4);
- if(k===ksjBusKey)return;ksjBusKey=k;
- fetch('bus/'+k+'.json').then(function(r){return r.ok?r.json():null;}).then(function(m){
-  if(!m){ksjBus={stops:[],lines:[]};return null;}
-  var jobs=[];for(var i=0;i<m.parts;i++)jobs.push(fetch('bus/'+k+'_'+i+'.json').then(function(r){return r.json();}));
-  return Promise.all(jobs);
- }).then(function(parts){
-  if(!parts)return;
+function loadKsjBus(cx,cy,W,H){
+ function ll(px,py){
+  var lon=px/(256*n)*360-180;
+  var y=Math.PI*(1-2*py/(256*n));
+  var lat=180/Math.PI*Math.atan(0.5*(Math.exp(y)-Math.exp(-y)));
+  return[lat,lon];
+ }
+ var a=ll(cx-W/2,cy-H/2),b=ll(cx+W/2,cy+H/2);
+ var keys=[];
+ for(var gx=Math.floor(b[0]*4);gx<=Math.floor(a[0]*4);gx++)
+  for(var gy=Math.floor(a[1]*4);gy<=Math.floor(b[1]*4);gy++)keys.push(gx+'_'+gy);
+ var sig=keys.join(',');
+ if(sig===ksjBusKey)return;ksjBusKey=sig;
+ var jobs=keys.map(function(k){
+  if(ksjCache[k])return Promise.resolve(ksjCache[k]);
+  return fetch('bus/'+k+'.json').then(function(r){return r.ok?r.json():null;}).then(function(m){
+   if(!m)return{stops:[],lines:[]};
+   var js=[];for(var i=0;i<m.parts;i++)js.push(fetch('bus/'+k+'_'+i+'.json').then(function(r){return r.json();}));
+   return Promise.all(js).then(function(parts){
+    var out={stops:[],lines:[]};
+    parts.forEach(function(v){
+     out.stops=out.stops.concat(v.stops.map(function(x){return{name:x[0],op:v.ops[x[1]]||'',lat:x[2]/100000,lon:x[3]/100000};}));
+     out.lines=out.lines.concat(v.lines);});
+    ksjCache[k]=out;return out;
+   });
+  }).catch(function(){return{stops:[],lines:[]};});
+ });
+ Promise.all(jobs).then(function(list){
   ksjBus={stops:[],lines:[]};
-  parts.forEach(function(v){
-   ksjBus.stops=ksjBus.stops.concat(v.stops.map(function(a){return{name:a[0],op:v.ops[a[1]]||'',lat:a[2]/100000,lon:a[3]/100000};}));
-   ksjBus.lines=ksjBus.lines.concat(v.lines);});
+  list.forEach(function(v){ksjBus.stops=ksjBus.stops.concat(v.stops);ksjBus.lines=ksjBus.lines.concat(v.lines);});
   draw();
- }).catch(function(){ksjBusKey='';});
+ });
 }
 function busHtml(cx,cy,W,H){
  if(!busOn)return'';
- loadKsjBus();
+ loadKsjBus(cx,cy,W,H);
  var html='',seen={},count=0;
  for(var li=0;li+3<ksjBus.lines.length;li+=4){
   var a=xyToScreen(ksjBus.lines[li]/10000,ksjBus.lines[li+1]/10000,cx,cy,W,H);
