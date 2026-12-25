@@ -83,7 +83,7 @@ button:active{background:#e8f2fb}
 #alignMenu{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom));z-index:95;background:#fff;border:1px solid #cfe3ee;border-radius:16px;box-shadow:0 8px 30px rgba(0,0,0,.2);padding:10px;display:none;gap:6px;align-items:center}
 #alignMenu button{flex:none;padding:10px 12px;font-size:14px;border-radius:12px}
 </style></head><body>
-<div id="ver" style="position:absolute;left:8px;bottom:calc(128px + env(safe-area-inset-bottom));font-size:10px;color:#89a;z-index:11;padding:8px;user-select:none;-webkit-user-select:none">v106</div>
+<div id="ver" style="position:absolute;left:8px;bottom:calc(128px + env(safe-area-inset-bottom));font-size:10px;color:#89a;z-index:11;padding:8px;user-select:none;-webkit-user-select:none">v107</div>
 <div id="mapfallback" style="position:absolute;inset:0;opacity:.45;background-repeat:no-repeat;background-position:center;background-size:cover;"></div>
 <div id="mapbg"></div>
 <div id="rainbg" style="position:absolute;inset:0;opacity:.65;pointer-events:none"></div>
@@ -249,8 +249,8 @@ let bubbleTimer=null;
  }).observe(b,{childList:true,characterData:true,subtree:true});
  addEventListener('resize',placeInfo);
 })();
-if(new URLSearchParams(location.search).has('resetpos')){cfg.pillPos={};save();history.replaceState(null,'',location.pathname+'?v=106');}
-function resetPositions(){cfg.pillPos={};save();location.href=location.pathname+'?v=106';}
+if(new URLSearchParams(location.search).has('resetpos')){cfg.pillPos={};save();history.replaceState(null,'',location.pathname+'?v=107');}
+function resetPositions(){cfg.pillPos={};save();location.href=location.pathname+'?v=107';}
 let x=innerWidth-200,y=innerHeight*0.45,vx=-1,vy=0.3,target=null,eyesOpenUntil=0,nextOpen=Date.now()+5000,drag=null,moved=false,lastTap=0;
 const char=$('char');
 function applyChar(){char.style.display=cfg.charVisible===false?'none':'block';char.style.width=(170*cfg.size/100)+'px';const k=cfg.char==='dolphin'?'blink':cfg.char;if(char.dataset.k!==k){char.dataset.k=k;char.src=IMG[k];}}
@@ -1232,18 +1232,30 @@ function loadBusStops(op,useKey){
  if(busLoaded['stops_'+op])return Promise.resolve();
  busLoaded['stops_'+op]=1;
  try{var cached=JSON.parse(localStorage.getItem('busStops_'+op)||'null');
-  if(cached){Object.keys(cached).forEach(function(k){busStops[k]=cached[k];});return Promise.resolve();}}catch(e){}
- var url=useKey?('https://api.odpt.org/api/v4/odpt:BusstopPole?odpt:operator=odpt.Operator:'+op+'&acl:consumerKey='+encodeURIComponent(odptKey()))
-  :('https://api-public.odpt.org/api/v4/odpt:BusstopPole?odpt:operator=odpt.Operator:'+op);
- var f=useKey?window.odptFetch(url):fetch(url);
- return f.then(function(r){return r.json();}).then(function(list){
-  var slim={};
-  (list||[]).forEach(function(st){
-   if(st['geo:lat']==null)return;
-   var v={name:st['dc:title']||'',lat:st['geo:lat'],lon:st['geo:long'],op:op};
-   busStops[st['owl:sameAs']]=v;slim[st['owl:sameAs']]=v;});
-  try{localStorage.setItem('busStops_'+op,JSON.stringify(slim));}catch(e){}
- }).catch(function(){busLoaded['stops_'+op]=0;});
+  if(cached&&Object.keys(cached).length){Object.keys(cached).forEach(function(k){busStops[k]=cached[k];});return Promise.resolve();}}catch(e){}
+ var ops=(op==='TobuBus')?['TobuBus','TobuBusWest','Tobu-Bus','TobuBus-East']: [op];
+ function tryOp(i){
+  if(i>=ops.length){busLoaded['stops_'+op]=0;return Promise.resolve();}
+  var o=ops[i];
+  var url=useKey?('https://api.odpt.org/api/v4/odpt:BusstopPole?odpt:operator=odpt.Operator:'+o+'&acl:consumerKey='+encodeURIComponent(odptKey()))
+   :('https://api-public.odpt.org/api/v4/odpt:BusstopPole?odpt:operator=odpt.Operator:'+o);
+  var f=useKey?window.odptFetch(url):fetch(url);
+  return f.then(function(r){return r.text();}).then(function(t){
+   var list=null;try{list=JSON.parse(t);}catch(e){}
+   if(!Array.isArray(list)||!list.length){
+    busDiag=o+':'+(Array.isArray(list)?'0件':t.slice(0,50));
+    return tryOp(i+1);
+   }
+   var slim={};
+   list.forEach(function(st){
+    if(st['geo:lat']==null)return;
+    var v={name:st['dc:title']||'',lat:st['geo:lat'],lon:st['geo:long'],op:op};
+    busStops[st['owl:sameAs']]=v;slim[st['owl:sameAs']]=v;});
+   busDiag=o+'バス停'+Object.keys(slim).length+'件';
+   try{localStorage.setItem('busStops_'+op,JSON.stringify(slim));}catch(e){}
+  }).catch(function(){return tryOp(i+1);});
+ }
+ return tryOp(0);
 }
 function fetchBuses(){
  if(!busOn)return;
@@ -1524,7 +1536,7 @@ function showBusStopInfo(stop){
  }
  function run(ids){
   if(!ids.length){
-   railBubble(stop.name+'（'+(stop.op||'バス')+'）：このバス停の時刻表データが見つかりませんでした。'+(odptKey()?'':'KEYを入れると東武バスの時刻表も出ます。'));
+   railBubble(stop.name+'（'+(stop.op||'バス')+'）：このバス停の時刻表データが見つかりませんでした。（'+busDiag+'）');
    return;
   }
   var jobs=ids.slice(0,6).map(function(id){
