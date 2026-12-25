@@ -83,7 +83,7 @@ button:active{background:#e8f2fb}
 #alignMenu{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom));z-index:95;background:#fff;border:1px solid #cfe3ee;border-radius:16px;box-shadow:0 8px 30px rgba(0,0,0,.2);padding:10px;display:none;gap:6px;align-items:center}
 #alignMenu button{flex:none;padding:10px 12px;font-size:14px;border-radius:12px}
 </style></head><body>
-<div id="ver" style="position:absolute;left:8px;bottom:calc(128px + env(safe-area-inset-bottom));font-size:10px;color:#89a;z-index:11;padding:8px;user-select:none;-webkit-user-select:none">v116</div>
+<div id="ver" style="position:absolute;left:8px;bottom:calc(128px + env(safe-area-inset-bottom));font-size:10px;color:#89a;z-index:11;padding:8px;user-select:none;-webkit-user-select:none">v117</div>
 <div id="mapfallback" style="position:absolute;inset:0;opacity:.45;background-repeat:no-repeat;background-position:center;background-size:cover;"></div>
 <div id="mapbg"></div>
 <div id="rainbg" style="position:absolute;inset:0;opacity:.65;pointer-events:none"></div>
@@ -264,8 +264,8 @@ let bubbleTimer=null;
  }).observe(b,{childList:true,characterData:true,subtree:true});
  addEventListener('resize',placeInfo);
 })();
-if(new URLSearchParams(location.search).has('resetpos')){cfg.pillPos={};save();history.replaceState(null,'',location.pathname+'?v=116');}
-function resetPositions(){cfg.pillPos={};save();location.href=location.pathname+'?v=116';}
+if(new URLSearchParams(location.search).has('resetpos')){cfg.pillPos={};save();history.replaceState(null,'',location.pathname+'?v=117');}
+function resetPositions(){cfg.pillPos={};save();location.href=location.pathname+'?v=117';}
 let x=innerWidth-200,y=innerHeight*0.45,vx=-1,vy=0.3,target=null,eyesOpenUntil=0,nextOpen=Date.now()+5000,drag=null,moved=false,lastTap=0;
 const char=$('char');
 function applyChar(){char.style.display=cfg.charVisible===false?'none':'block';char.style.width=(170*cfg.size/100)+'px';const k=cfg.char==='dolphin'?'blink':cfg.char;if(char.dataset.k!==k){char.dataset.k=k;char.src=IMG[k];}}
@@ -1261,7 +1261,7 @@ function railTick(){
 }
 
 // ---- bus layer: Toei real positions (keyless), Tobu Bus timetable-estimated (key) ----
-var busOn=false,busStops={},busList=[],tobuTimetables=[],busTimer=null,busLoaded={},busDiag='',ksjBus={stops:[],lines:[]},ksjBusKey='',ksjCache={};
+var busOn=false,busStops={},busList=[],tobuTimetables=[],busTimer=null,busLoaded={},busDiag='',ksjBus={stops:[],lines:[]},ksjBusKey='',ksjCache={},busPatternCache={},busSelectedPatterns=[],busSelectedStopName='';
 function busStopName(id){var st=busStops[id];return st?st.name:'';}
 function loadBusStops(op,useKey){
  if(busLoaded['stops_'+op])return Promise.resolve();
@@ -1290,6 +1290,42 @@ function loadBusStops(op,useKey){
   }).catch(function(){return tryOp(i+1);});
  }
  return tryOp(0);
+}
+function busPatternsForStop(ids){
+ var idset={},ops={};
+ ids.forEach(function(id){
+  idset[id]=1;
+  var m=String(id).match(/^odpt\.BusstopPole:([^\.]+)/);
+  var op=m?m[1]:(busStops[id]&&busStops[id].op);
+  if(op)ops[op]=1;
+ });
+ return Promise.all(Object.keys(ops).map(function(op){
+  if(op!=='Toei'&&!odptKey())return Promise.resolve([]);
+  if(busPatternCache[op])return Promise.resolve(busPatternCache[op]);
+  var base=op==='Toei'?'https://api-public.odpt.org':'https://api.odpt.org';
+  var url=base+'/api/v4/odpt:BusroutePattern?odpt:operator=odpt.Operator:'+encodeURIComponent(op)
+   +(op==='Toei'?'':'&acl:consumerKey='+encodeURIComponent(odptKey()));
+  var req=op==='Toei'?fetch(url):window.odptFetch(url);
+  return req.then(function(r){return r.ok?r.json():[];}).then(function(list){
+   busPatternCache[op]=Array.isArray(list)?list:[];return busPatternCache[op];
+  }).catch(function(){return[];});
+ })).then(function(lists){
+  var seen={},out=[];
+  lists.forEach(function(list){
+   (list||[]).forEach(function(pat){
+    var order=pat['odpt:busstopPoleOrder']||[];
+    if(!order.some(function(o){return idset[o['odpt:busstopPole']];}))return;
+    var id=pat['owl:sameAs']||JSON.stringify(order);
+    if(seen[id])return;seen[id]=1;out.push(pat);
+   });
+  });
+  out.sort(function(a,b){
+   var ar=String(a['odpt:busroute']||a['dc:title']||''),br=String(b['odpt:busroute']||b['dc:title']||'');
+   if(ar!==br)return ar.localeCompare(br);
+   return String(a['odpt:direction']||a['owl:sameAs']||'').localeCompare(String(b['odpt:direction']||b['owl:sameAs']||''));
+  });
+  return out;
+ });
 }
 function fetchBuses(){
  if(!busOn)return;
@@ -1389,11 +1425,34 @@ function busHtml(cx,cy,W,H){
  if(!busOn)return'';
  loadKsjBus(cx,cy,W,H);
  var html='',seen={},count=0;
- for(var li=0;li+3<ksjBus.lines.length;li+=4){
-  var a=xyToScreen(ksjBus.lines[li]/10000,ksjBus.lines[li+1]/10000,cx,cy,W,H);
-  var b=xyToScreen(ksjBus.lines[li+2]/10000,ksjBus.lines[li+3]/10000,cx,cy,W,H);
-  if((a[0]<0||a[0]>W||a[1]<0||a[1]>H)&&(b[0]<0||b[0]>W||b[1]<0||b[1]>H))continue;
-  html+='<line x1="'+a[0].toFixed(1)+'" y1="'+a[1].toFixed(1)+'" x2="'+b[0].toFixed(1)+'" y2="'+b[1].toFixed(1)+'" stroke="#f58220" stroke-width="3" stroke-linecap="round" opacity="0.55"/>';
+ if(busSelectedPatterns.length){
+  var routeDirCounts={};
+  busSelectedPatterns.forEach(function(pat,idx){
+   var order=pat['odpt:busstopPoleOrder']||[],pts=[];
+   order.forEach(function(o){
+    var st=busStops[o['odpt:busstopPole']];
+    if(st&&st.lat!=null)pts.push(xyToScreen(st.lat,st.lon,cx,cy,W,H));
+   });
+   if(pts.length<2)return;
+   var routeKey=String(pat['odpt:busroute']||pat['dc:title']||idx);
+   var directionIndex=routeDirCounts[routeKey]||0;routeDirCounts[routeKey]=directionIndex+1;
+   var color=(directionIndex%2===0)?'#e87512':'#1689c7',shift=4.5;
+   var shifted=pts.map(function(p,i){
+    var a=pts[Math.max(0,i-1)],b=pts[Math.min(pts.length-1,i+1)];
+    var dx=b[0]-a[0],dy=b[1]-a[1],len=Math.hypot(dx,dy)||1;
+    return[(p[0]-dy/len*shift).toFixed(1),(p[1]+dx/len*shift).toFixed(1)];
+   });
+   var points=shifted.map(function(p){return p[0]+','+p[1];}).join(' ');
+   html+='<defs><marker id="busRouteArrow'+idx+'" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M0 0L10 5L0 10Z" fill="'+color+'"/></marker></defs>'
+    +'<polyline points="'+points+'" fill="none" stroke="'+color+'" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="10 3" opacity="0.95" marker-end="url(#busRouteArrow'+idx+')"/>';
+  });
+ }else{
+  for(var li=0;li+3<ksjBus.lines.length;li+=4){
+   var a=xyToScreen(ksjBus.lines[li]/10000,ksjBus.lines[li+1]/10000,cx,cy,W,H);
+   var b=xyToScreen(ksjBus.lines[li+2]/10000,ksjBus.lines[li+3]/10000,cx,cy,W,H);
+   if((a[0]<0||a[0]>W||a[1]<0||a[1]>H)&&(b[0]<0||b[0]>W||b[1]<0||b[1]>H))continue;
+   html+='<line x1="'+a[0].toFixed(1)+'" y1="'+a[1].toFixed(1)+'" x2="'+b[0].toFixed(1)+'" y2="'+b[1].toFixed(1)+'" stroke="#f58220" stroke-width="3" stroke-linecap="round" opacity="0.55"/>';
+  }
  }
  ksjBus.stops.forEach(function(st){
   if(count>=60)return;
@@ -1416,7 +1475,7 @@ function busHtml(cx,cy,W,H){
    +'<text x="'+(q[0]+9).toFixed(1)+'" y="'+(q[1]+3.5).toFixed(1)+'" font-size="10" font-weight="700" fill="#555" stroke="#ffffff" stroke-width="3" paint-order="stroke">'+st.name+'</text></g>';
  });
  busList.forEach(function(b,idx){
-  var pos=busPos(b),q=xyToScreen(pos[0],pos[1],cx,cy,W,H);
+  var q=xyToScreen.apply(null,busPos(b).concat([cx,cy,W,H]));
   if(q[0]<-30||q[0]>W+30||q[1]<-30||q[1]>H+30)return;
   html+='<g id="busMark'+idx+'" transform="translate('+q[0].toFixed(1)+','+q[1].toFixed(1)+')"><circle r="14" fill="'+b.color+'" stroke="#ffffff" stroke-width="3"/><text y="5" font-size="14" text-anchor="middle">🚌</text></g>';
  });
@@ -1428,7 +1487,7 @@ if(btnBus)btnBus.onclick=function(){
  this.classList.toggle('on',busOn);this.textContent=busOn?'🚌 バスを消す':'🚌 バス表示';
  if(busOn){railBubble('バスを取得しています…');fetchBuses();
   if(!busTimer)busTimer=setInterval(fetchBuses,30000);}
- else{busList=[];if(busTimer){clearInterval(busTimer);busTimer=null;}draw();}
+ else{busList=[];busSelectedPatterns=[];busSelectedStopName='';if(busTimer){clearInterval(busTimer);busTimer=null;}draw();}
 };
 
 var btnRail=document.getElementById('btnRail');
@@ -1568,7 +1627,8 @@ function showStationInfo(stationId){
 }
 
 function showBusStopInfo(stop){
- railBubble(stop.name+'の出発情報を確認しています…');
+ busSelectedStopName=stop.name;busSelectedPatterns=[];draw();
+ railBubble(stop.name+'の路線と直近便を確認しています…');
  function norm(n){return String(n||'').replace(/[\s　・()（）]/g,'');}
  function findIds(){
   var target=norm(stop.name);
@@ -1584,6 +1644,9 @@ function showBusStopInfo(stop){
    railBubble(stop.name+'（'+(stop.op||'バス')+'）：このバス停の時刻表データが見つかりませんでした。（'+busDiag+'）');
    return;
   }
+  var routePatternJob=busPatternsForStop(ids).then(function(patterns){
+   busSelectedPatterns=patterns;draw();return patterns;
+  });
   var jobs=ids.map(function(id){
    var st=busStops[id];
    var url=(st.op==='Toei'?'https://api-public.odpt.org':'https://api.odpt.org')
@@ -1609,7 +1672,7 @@ function showBusStopInfo(stop){
     });
    }).catch(function(){});
   }
-  Promise.all(jobs.concat([patternJob])).then(function(lists){
+  Promise.all(jobs.concat([patternJob,routePatternJob])).then(function(lists){
    function serviceMinute(tm,nowMin){
     var m=String(tm||'').split(':').map(Number);
     if(m.length<2||!isFinite(m[0])||!isFinite(m[1]))return null;
@@ -1655,11 +1718,13 @@ function showBusStopInfo(stop){
     if(!byTrip[k]||(!byTrip[k].next&&d.next))byTrip[k]=d;
    });
    deps=Object.keys(byTrip).map(function(k){return byTrip[k];}).sort(function(a,b){return a.dm-b.dm;});
-   var lines=deps.slice(0,12).map(function(d){
+   var seenDirections={},nextByDirection=[];
+   deps.forEach(function(d){var k=(d.title||'')+'|'+(d.dest||'');if(!seenDirections[k]){seenDirections[k]=1;nextByDirection.push(d);}});
+   var lines=nextByDirection.slice(0,8).map(function(d){
     var route=d.title||'路線名不明',dest=d.dest||'行き先不明';
     return d.tm+'発 '+route+' '+dest+'行き'+(d.next?'（次：'+d.next+'）':'');
    });
-   railBubble('🚌 '+stop.name+'\n'+lines.join('\n'));
+   railBubble('🚌 '+stop.name+(busSelectedPatterns.length?'（停留所順の概略ラインを表示中）':'')+'\n'+lines.join('\n'));
   });
  }
  var ids=findIds();
