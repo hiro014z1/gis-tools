@@ -83,7 +83,7 @@ button:active{background:#e8f2fb}
 #alignMenu{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom));z-index:95;background:#fff;border:1px solid #cfe3ee;border-radius:16px;box-shadow:0 8px 30px rgba(0,0,0,.2);padding:10px;display:none;gap:6px;align-items:center}
 #alignMenu button{flex:none;padding:10px 12px;font-size:14px;border-radius:12px}
 </style></head><body>
-<div id="ver" style="position:absolute;left:8px;bottom:calc(128px + env(safe-area-inset-bottom));font-size:10px;color:#89a;z-index:11;padding:8px;user-select:none;-webkit-user-select:none">v110</div>
+<div id="ver" style="position:absolute;left:8px;bottom:calc(128px + env(safe-area-inset-bottom));font-size:10px;color:#89a;z-index:11;padding:8px;user-select:none;-webkit-user-select:none">v111</div>
 <div id="mapfallback" style="position:absolute;inset:0;opacity:.45;background-repeat:no-repeat;background-position:center;background-size:cover;"></div>
 <div id="mapbg"></div>
 <div id="rainbg" style="position:absolute;inset:0;opacity:.65;pointer-events:none"></div>
@@ -249,8 +249,8 @@ let bubbleTimer=null;
  }).observe(b,{childList:true,characterData:true,subtree:true});
  addEventListener('resize',placeInfo);
 })();
-if(new URLSearchParams(location.search).has('resetpos')){cfg.pillPos={};save();history.replaceState(null,'',location.pathname+'?v=110');}
-function resetPositions(){cfg.pillPos={};save();location.href=location.pathname+'?v=110';}
+if(new URLSearchParams(location.search).has('resetpos')){cfg.pillPos={};save();history.replaceState(null,'',location.pathname+'?v=111');}
+function resetPositions(){cfg.pillPos={};save();location.href=location.pathname+'?v=111';}
 let x=innerWidth-200,y=innerHeight*0.45,vx=-1,vy=0.3,target=null,eyesOpenUntil=0,nextOpen=Date.now()+5000,drag=null,moved=false,lastTap=0;
 const char=$('char');
 function applyChar(){char.style.display=cfg.charVisible===false?'none':'block';char.style.width=(170*cfg.size/100)+'px';const k=cfg.char==='dolphin'?'blink':cfg.char;if(char.dataset.k!==k){char.dataset.k=k;char.src=IMG[k];}}
@@ -1246,7 +1246,7 @@ function railTick(){
 }
 
 // ---- bus layer: Toei real positions (keyless), Tobu Bus timetable-estimated (key) ----
-var busOn=false,busStops={},busList=[],busTimer=null,busLoaded={},busDiag='',ksjBus={stops:[],lines:[]},ksjBusKey='',ksjCache={};
+var busOn=false,busStops={},busList=[],tobuTimetables=[],busTimer=null,busLoaded={},busDiag='',ksjBus={stops:[],lines:[]},ksjBusKey='',ksjCache={};
 function busStopName(id){var st=busStops[id];return st?st.name:'';}
 function loadBusStops(op,useKey){
  if(busLoaded['stops_'+op])return Promise.resolve();
@@ -1295,7 +1295,7 @@ function fetchBuses(){
     var list=null;try{list=JSON.parse(t);}catch(e){}
     var stopCount=Object.keys(busStops).filter(function(k){return busStops[k].op==='TobuBus';}).length;
     busDiag='バス停'+stopCount+'件・時刻表'+(Array.isArray(list)?list.length+'件':('取得失敗 '+t.slice(0,60)));
-    return Array.isArray(list)?list:[];});}).then(function(list){
+    tobuTimetables=Array.isArray(list)?list:[];return tobuTimetables;});}).then(function(list){
     var cal=ttCalendar(new Date());
     list=list.filter(function(tt){var c=tt['odpt:calendar'];return !c||String(c).indexOf(cal)>=0;});
     var now=new Date(),mins=now.getHours()*60+now.getMinutes()+now.getSeconds()/60,out=[];
@@ -1554,8 +1554,13 @@ function showStationInfo(stationId){
 
 function showBusStopInfo(stop){
  railBubble(stop.name+'の出発情報を確認しています…');
+ function norm(n){return String(n||'').replace(/[\s　・()（）]/g,'');}
  function findIds(){
-  return Object.keys(busStops).filter(function(id){return busStops[id].name===stop.name;});
+  var target=norm(stop.name);
+  return Object.keys(busStops).filter(function(id){
+   var n=norm(busStops[id].name);
+   return n===target||n.indexOf(target)>=0||target.indexOf(n)>=0;
+  });
  }
  function run(ids){
   if(!ids.length){
@@ -1586,6 +1591,19 @@ function showBusStopInfo(stop){
      });
     });
    });
+   if(!deps.length){
+    var idset={};ids.forEach(function(id){idset[id]=1;});
+    tobuTimetables.forEach(function(tt){
+     (tt['odpt:busTimetableObject']||[]).forEach(function(o){
+      if(!idset[o['odpt:busstopPole']])return;
+      var tm=o['odpt:departureTime']||o['odpt:arrivalTime'];if(!tm)return;
+      var pp=tm.split(':'),dm=(+pp[0])*60+(+pp[1]);if(dm<180)dm+=1440;
+      var nm=nowMin<180?nowMin+1440:nowMin;
+      if(dm>=nm)deps.push({dm:dm,tm:tm,title:(tt['dc:title']||'').split(':')[0],
+       dest:tt['odpt:destinationSign']||''});
+     });
+    });
+   }
    if(!deps.length){railBubble(stop.name+'：本日の残りの出発情報が見つかりませんでした。');return;}
    deps.sort(function(a,b){return a.dm-b.dm;});
    var seen={},lines=[];
