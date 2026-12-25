@@ -83,7 +83,7 @@ button:active{background:#e8f2fb}
 #alignMenu{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom));z-index:95;background:#fff;border:1px solid #cfe3ee;border-radius:16px;box-shadow:0 8px 30px rgba(0,0,0,.2);padding:10px;display:none;gap:6px;align-items:center}
 #alignMenu button{flex:none;padding:10px 12px;font-size:14px;border-radius:12px}
 </style></head><body>
-<div id="ver" style="position:absolute;left:8px;bottom:calc(128px + env(safe-area-inset-bottom));font-size:10px;color:#89a;z-index:11;padding:8px;user-select:none;-webkit-user-select:none">v116</div>
+<div id="ver" style="position:absolute;left:8px;bottom:calc(128px + env(safe-area-inset-bottom));font-size:10px;color:#89a;z-index:11;padding:8px;user-select:none;-webkit-user-select:none">v117</div>
 <div id="mapfallback" style="position:absolute;inset:0;opacity:.45;background-repeat:no-repeat;background-position:center;background-size:cover;"></div>
 <div id="mapbg"></div>
 <div id="rainbg" style="position:absolute;inset:0;opacity:.65;pointer-events:none"></div>
@@ -1542,7 +1542,12 @@ function showStationInfo(stationId){
    });
    if(!deps.length){tryUrl(i+1);return;}
    deps.sort(function(a,b){return a.dm-b.dm;});
-   var lines=deps.slice(0,6).map(function(d){
+   var seenDir={},nearest=[];
+   deps.forEach(function(d){
+    var k=d.line+'|'+d.dest;
+    if(seenDir[k])return;seenDir[k]=1;nearest.push(d);
+   });
+   var lines=nearest.slice(0,4).map(function(d){
     return d.line+' '+(d.arr?d.arr+'着':'')+(d.dep?d.dep+'発':'')
      +(d.dest?'（'+stationName(d.dest)+'方面）':'');
    });
