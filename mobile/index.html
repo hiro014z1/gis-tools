@@ -83,7 +83,7 @@ button:active{background:#e8f2fb}
 #alignMenu{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom));z-index:95;background:#fff;border:1px solid #cfe3ee;border-radius:16px;box-shadow:0 8px 30px rgba(0,0,0,.2);padding:10px;display:none;gap:6px;align-items:center}
 #alignMenu button{flex:none;padding:10px 12px;font-size:14px;border-radius:12px}
 </style></head><body>
-<div id="ver" style="position:absolute;left:8px;bottom:calc(128px + env(safe-area-inset-bottom));font-size:10px;color:#89a;z-index:11;padding:8px;user-select:none;-webkit-user-select:none">v122</div>
+<div id="ver" style="position:absolute;left:8px;bottom:calc(128px + env(safe-area-inset-bottom));font-size:10px;color:#89a;z-index:11;padding:8px;user-select:none;-webkit-user-select:none">v123</div>
 <div id="mapfallback" style="position:absolute;inset:0;opacity:.45;background-repeat:no-repeat;background-position:center;background-size:cover;"></div>
 <div id="mapbg"></div>
 <div id="rainbg" style="position:absolute;inset:0;opacity:.65;pointer-events:none"></div>
@@ -1445,50 +1445,7 @@ function busHtml(cx,cy,W,H){
   var dy=(a[0]-b[0])*111320,dx=(a[1]-b[1])*111320*Math.cos(a[0]*Math.PI/180);
   return Math.hypot(dx,dy);
  }
- if(busSelectedPatterns.length){
-  var routeDirCounts={};
-  busSelectedPatterns.forEach(function(pat,idx){
-   var order=pat['odpt:busstopPoleOrder']||[],pts=[];
-   order.forEach(function(o){
-    var coord=routeStopCoord(o['odpt:busstopPole']);
-    if(coord)pts.push({xy:xyToScreen(coord[0],coord[1],cx,cy,W,H),ll:coord});
-   });
-   if(pts.length<2)return;
-   var segments=[],segment=[],radius=z<13?3000:7000;
-   pts.forEach(function(p){
-    if(!busSelectedStopPoint||distMeters(p.ll,[busSelectedStopPoint.lat,busSelectedStopPoint.lon])<=radius)segment.push(p.xy);
-    else{if(segment.length>=2)segments.push(segment);segment=[];}
-   });
-   if(segment.length>=2)segments.push(segment);
-   if(!segments.length)return;
-   drewSelectedPattern=true;
-   var routeKey=String(pat['odpt:busroute']||pat['dc:title']||idx);
-   var directionIndex=routeDirCounts[routeKey]||0;routeDirCounts[routeKey]=directionIndex+1;
-   var color=(directionIndex%2===0)?'#e87512':'#1689c7',shift=4.5;
-   segments.forEach(function(pointsInSegment,segmentIndex){
-    var shifted=pointsInSegment.map(function(p,i){
-     var a=pointsInSegment[Math.max(0,i-1)],b=pointsInSegment[Math.min(pointsInSegment.length-1,i+1)];
-     var dx=b[0]-a[0],dy=b[1]-a[1],len=Math.hypot(dx,dy)||1;
-     return[(p[0]-dy/len*shift).toFixed(1),(p[1]+dx/len*shift).toFixed(1)];
-    });
-    var points=shifted.map(function(p){return p[0]+','+p[1];}).join(' ');
-    var arrow='busRouteArrow'+idx+'_'+segmentIndex;
-    html+='<defs><marker id="'+arrow+'" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M0 0L10 5L0 10Z" fill="'+color+'"/></marker></defs>'
-     +'<polyline points="'+points+'" fill="none" stroke="'+color+'" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="10 3" opacity="0.95" marker-end="url(#'+arrow+')"/>';
-   });
-  });
- }
- if(!drewSelectedPattern&&busSelectedStopPoint){
-  var center=busSelectedStopPoint?[busSelectedStopPoint.lat,busSelectedStopPoint.lon]:null;
-  var staticRadius=z<13?3000:7000;
-  for(var li=0;li+3<ksjBus.lines.length;li+=4){
-   var la=[ksjBus.lines[li]/10000,ksjBus.lines[li+1]/10000],lb=[ksjBus.lines[li+2]/10000,ksjBus.lines[li+3]/10000];
-   if(center&&Math.max(distMeters(la,center),distMeters(lb,center))>staticRadius)continue;
-   var a=xyToScreen(la[0],la[1],cx,cy,W,H),b=xyToScreen(lb[0],lb[1],cx,cy,W,H);
-   if((a[0]<0||a[0]>W||a[1]<0||a[1]>H)&&(b[0]<0||b[0]>W||b[1]<0||b[1]>H))continue;
-   html+='<line x1="'+a[0].toFixed(1)+'" y1="'+a[1].toFixed(1)+'" x2="'+b[0].toFixed(1)+'" y2="'+b[1].toFixed(1)+'" stroke="#f58220" stroke-width="3" stroke-linecap="round" opacity="0.68"/>';
-  }
- }
+ // 道路形状データが確認できないため、停留所間の概略線は表示しない。
  ksjBus.stops.forEach(function(st){
   if(count>=(z<13?32:60))return;
   var q=xyToScreen(st.lat,st.lon,cx,cy,W,H);
@@ -1772,7 +1729,7 @@ function showBusStopInfo(stop){
     var route=d.title||'路線名不明',dest=d.dest||'行き先不明';
     return d.tm+'発 '+route+' '+dest+'行き'+(d.next?'（次：'+d.next+'）':'');
    });
-   railBubble('🚌 '+stop.name+(busSelectedPatterns.length?'（停留所順の概略ラインを表示中）':'')+'\n'+lines.join('\n'));
+   railBubble('🚌 '+stop.name+(busSelectedPatterns.length?'':'')+'\n'+lines.join('\n'));
   });
  }
  var ids=findIds();
