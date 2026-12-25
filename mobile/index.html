@@ -83,7 +83,7 @@ button:active{background:#e8f2fb}
 #alignMenu{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom));z-index:95;background:#fff;border:1px solid #cfe3ee;border-radius:16px;box-shadow:0 8px 30px rgba(0,0,0,.2);padding:10px;display:none;gap:6px;align-items:center}
 #alignMenu button{flex:none;padding:10px 12px;font-size:14px;border-radius:12px}
 </style></head><body>
-<div id="ver" style="position:absolute;left:8px;bottom:calc(128px + env(safe-area-inset-bottom));font-size:10px;color:#89a;z-index:11;padding:8px;user-select:none;-webkit-user-select:none">v102</div>
+<div id="ver" style="position:absolute;left:8px;bottom:calc(128px + env(safe-area-inset-bottom));font-size:10px;color:#89a;z-index:11;padding:8px;user-select:none;-webkit-user-select:none">v103</div>
 <div id="mapfallback" style="position:absolute;inset:0;opacity:.45;background-repeat:no-repeat;background-position:center;background-size:cover;"></div>
 <div id="mapbg"></div>
 <div id="rainbg" style="position:absolute;inset:0;opacity:.65;pointer-events:none"></div>
@@ -137,6 +137,7 @@ button:active{background:#e8f2fb}
 <div class="hint">画面の何もない場所をダブルタップすると、そこへ泳いできます。キャラクターをタップするとチャットが開きます。設定はこのスマホの中だけに保存されます。雨雲表示のデータ出典は気象庁です。ボタンや文字の位置は「位置をリセット」、または左下の v83 を長押しすると元に戻ります。</div>
 </div>
 <button id="btnRainLayer" class="iconbtn" data-icon="☔" title="雨雲表示" style="position:absolute;right:12px;bottom:calc(76px + env(safe-area-inset-bottom));z-index:10;padding:10px 14px">雨雲表示</button>
+<button id="btnBus" class="iconbtn" data-icon="🚌" title="バス表示" style="position:absolute;right:12px;bottom:calc(180px + env(safe-area-inset-bottom));z-index:10;padding:10px 14px">🚌 バス表示</button>
 <button id="btnRail" class="iconbtn" data-icon="🚃" title="鉄道表示" style="position:absolute;right:12px;bottom:calc(128px + env(safe-area-inset-bottom));z-index:10;padding:10px 14px">🚃 鉄道表示</button>
 <button id="btnLocMain" class="iconbtn" data-icon="📍" title="現在地" style="position:absolute;left:12px;bottom:calc(76px + env(safe-area-inset-bottom));z-index:10;padding:10px 14px">📍 現在地</button>
 
@@ -248,8 +249,8 @@ let bubbleTimer=null;
  }).observe(b,{childList:true,characterData:true,subtree:true});
  addEventListener('resize',placeInfo);
 })();
-if(new URLSearchParams(location.search).has('resetpos')){cfg.pillPos={};save();history.replaceState(null,'',location.pathname+'?v=101');}
-function resetPositions(){cfg.pillPos={};save();location.href=location.pathname+'?v=101';}
+if(new URLSearchParams(location.search).has('resetpos')){cfg.pillPos={};save();history.replaceState(null,'',location.pathname+'?v=103');}
+function resetPositions(){cfg.pillPos={};save();location.href=location.pathname+'?v=103';}
 let x=innerWidth-200,y=innerHeight*0.45,vx=-1,vy=0.3,target=null,eyesOpenUntil=0,nextOpen=Date.now()+5000,drag=null,moved=false,lastTap=0;
 const char=$('char');
 function applyChar(){char.style.display=cfg.charVisible===false?'none':'block';char.style.width=(170*cfg.size/100)+'px';const k=cfg.char==='dolphin'?'blink':cfg.char;if(char.dataset.k!==k){char.dataset.k=k;char.src=IMG[k];}}
@@ -506,7 +507,7 @@ function detachEl(el){
  }
  return r;
 }
-['clock','weather','btnChat','btnTrain','btnRain','btnSet','btnLocMain','btnRainLayer','btnOuting','btnRail'].forEach(function(id){var el=$(id);cfg.pillPos=cfg.pillPos||{};
+['clock','weather','btnChat','btnTrain','btnRain','btnSet','btnLocMain','btnRainLayer','btnOuting','btnRail','btnBus'].forEach(function(id){var el=$(id);cfg.pillPos=cfg.pillPos||{};
  el.style.touchAction='none';el.style.webkitTouchCallout='none';el.style.userSelect='none';
  if(el.tagName==='A')el.draggable=false;
  el.addEventListener('contextmenu',function(e){e.preventDefault();});
@@ -838,7 +839,7 @@ setInterval(()=>checkRainApproach(true),15*60e3);
 function showAlignMenu(){var m=$('alignMenu');if(m)m.style.display='flex';}
 function hideAlignMenu(){var m=$('alignMenu');if(m)m.style.display='none';}
 function alignIcons(dir){
- var ids=['btnLocMain','btnRail','btnRainLayer','btnOuting','btnChat','btnTrain','btnRain','btnSet'];
+ var ids=['btnLocMain','btnRail','btnBus','btnRainLayer','btnOuting','btnChat','btnTrain','btnRain','btnSet'];
  var els=ids.map(function(id){return $(id);}).filter(function(el){return el&&el.style.display!=='none'&&el.offsetParent!==null||el&&el.style.position==='fixed';});
  els.forEach(function(el){if(innerWidth<900){el.style.width='';el.style.height='';}});
  els.sort(function(a,b){var ra=a.getBoundingClientRect(),rb=b.getBoundingClientRect();
@@ -1143,7 +1144,7 @@ function drawRail(cx,cy,W,H){railDrawParams=[cx,cy,W,H];
  var svg=document.getElementById('railSvg');if(!svg)return;
  svg.setAttribute('viewBox','0 0 '+W+' '+H);svg.setAttribute('width',W);svg.setAttribute('height',H);
  railScreen=[];
- if(!railOn){svg.innerHTML=stationMarksHtml(cx,cy,W,H);return;}
+ if(!railOn){svg.innerHTML=stationMarksHtml(cx,cy,W,H)+busHtml(cx,cy,W,H);return;}
  var html='',labeled={};
  railWays.forEach(function(w,idx){
   var pts=w.pts.map(function(pt){return xyToScreen(pt[0],pt[1],cx,cy,W,H);});
@@ -1182,6 +1183,7 @@ function drawRail(cx,cy,W,H){railDrawParams=[cx,cy,W,H];
   visibleReal.push({tr:tr,idx:idx});
   html+='<g id="realTrain'+idx+'" transform="translate('+q[0].toFixed(1)+','+q[1].toFixed(1)+')"><circle r="15" fill="'+tr.color+'" stroke="#ffffff" stroke-width="3"/><text y="5" font-size="15" text-anchor="middle">🚃</text></g>';
  });
+ html+=busHtml(cx,cy,W,H);
  svg.innerHTML=html;
  railTick();
 }
@@ -1217,6 +1219,106 @@ function railTick(){
   g.setAttribute('transform','translate('+q[0].toFixed(1)+','+q[1].toFixed(1)+')');
  });
 }
+
+// ---- bus layer: Toei real positions (keyless), Tobu Bus timetable-estimated (key) ----
+var busOn=false,busStops={},busList=[],busTimer=null,busLoaded={};
+function busStopName(id){var st=busStops[id];return st?st.name:'';}
+function loadBusStops(op,useKey){
+ if(busLoaded['stops_'+op])return Promise.resolve();
+ busLoaded['stops_'+op]=1;
+ try{var cached=JSON.parse(localStorage.getItem('busStops_'+op)||'null');
+  if(cached){Object.keys(cached).forEach(function(k){busStops[k]=cached[k];});return Promise.resolve();}}catch(e){}
+ var url=useKey?('https://api.odpt.org/api/v4/odpt:BusstopPole?odpt:operator=odpt.Operator:'+op+'&acl:consumerKey='+encodeURIComponent(odptKey()))
+  :('https://api-public.odpt.org/api/v4/odpt:BusstopPole?odpt:operator=odpt.Operator:'+op);
+ var f=useKey?window.odptFetch(url):fetch(url);
+ return f.then(function(r){return r.json();}).then(function(list){
+  var slim={};
+  (list||[]).forEach(function(st){
+   if(st['geo:lat']==null)return;
+   var v={name:st['dc:title']||'',lat:st['geo:lat'],lon:st['geo:long'],op:op};
+   busStops[st['owl:sameAs']]=v;slim[st['owl:sameAs']]=v;});
+  try{localStorage.setItem('busStops_'+op,JSON.stringify(slim));}catch(e){}
+ }).catch(function(){busLoaded['stops_'+op]=0;});
+}
+function fetchBuses(){
+ if(!busOn)return;
+ var jobs=[loadBusStops('Toei',false).then(function(){
+  return fetch('https://api-public.odpt.org/api/v4/odpt:Bus?odpt:operator=odpt.Operator:Toei')
+   .then(function(r){return r.json();}).then(function(list){
+    return (list||[]).map(function(b){
+     var from=busStops[b['odpt:fromBusstopPole']],to=busStops[b['odpt:toBusstopPole']];
+     if(!from&&!to)return null;
+     return{op:'Toei',real:true,color:'#9fc105',note:b['odpt:note']||'都営バス',
+      from:from||to,to:to||from,frac:0.5,
+      fromName:busStopName(b['odpt:fromBusstopPole']),toName:busStopName(b['odpt:toBusstopPole'])};}).filter(Boolean);});
+ })];
+ if(odptKey()){
+  jobs.push(loadBusStops('TobuBus',true).then(function(){
+   var url='https://api.odpt.org/api/v4/odpt:BusTimetable?odpt:operator=odpt.Operator:TobuBus&odpt:calendar=odpt.Calendar:'+ttCalendar(new Date())+'&acl:consumerKey='+encodeURIComponent(odptKey());
+   return window.odptFetch(url).then(function(r){return r.json();}).then(function(list){
+    var now=new Date(),mins=now.getHours()*60+now.getMinutes()+now.getSeconds()/60,out=[];
+    (list||[]).forEach(function(tt){
+     var objs=tt['odpt:busTimetableObject']||[];
+     for(var i=0;i<objs.length-1;i++){
+      var dep=objs[i]['odpt:departureTime']||objs[i]['odpt:arrivalTime'];
+      var arr=objs[i+1]['odpt:arrivalTime']||objs[i+1]['odpt:departureTime'];
+      if(!dep||!arr)continue;
+      var d=dep.split(':').map(Number),a=arr.split(':').map(Number);
+      var dm=d[0]*60+d[1],am=a[0]*60+a[1];if(am<dm)am+=1440;
+      var nm=mins;if(nm<dm-720)nm+=1440;
+      if(nm<dm||nm>am)continue;
+      var from=busStops[objs[i]['odpt:busstopPole']],to=busStops[objs[i+1]['odpt:busstopPole']];
+      if(!from||!to)continue;
+      out.push({op:'TobuBus',real:false,color:'#f58220',
+       note:tt['odpt:destinationSign']||tt['dc:title']||'東武バス',
+       from:from,to:to,frac:am>dm?(nm-dm)/(am-dm):0,
+       fromName:from.name,toName:to.name,arr:arr});
+      break;
+     }
+    });
+    return out;});
+  }));
+ }
+ Promise.all(jobs.map(function(j){return j.catch(function(){return[];});})).then(function(parts){
+  busList=[];parts.forEach(function(x){busList=busList.concat(x||[]);});
+  var toei=busList.filter(function(b){return b.op==='Toei';}).length;
+  var tobu=busList.filter(function(b){return b.op==='TobuBus';}).length;
+  railBubble('バスを表示しました（都営バスは実際の位置'+toei+'台'+(odptKey()?('、東武バスは時刻表の推定位置'+tobu+'台'):'。KEYを入れると東武バスも出ます')+'）');
+  draw();
+ });
+}
+function busPos(b){
+ return[b.from.lat+(b.to.lat-b.from.lat)*b.frac,b.from.lon+(b.to.lon-b.from.lon)*b.frac];
+}
+function busHtml(cx,cy,W,H){
+ if(!busOn)return'';
+ var html='',seen={},count=0;
+ Object.keys(busStops).forEach(function(id){
+  if(count>=60)return;
+  var st=busStops[id],q=xyToScreen(st.lat,st.lon,cx,cy,W,H);
+  if(q[0]<0||q[0]>W||q[1]<0||q[1]>H)return;
+  var key=st.name+'|'+Math.round(q[0]/28)+'|'+Math.round(q[1]/28);
+  if(seen[key])return;seen[key]=1;count++;
+  html+='<g><circle cx="'+q[0].toFixed(1)+'" cy="'+q[1].toFixed(1)+'" r="7" fill="#ffffff" stroke="'+(st.op==='TobuBus'?'#f58220':'#9fc105')+'" stroke-width="2.5"/>'
+   +'<text x="'+q[0].toFixed(1)+'" y="'+(q[1]+3.5).toFixed(1)+'" font-size="8" text-anchor="middle">🚌</text>'
+   +'<text x="'+(q[0]+9).toFixed(1)+'" y="'+(q[1]+3.5).toFixed(1)+'" font-size="10" font-weight="700" fill="#555" stroke="#ffffff" stroke-width="3" paint-order="stroke">'+st.name+'</text></g>';
+ });
+ busList.forEach(function(b,idx){
+  var pos=busPos(b),q=xyToScreen(pos[0],pos[1],cx,cy,W,H);
+  if(q[0]<-30||q[0]>W+30||q[1]<-30||q[1]>H+30)return;
+  html+='<g id="busMark'+idx+'" transform="translate('+q[0].toFixed(1)+','+q[1].toFixed(1)+')"><circle r="14" fill="'+b.color+'" stroke="#ffffff" stroke-width="3"/><text y="5" font-size="14" text-anchor="middle">🚌</text></g>';
+ });
+ return html;
+}
+var btnBus=document.getElementById('btnBus');
+if(btnBus)btnBus.onclick=function(){
+ busOn=!busOn;
+ this.classList.toggle('on',busOn);this.textContent=busOn?'🚌 バスを消す':'🚌 バス表示';
+ if(busOn){railBubble('バスを取得しています…');fetchBuses();
+  if(!busTimer)busTimer=setInterval(fetchBuses,30000);}
+ else{busList=[];if(busTimer){clearInterval(busTimer);busTimer=null;}draw();}
+};
+
 var btnRail=document.getElementById('btnRail');
 if(btnRail)btnRail.onclick=function(){
  railOn=!railOn;
@@ -1631,6 +1733,7 @@ if(dest)document.getElementById('outDest').value=cfg.outDestLabel||'';
  var ITEMS=[
   {key:'loc',label:'📍 現在地',target:'btnLocMain'},
   {key:'rail',label:'🚃 鉄道表示',target:'btnRail'},
+  {key:'bus',label:'🚌 バス表示',target:'btnBus'},
   {key:'rainlayer',label:'☔ 雨雲表示',target:'btnRainLayer'},
   {key:'outing',label:'🧭 お出かけ',target:'btnOuting'},
   {key:'clock',label:'🕐 日付・時刻',target:'clock'},
@@ -1677,6 +1780,7 @@ if(dest)document.getElementById('outDest').value=cfg.outDestLabel||'';
    main.style.cssText='flex:1;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;text-align:left;padding:9px 10px;'+(isH?'opacity:.55;':'');
    var label=it.label;
    if(key==='rail'){var r=document.getElementById('btnRail');if(r)label=r.textContent;}
+   if(key==='bus'){var rb=document.getElementById('btnBus');if(rb)label=rb.textContent;}
    if(key==='rainlayer'){var rn=document.getElementById('btnRainLayer');if(rn)label='☔ '+rn.textContent;}
    main.textContent=label;
    main.onclick=function(){
