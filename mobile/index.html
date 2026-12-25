@@ -83,7 +83,7 @@ button:active{background:#e8f2fb}
 #alignMenu{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom));z-index:95;background:#fff;border:1px solid #cfe3ee;border-radius:16px;box-shadow:0 8px 30px rgba(0,0,0,.2);padding:10px;display:none;gap:6px;align-items:center}
 #alignMenu button{flex:none;padding:10px 12px;font-size:14px;border-radius:12px}
 </style></head><body>
-<div id="ver" style="position:absolute;left:8px;bottom:calc(128px + env(safe-area-inset-bottom));font-size:10px;color:#89a;z-index:11;padding:8px;user-select:none;-webkit-user-select:none">v118</div>
+<div id="ver" style="position:absolute;left:8px;bottom:calc(128px + env(safe-area-inset-bottom));font-size:10px;color:#89a;z-index:11;padding:8px;user-select:none;-webkit-user-select:none">v119</div>
 <div id="mapfallback" style="position:absolute;inset:0;opacity:.45;background-repeat:no-repeat;background-position:center;background-size:cover;"></div>
 <div id="mapbg"></div>
 <div id="rainbg" style="position:absolute;inset:0;opacity:.65;pointer-events:none"></div>
@@ -1069,9 +1069,9 @@ function viewBBox(){
  var W=innerWidth,H=innerHeight,xy=tileXY(center[0],center[1]);
  function corner(dx,dy){var px=(xy[0]*256+panX+dx)/256,py=(xy[1]*256+panY+dy)/256;
   return[Math.atan(Math.sinh(Math.PI*(1-2*py/n)))*180/Math.PI,px/n*360-180];}
- var a=corner(-W*0.6,-H*0.6),b=corner(W*0.6,H*0.6);
+ var a=corner(-W*0.8,-H*0.8),b=corner(W*0.8,H*0.8);
  var s=Math.min(a[0],b[0]),w2=Math.min(a[1],b[1]),nn=Math.max(a[0],b[0]),e=Math.max(a[1],b[1]);
- var clat=(s+nn)/2,clon=(w2+e)/2,maxLat=0.014,maxLon=0.019;
+ var clat=(s+nn)/2,clon=(w2+e)/2,maxLat=0.024,maxLon=0.032;
  if(nn-s>maxLat*2){s=clat-maxLat;nn=clat+maxLat;}
  if(e-w2>maxLon*2){w2=clon-maxLon;e=clon+maxLon;}
  return[s,w2,nn,e];}
