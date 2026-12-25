@@ -83,7 +83,7 @@ button:active{background:#e8f2fb}
 #alignMenu{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom));z-index:95;background:#fff;border:1px solid #cfe3ee;border-radius:16px;box-shadow:0 8px 30px rgba(0,0,0,.2);padding:10px;display:none;gap:6px;align-items:center}
 #alignMenu button{flex:none;padding:10px 12px;font-size:14px;border-radius:12px}
 </style></head><body>
-<div id="ver" style="position:absolute;left:8px;bottom:calc(128px + env(safe-area-inset-bottom));font-size:10px;color:#89a;z-index:11;padding:8px;user-select:none;-webkit-user-select:none">v112</div>
+<div id="ver" style="position:absolute;left:8px;bottom:calc(128px + env(safe-area-inset-bottom));font-size:10px;color:#89a;z-index:11;padding:8px;user-select:none;-webkit-user-select:none">v113</div>
 <div id="mapfallback" style="position:absolute;inset:0;opacity:.45;background-repeat:no-repeat;background-position:center;background-size:cover;"></div>
 <div id="mapbg"></div>
 <div id="rainbg" style="position:absolute;inset:0;opacity:.65;pointer-events:none"></div>
@@ -249,8 +249,8 @@ let bubbleTimer=null;
  }).observe(b,{childList:true,characterData:true,subtree:true});
  addEventListener('resize',placeInfo);
 })();
-if(new URLSearchParams(location.search).has('resetpos')){cfg.pillPos={};save();history.replaceState(null,'',location.pathname+'?v=112');}
-function resetPositions(){cfg.pillPos={};save();location.href=location.pathname+'?v=112';}
+if(new URLSearchParams(location.search).has('resetpos')){cfg.pillPos={};save();history.replaceState(null,'',location.pathname+'?v=113');}
+function resetPositions(){cfg.pillPos={};save();location.href=location.pathname+'?v=113';}
 let x=innerWidth-200,y=innerHeight*0.45,vx=-1,vy=0.3,target=null,eyesOpenUntil=0,nextOpen=Date.now()+5000,drag=null,moved=false,lastTap=0;
 const char=$('char');
 function applyChar(){char.style.display=cfg.charVisible===false?'none':'block';char.style.width=(170*cfg.size/100)+'px';const k=cfg.char==='dolphin'?'blink':cfg.char;if(char.dataset.k!==k){char.dataset.k=k;char.src=IMG[k];}}
@@ -1290,7 +1290,7 @@ function fetchBuses(){
  })];
  if(odptKey()){
   jobs.push(loadBusStops('TobuBus',true).then(function(){
-   var url='https://api.odpt.org/api/v4/odpt:BusTimetable?odpt:operator=odpt.Operator:TobuBus&acl:consumerKey='+encodeURIComponent(odptKey());
+   var url='https://api.odpt.org/api/v4/odpt:BusTimetable?odpt:operator=odpt.Operator:TobuBus&odpt:calendar=odpt.Calendar:'+ttCalendar(new Date())+'&acl:consumerKey='+encodeURIComponent(odptKey());
    return window.odptFetch(url).then(function(r){return r.text().then(function(t){
     var list=null;try{list=JSON.parse(t);}catch(e){}
     var stopCount=Object.keys(busStops).filter(function(k){return busStops[k].op==='TobuBus';}).length;
@@ -1594,6 +1594,8 @@ function showBusStopInfo(stop){
    if(!deps.length){
     var idset={};ids.forEach(function(id){idset[id]=1;});
     tobuTimetables.forEach(function(tt){
+     var cal=tt['odpt:calendar']||'';
+     if(cal&&cal.indexOf(ttCalendar(now))<0)return;
      var objs=tt['odpt:busTimetableObject']||[];
      objs.forEach(function(o,idx){
       if(!idset[o['odpt:busstopPole']])return;
