@@ -83,7 +83,7 @@ button:active{background:#e8f2fb}
 #alignMenu{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom));z-index:95;background:#fff;border:1px solid #cfe3ee;border-radius:16px;box-shadow:0 8px 30px rgba(0,0,0,.2);padding:10px;display:none;gap:6px;align-items:center}
 #alignMenu button{flex:none;padding:10px 12px;font-size:14px;border-radius:12px}
 </style></head><body>
-<div id="ver" style="position:absolute;left:8px;bottom:calc(128px + env(safe-area-inset-bottom));font-size:10px;color:#89a;z-index:11;padding:8px;user-select:none;-webkit-user-select:none">v145</div>
+<div id="ver" style="position:absolute;left:8px;bottom:calc(128px + env(safe-area-inset-bottom));font-size:10px;color:#89a;z-index:11;padding:8px;user-select:none;-webkit-user-select:none">v146</div>
 <div id="mapfallback" style="position:absolute;inset:0;opacity:.45;background-repeat:no-repeat;background-position:center;background-size:cover;"></div>
 <div id="mapbg"></div>
 <div id="rainbg" style="position:absolute;inset:0;opacity:.65;pointer-events:none"></div>
@@ -162,7 +162,7 @@ button:active{background:#e8f2fb}
 <div class="row"><button id="btnOutFollow">追従：オフ</button><button id="btnOutReset">リセット</button><button id="btnOutClose">閉じる</button></div>
 <div id="outStatus">目的地を検索するか、地図にピンを置いてください。現在地の青い点に、向いている方向の矢印が出ます。</div>
 </div>
-<button id="sideTab" style="position:absolute;right:0;top:42%;z-index:81;width:26px;padding:16px 0;border-radius:12px 0 0 12px;background:#fff;border:1px solid #cfe3ee;font-size:14px;flex:none;touch-action:none">◀</button>
+<button id="sideTab" style="position:absolute;right:0;top:42%;z-index:300;width:34px;padding:16px 0;border-radius:12px 0 0 12px;background:#fff;border:1px solid #cfe3ee;font-size:14px;flex:none;touch-action:none">◀</button>
 <div id="sidePanel" style="position:absolute;right:0;top:0;height:100dvh;width:238px;z-index:80;background:rgba(255,255,255,.96);box-shadow:-6px 0 24px rgba(0,0,0,.16);padding:18px 12px;transform:translateX(105%);transition:transform .25s;overflow-y:auto">
 <div id="drawerResize" title="ドラッグで幅を変更" style="position:absolute;left:0;top:0;width:14px;height:100%;cursor:ew-resize;touch-action:none;z-index:2"><div style="position:absolute;left:5px;top:50%;width:4px;height:56px;margin-top:-28px;border-radius:2px;background:#b9d2e2"></div></div>
 <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px"><span style="font-weight:700">メニュー</span><button id="drawerClose" type="button" style="flex:none;width:44px;padding:8px 0" title="閉じる">✕</button></div>
@@ -2359,8 +2359,8 @@ if(dest)document.getElementById('outDest').value=cfg.outDestLabel||'';
  var tabTopBeforeOpen=null;
  function setOpen(v){open=v;panel.style.transform=open?'translateX(0)':'translateX(105%)';
   tab.textContent=open?'▶':'◀';tab.style.right=open?drawerWidth+'px':'0';
-  if(open){tabTopBeforeOpen=tab.offsetTop;tab.style.top='12px';panel.scrollTop=0;build();}
-  else if(tabTopBeforeOpen!=null){tab.style.top=tabTopBeforeOpen+'px';tabTopBeforeOpen=null;}}
+  if(open){panel.scrollTop=0;build();}
+  }
  var cfg0=loadCfg();
  if(cfg0.sideTabY!=null)tab.style.top=Math.max(60,Math.min(innerHeight-90,cfg0.sideTabY))+'px';
  var dragTab=null,movedTab=false;
