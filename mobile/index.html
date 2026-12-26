@@ -83,7 +83,7 @@ button:active{background:#e8f2fb}
 #alignMenu{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom));z-index:95;background:#fff;border:1px solid #cfe3ee;border-radius:16px;box-shadow:0 8px 30px rgba(0,0,0,.2);padding:10px;display:none;gap:6px;align-items:center}
 #alignMenu button{flex:none;padding:10px 12px;font-size:14px;border-radius:12px}
 </style></head><body>
-<div id="ver" style="position:absolute;left:8px;bottom:calc(128px + env(safe-area-inset-bottom));font-size:10px;color:#89a;z-index:11;padding:8px;user-select:none;-webkit-user-select:none">v132</div>
+<div id="ver" style="position:absolute;left:8px;bottom:calc(128px + env(safe-area-inset-bottom));font-size:10px;color:#89a;z-index:11;padding:8px;user-select:none;-webkit-user-select:none">v133</div>
 <div id="mapfallback" style="position:absolute;inset:0;opacity:.45;background-repeat:no-repeat;background-position:center;background-size:cover;"></div>
 <div id="mapbg"></div>
 <div id="rainbg" style="position:absolute;inset:0;opacity:.65;pointer-events:none"></div>
@@ -2059,9 +2059,19 @@ function railPath(a,b){
  return [a].concat(path).concat([b]);
 }
 function stationEntrance(st,from){
- if(!from)return st;
- var dx=from[1]-st[1],dy=from[0]-st[0],d=Math.hypot(dx,dy)||1;
- return [st[0]+dy/d*0.0007,st[1]+dx/d*0.0009];
+ if(!from)return Promise.resolve(st);
+ var q='[out:json][timeout:10];(node["railway"="subway_entrance"](around:600,'+st[0]+','+st[1]+');'
+  +'node["entrance"](around:600,'+st[0]+','+st[1]+');'
+  +'node["railway"="station_entrance"](around:600,'+st[0]+','+st[1]+'););out body;';
+ return fetch('https://overpass-api.de/api/interpreter',{method:'POST',body:'data='+encodeURIComponent(q)})
+ .then(function(r){return r.json();}).then(function(j){
+  var els=(j&&j.elements)||[],best=null,bd=1e9;
+  els.forEach(function(e){
+   var d=Math.hypot(e.lat-from[0],(e.lon-from[1])*0.81);
+   if(d<bd){bd=d;best=[e.lat,e.lon];}
+  });
+  return best||st;
+ }).catch(function(){return st;});
 }
 function walkRoute(a,b){
  return fetch('https://valhalla1.openstreetmap.de/route',{method:'POST',headers:{'Content-Type':'application/json'},
@@ -2102,13 +2112,13 @@ function commuteRoute(reverse){
   var home=(c.homeLat!=null)?[c.homeLat,c.homeLon]:cur;
   var jobs=[];
   if(reverse){
-   jobs.push(work?walkRoute(work,stationEntrance(b,work)):Promise.resolve(null));
+   jobs.push(work?stationEntrance(b,work).then(function(en){return walkRoute(work,en);}):Promise.resolve(null));
    jobs.push(Promise.resolve(rp.slice().reverse()));
-   jobs.push(home?walkRoute(stationEntrance(a,home),home):Promise.resolve(null));
+   jobs.push(home?stationEntrance(a,home).then(function(en){return walkRoute(en,home);}):Promise.resolve(null));
   }else{
-   if(home)jobs.push(walkRoute(home,stationEntrance(a,home)));else jobs.push(Promise.resolve(null));
+   if(home)jobs.push(stationEntrance(a,home).then(function(en){return walkRoute(home,en);}));else jobs.push(Promise.resolve(null));
    jobs.push(Promise.resolve(rp));
-   jobs.push(work?walkRoute(stationEntrance(b,work),work):Promise.resolve(null));
+   jobs.push(work?stationEntrance(b,work).then(function(en){return walkRoute(en,work);}):Promise.resolve(null));
   }
   Promise.all(jobs).then(function(parts){
    routeSegs=[];
