@@ -83,7 +83,7 @@ button:active{background:#e8f2fb}
 #alignMenu{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom));z-index:95;background:#fff;border:1px solid #cfe3ee;border-radius:16px;box-shadow:0 8px 30px rgba(0,0,0,.2);padding:10px;display:none;gap:6px;align-items:center}
 #alignMenu button{flex:none;padding:10px 12px;font-size:14px;border-radius:12px}
 </style></head><body>
-<div id="ver" style="position:absolute;left:8px;bottom:calc(128px + env(safe-area-inset-bottom));font-size:10px;color:#89a;z-index:11;padding:8px;user-select:none;-webkit-user-select:none">v138</div>
+<div id="ver" style="position:absolute;left:8px;bottom:calc(128px + env(safe-area-inset-bottom));font-size:10px;color:#89a;z-index:11;padding:8px;user-select:none;-webkit-user-select:none">v139</div>
 <div id="mapfallback" style="position:absolute;inset:0;opacity:.45;background-repeat:no-repeat;background-position:center;background-size:cover;"></div>
 <div id="mapbg"></div>
 <div id="rainbg" style="position:absolute;inset:0;opacity:.65;pointer-events:none"></div>
@@ -1913,15 +1913,25 @@ var dest=cfg.outDest||null,routePts=null,routeSegs=null,follow=false,watchId=nul
 function saveCfg(){try{var c=JSON.parse(localStorage.getItem('museWidgetMobile')||'{}');c.outDest=dest;localStorage.setItem('museWidgetMobile',JSON.stringify(c));}catch(e){}}
 function outStatus(t){var el=document.getElementById('outStatus');if(el)el.textContent=t;}
 function xyToScreen(lat,lon,cx,cy,W,H){var q=tileXY(lat,lon);return[W/2+(q[0]*256-cx),H/2+(q[1]*256-cy)];}
+document.addEventListener('click',function(e){
+ var t=e.target;
+ if(t&&t.getAttribute&&t.getAttribute('data-seg')!=null&&routeSegs){
+  var seg=routeSegs[parseInt(t.getAttribute('data-seg'),10)];
+  var colors=['#1a73e8','#e53935','#43a047','#fb8c00','#8e24aa','#00b2e5'];
+  seg.color=colors[(colors.indexOf(seg.color)+1)%colors.length];
+  draw();
+  railBubble('経路の色を変えました。もう一度線を押すと次の色になります');
+ }
+});
 function drawOuting(cx,cy,W,H){
  var svg=document.getElementById('routeSvg'),pin=document.getElementById('pinMark'),hd=document.getElementById('heading');
  if(svg){svg.setAttribute('viewBox','0 0 '+W+' '+H);svg.setAttribute('width',W);svg.setAttribute('height',H);
   if(routeSegs&&routeSegs.length){
-   svg.innerHTML=routeSegs.map(function(seg){
+   svg.innerHTML=routeSegs.map(function(seg,idx){
     var pts=seg.pts.map(function(pt){var q=xyToScreen(pt[0],pt[1],cx,cy,W,H);return q[0].toFixed(1)+','+q[1].toFixed(1);}).join(' ');
     return '<polyline points="'+pts+'" fill="none" stroke="#ffffff" stroke-width="11" stroke-linecap="round" stroke-linejoin="round" opacity="0.85"/>'
-     +'<polyline points="'+pts+'" fill="none" stroke="'+seg.color+'" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" opacity="0.95"'
-     +(seg.dash?' stroke-dasharray="2 10"':'')+'/>';
+     +'<polyline data-seg="'+idx+'" points="'+pts+'" fill="none" stroke="'+seg.color+'" stroke-width="14" stroke-linecap="round" stroke-linejoin="round" opacity="0.95" style="pointer-events:stroke;cursor:pointer"'
+     +(seg.dash?' stroke-dasharray="2 14"':'')+'/>';
    }).join('');
   }
   else if(routePts&&routePts.length>1){var pts=routePts.map(function(pt){var q=xyToScreen(pt[0],pt[1],cx,cy,W,H);return q[0].toFixed(1)+','+q[1].toFixed(1);}).join(' ');
