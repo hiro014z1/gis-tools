@@ -83,7 +83,7 @@ button:active{background:#e8f2fb}
 #alignMenu{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom));z-index:95;background:#fff;border:1px solid #cfe3ee;border-radius:16px;box-shadow:0 8px 30px rgba(0,0,0,.2);padding:10px;display:none;gap:6px;align-items:center}
 #alignMenu button{flex:none;padding:10px 12px;font-size:14px;border-radius:12px}
 </style></head><body>
-<div id="ver" style="position:absolute;left:8px;bottom:calc(128px + env(safe-area-inset-bottom));font-size:10px;color:#89a;z-index:11;padding:8px;user-select:none;-webkit-user-select:none">v121</div>
+<div id="ver" style="position:absolute;left:8px;bottom:calc(128px + env(safe-area-inset-bottom));font-size:10px;color:#89a;z-index:11;padding:8px;user-select:none;-webkit-user-select:none">v122</div>
 <div id="mapfallback" style="position:absolute;inset:0;opacity:.45;background-repeat:no-repeat;background-position:center;background-size:cover;"></div>
 <div id="mapbg"></div>
 <div id="rainbg" style="position:absolute;inset:0;opacity:.65;pointer-events:none"></div>
@@ -138,6 +138,7 @@ button:active{background:#e8f2fb}
 </div>
 <button id="btnRainLayer" class="iconbtn" data-icon="☔" title="雨雲表示" style="position:absolute;right:12px;bottom:calc(76px + env(safe-area-inset-bottom));z-index:10;padding:10px 14px">雨雲表示</button>
 <button id="btnBus" class="iconbtn" data-icon="🚌" title="バス表示" style="position:absolute;right:12px;bottom:calc(180px + env(safe-area-inset-bottom));z-index:10;padding:10px 14px">🚌 バス表示</button>
+<button id="btnMap" class="iconbtn" data-icon="🗺" title="下図を切り替える" style="position:absolute;right:12px;bottom:calc(232px + env(safe-area-inset-bottom));z-index:10;padding:10px 14px">🗺 下図</button>
 <button id="btnRail" class="iconbtn" data-icon="🚃" title="鉄道表示" style="position:absolute;right:12px;bottom:calc(128px + env(safe-area-inset-bottom));z-index:10;padding:10px 14px">🚃 鉄道表示</button>
 <button id="btnLocMain" class="iconbtn" data-icon="📍" title="現在地" style="position:absolute;left:12px;bottom:calc(76px + env(safe-area-inset-bottom));z-index:10;padding:10px 14px">📍 現在地</button>
 
@@ -532,7 +533,7 @@ function detachEl(el){
  }
  return r;
 }
-['clock','weather','btnChat','btnTrain','btnRain','btnSet','btnLocMain','btnRainLayer','btnOuting','btnRail','btnBus'].forEach(function(id){var el=$(id);cfg.pillPos=cfg.pillPos||{};
+['clock','weather','btnChat','btnTrain','btnRain','btnSet','btnLocMain','btnRainLayer','btnOuting','btnRail','btnBus','btnMap'].forEach(function(id){var el=$(id);cfg.pillPos=cfg.pillPos||{};
  el.style.touchAction='none';el.style.webkitTouchCallout='none';el.style.userSelect='none';
  if(el.tagName==='A')el.draggable=false;
  el.addEventListener('contextmenu',function(e){e.preventDefault();});
@@ -864,7 +865,7 @@ setInterval(()=>checkRainApproach(true),15*60e3);
 function showAlignMenu(){var m=$('alignMenu');if(m)m.style.display='flex';}
 function hideAlignMenu(){var m=$('alignMenu');if(m)m.style.display='none';}
 function alignIcons(dir){
- var ids=['btnLocMain','btnRail','btnBus','btnRainLayer','btnOuting','btnChat','btnTrain','btnRain','btnSet'];
+ var ids=['btnLocMain','btnRail','btnBus','btnMap','btnRainLayer','btnOuting','btnChat','btnTrain','btnRain','btnSet'];
  var els=ids.map(function(id){return $(id);}).filter(function(el){return el&&el.style.display!=='none'&&el.offsetParent!==null||el&&el.style.position==='fixed';});
  els.forEach(function(el){if(innerWidth<900){el.style.width='';el.style.height='';}});
  els.sort(function(a,b){var ra=a.getBoundingClientRect(),rb=b.getBoundingClientRect();
@@ -910,7 +911,14 @@ function draw(){
  var ty0=Math.floor((cy-H/2)/256),ty1=Math.floor((cy+H/2)/256);
  for(var tx=tx0;tx<=tx1;tx++)for(var ty=ty0;ty<=ty1;ty++){
   var img=document.createElement('img');
-  img.src='https://tile.openstreetmap.org/'+z+'/'+tx+'/'+ty+'.png';
+  img.src=(function(){
+    var bm=cfg.basemap||'osm';
+    if(bm==='gsi')return 'https://cyberjapandata.gsi.go.jp/xyz/std/'+z+'/'+tx+'/'+ty+'.png';
+    if(bm==='pale')return 'https://cyberjapandata.gsi.go.jp/xyz/pale/'+z+'/'+tx+'/'+ty+'.png';
+    if(bm==='photo')return 'https://cyberjapandata.gsi.go.jp/xyz/seamlessphoto/'+z+'/'+tx+'/'+ty+'.jpg';
+    if(bm==='blank')return 'https://cyberjapandata.gsi.go.jp/xyz/blank/'+z+'/'+tx+'/'+ty+'.png';
+    return 'https://tile.openstreetmap.org/'+z+'/'+tx+'/'+ty+'.png';
+   })();
   img.style.left=(W/2+(tx*256-cx))+'px';img.style.top=(H/2+(ty*256-cy))+'px';
   bg.appendChild(img);}
  if(cur){var cxy=tileXY(cur[0],cur[1]);
@@ -1128,6 +1136,18 @@ function fetchOsmStations(){
   draw();})
  .catch(function(){osmStKey='';});
 }
+function stationAngle(q){
+ var best=1e9,ang=0;
+ (typeof railScreen!=='undefined'?railScreen:[]).forEach(function(w){
+  for(var i=1;i<w.pts.length;i++){
+   var a=w.pts[i-1],b=w.pts[i],mx=(a[0]+b[0])/2,my=(a[1]+b[1])/2;
+   var d=Math.hypot(q[0]-mx,q[1]-my);
+   if(d<best){best=d;ang=Math.atan2(b[1]-a[1],b[0]-a[0])*180/Math.PI;}
+  }
+ });
+ if(ang>90)ang-=180;if(ang<-90)ang+=180;
+ return best<120?ang:0;
+}
 function stationMarksHtml(cx,cy,W,H){
  var html='';
  if(typeof stationCoords==='undefined'||!stationCoords)return html;
@@ -1147,7 +1167,7 @@ function stationMarksHtml(cx,cy,W,H){
   var nm=stationNames[id]||'';
   var key=nm;
   if(stSeen[key])return;stSeen[key]=1;stCount++;
-  html+='<g><rect x="'+(q[0]-16).toFixed(1)+'" y="'+(q[1]-7).toFixed(1)+'" width="32" height="14" rx="7" fill="#ffffff" fill-opacity="0.85" stroke="#37474f" stroke-width="2"/>'
+  html+='<g transform="rotate('+stationAngle(q).toFixed(1)+' '+q[0].toFixed(1)+' '+q[1].toFixed(1)+')"><rect x="'+(q[0]-16).toFixed(1)+'" y="'+(q[1]-7).toFixed(1)+'" width="32" height="14" rx="7" fill="#ffffff" fill-opacity="0.85" stroke="#37474f" stroke-width="2"/>'
    ''
    +(nm?'<text x="'+(q[0]+19).toFixed(1)+'" y="'+(q[1]+4).toFixed(1)+'" font-size="11" font-weight="700" fill="#37474f" stroke="#ffffff" stroke-width="3" paint-order="stroke">'+nm+'</text>':'')
    +'</g>';
@@ -1158,7 +1178,7 @@ function stationMarksHtml(cx,cy,W,H){
   if(q[0]<0||q[0]>W||q[1]<0||q[1]>H)return;
   var key=st.name;
   if(stSeen[key])return;stSeen[key]=1;stCount++;
-  html+='<g><rect x="'+(q[0]-16).toFixed(1)+'" y="'+(q[1]-7).toFixed(1)+'" width="32" height="14" rx="7" fill="#ffffff" fill-opacity="0.85" stroke="#37474f" stroke-width="2"/>'
+  html+='<g transform="rotate('+stationAngle(q).toFixed(1)+' '+q[0].toFixed(1)+' '+q[1].toFixed(1)+')"><rect x="'+(q[0]-16).toFixed(1)+'" y="'+(q[1]-7).toFixed(1)+'" width="32" height="14" rx="7" fill="#ffffff" fill-opacity="0.85" stroke="#37474f" stroke-width="2"/>'
    ''
    +'<text x="'+(q[0]+19).toFixed(1)+'" y="'+(q[1]+4).toFixed(1)+'" font-size="11" font-weight="700" fill="#37474f" stroke="#ffffff" stroke-width="3" paint-order="stroke">'+st.name+'</text></g>';
  });
@@ -1417,6 +1437,17 @@ if(btnBus)btnBus.onclick=function(){
  else{busList=[];if(busTimer){clearInterval(busTimer);busTimer=null;}draw();}
 };
 
+var btnMap=document.getElementById('btnMap');
+if(btnMap)btnMap.onclick=function(){
+ var order=[['osm','OpenStreetMap'],['gsi','地理院 標準地図'],['pale','地理院 淡色地図'],['photo','地理院 オルソ（写真）'],['blank','地理院 白地図']];
+ var cur=cfg.basemap||'osm',idx=0;
+ order.forEach(function(o,i){if(o[0]===cur)idx=i;});
+ var nx=order[(idx+1)%order.length];
+ cfg.basemap=nx[0];
+ try{var c=JSON.parse(localStorage.getItem('museWidgetMobile')||'{}');c.basemap=nx[0];localStorage.setItem('museWidgetMobile',JSON.stringify(c));}catch(e){}
+ railBubble('下図を「'+nx[1]+'」にしました（出典：'+(nx[0]==='osm'?'© OpenStreetMap contributors':'国土地理院')+'）');
+ draw();
+};
 var btnRail=document.getElementById('btnRail');
 if(btnRail)btnRail.onclick=function(){
  railOn=!railOn;
@@ -1981,6 +2012,7 @@ if(dest)document.getElementById('outDest').value=cfg.outDestLabel||'';
   {key:'loc',label:'📍 現在地',target:'btnLocMain'},
   {key:'rail',label:'🚃 鉄道表示',target:'btnRail'},
   {key:'bus',label:'🚌 バス表示',target:'btnBus'},
+  {key:'map',label:'🗺 下図',target:'btnMap'},
   {key:'rainlayer',label:'☔ 雨雲表示',target:'btnRainLayer'},
   {key:'outing',label:'🧭 お出かけ',target:'btnOuting'},
   {key:'clock',label:'🕐 日付・時刻',target:'clock'},
