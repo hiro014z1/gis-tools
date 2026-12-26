@@ -13,7 +13,7 @@
 #char{z-index:2;position:absolute;width:170px;touch-action:none;cursor:pointer;image-rendering:auto;backface-visibility:hidden;filter:drop-shadow(0 8px 8px rgba(60,120,160,.25))}
 .bubble-dot{position:absolute;border:2px solid #9fd3f2;border-radius:50%;pointer-events:none}
 #bar{z-index:10;position:absolute;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));display:flex;gap:8px}
-.barbtn{box-sizing:border-box;flex:1;text-align:center;text-decoration:none;border:1px solid #cfe3ee;background:#fff;border-radius:14px;padding:13px 4px;font-size:15px;font-weight:700;color:#234;white-space:nowrap}button{flex:1;white-space:nowrap;border:1px solid #cfe3ee;background:#fff;border-radius:14px;padding:13px 4px;font-size:15px;font-weight:700;color:#234}
+.barbtn{box-sizing:border-box;flex:none;width:auto;padding-left:14px;padding-right:14px;text-align:center;text-decoration:none;border:1px solid #cfe3ee;background:#fff;border-radius:14px;padding:13px 4px;font-size:15px;font-weight:700;color:#234;white-space:nowrap}button{flex:none;width:auto;padding-left:14px;padding-right:14px;white-space:nowrap;border:1px solid #cfe3ee;background:#fff;border-radius:14px;padding:13px 4px;font-size:15px;font-weight:700;color:#234}
 button:active{background:#e8f2fb}
 #settings{touch-action:pan-y;z-index:90;max-height:78dvh;overflow:auto;position:absolute;inset:auto 12px 76px 12px;background:#fff;border-radius:18px;padding:16px;box-shadow:0 8px 30px rgba(0,0,0,.18);display:none}
 #settings label{display:block;margin:10px 0 4px;font-size:13px;color:#567}
@@ -83,7 +83,7 @@ button:active{background:#e8f2fb}
 #alignMenu{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom));z-index:95;background:#fff;border:1px solid #cfe3ee;border-radius:16px;box-shadow:0 8px 30px rgba(0,0,0,.2);padding:10px;display:none;gap:6px;align-items:center}
 #alignMenu button{flex:none;padding:10px 12px;font-size:14px;border-radius:12px}
 </style></head><body>
-<div id="ver" style="position:absolute;left:8px;bottom:calc(128px + env(safe-area-inset-bottom));font-size:10px;color:#89a;z-index:11;padding:8px;user-select:none;-webkit-user-select:none">v150</div>
+<div id="ver" style="position:absolute;left:8px;bottom:calc(128px + env(safe-area-inset-bottom));font-size:10px;color:#89a;z-index:11;padding:8px;user-select:none;-webkit-user-select:none">v151</div>
 <div id="mapfallback" style="position:absolute;inset:0;opacity:.45;background-repeat:no-repeat;background-position:center;background-size:cover;"></div>
 <div id="mapbg"></div>
 <div id="rainbg" style="position:absolute;inset:0;opacity:.65;pointer-events:none"></div>
@@ -582,7 +582,7 @@ function detachEl(el){
  document.body.appendChild(el);
  el.dataset.detached='1';
  if(['btnChat','btnTrain','btnRain','btnSet','btnOuting'].indexOf(el.id)>=0){
-  el.style.width=r.width+'px';el.style.height=r.height+'px';
+  el.style.width='';el.style.height='';
  }
  return r;
 }
@@ -592,7 +592,7 @@ function detachEl(el){
  el.addEventListener('contextmenu',function(e){e.preventDefault();});
  if(innerWidth<900&&el.classList.contains('iconbtn')){el.style.width='';el.style.height='';}
  if(cfg.pillPos[id]){detachEl(el);if(innerWidth<900&&el.classList.contains('iconbtn')){el.style.width='';el.style.height='';}
-  if(cfg.pillPos[id][2]&&['btnChat','btnTrain','btnRain','btnSet','btnOuting'].indexOf(id)>=0)el.style.width=cfg.pillPos[id][2]+'px';
+  el.style.width='';el.style.height='';
   var p0=setElPos(el,cfg.pillPos[id][0],cfg.pillPos[id][1]);
   cfg.pillPos[id]=[p0[0],p0[1],el.offsetWidth];save();}
  var timer=null,dragP=null,menuTimer=null,movedFar=false;
