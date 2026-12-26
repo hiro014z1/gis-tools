@@ -83,7 +83,7 @@ button:active{background:#e8f2fb}
 #alignMenu{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom));z-index:95;background:#fff;border:1px solid #cfe3ee;border-radius:16px;box-shadow:0 8px 30px rgba(0,0,0,.2);padding:10px;display:none;gap:6px;align-items:center}
 #alignMenu button{flex:none;padding:10px 12px;font-size:14px;border-radius:12px}
 </style></head><body>
-<div id="ver" style="position:absolute;left:8px;bottom:calc(128px + env(safe-area-inset-bottom));font-size:10px;color:#89a;z-index:11;padding:8px;user-select:none;-webkit-user-select:none">v129</div>
+<div id="ver" style="position:absolute;left:8px;bottom:calc(128px + env(safe-area-inset-bottom));font-size:10px;color:#89a;z-index:11;padding:8px;user-select:none;-webkit-user-select:none">v130</div>
 <div id="mapfallback" style="position:absolute;inset:0;opacity:.45;background-repeat:no-repeat;background-position:center;background-size:cover;"></div>
 <div id="mapbg"></div>
 <div id="rainbg" style="position:absolute;inset:0;opacity:.65;pointer-events:none"></div>
@@ -1930,7 +1930,7 @@ function drawOuting(cx,cy,W,H){
  if(pin){if(dest){var q=xyToScreen(dest[0],dest[1],cx,cy,W,H);pin.style.left=q[0]+'px';pin.style.top=q[1]+'px';pin.style.display='block';}else pin.style.display='none';}
  if(hd){if(cur&&headingDeg!=null){var q2=xyToScreen(cur[0],cur[1],cx,cy,W,H);hd.style.left=(q2[0]-11)+'px';hd.style.top=(q2[1]-30)+'px';hd.style.transform='rotate('+headingDeg+'deg)';hd.style.display='block';}else hd.style.display='none';}
 }
-function centerLatLon(){var xy=tileXY(center[0],center[1]);var px=(xy[0]*256+panX)/256,py=(xy[1]*256+panY)/256;
+window.centerLatLon=function centerLatLon(){var xy=tileXY(center[0],center[1]);var px=(xy[0]*256+panX)/256,py=(xy[1]*256+panY)/256;
  var lon=px/n*360-180;var lat=Math.atan(Math.sinh(Math.PI*(1-2*py/n)))*180/Math.PI;return[lat,lon];}
 function fmtDist(m){return m>=1000?(m/1000).toFixed(1)+'km':Math.round(m)+'m';}
 function fmtDur(sec){var mn=Math.round(sec/60);return mn>=60?Math.floor(mn/60)+'時間'+(mn%60)+'分':'約'+mn+'分';}
