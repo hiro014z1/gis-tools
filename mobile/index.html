@@ -83,7 +83,7 @@ button:active{background:#e8f2fb}
 #alignMenu{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom));z-index:95;background:#fff;border:1px solid #cfe3ee;border-radius:16px;box-shadow:0 8px 30px rgba(0,0,0,.2);padding:10px;display:none;gap:6px;align-items:center}
 #alignMenu button{flex:none;padding:10px 12px;font-size:14px;border-radius:12px}
 </style></head><body>
-<div id="ver" style="position:absolute;left:8px;bottom:calc(128px + env(safe-area-inset-bottom));font-size:10px;color:#89a;z-index:11;padding:8px;user-select:none;-webkit-user-select:none">v137</div>
+<div id="ver" style="position:absolute;left:8px;bottom:calc(128px + env(safe-area-inset-bottom));font-size:10px;color:#89a;z-index:11;padding:8px;user-select:none;-webkit-user-select:none">v138</div>
 <div id="mapfallback" style="position:absolute;inset:0;opacity:.45;background-repeat:no-repeat;background-position:center;background-size:cover;"></div>
 <div id="mapbg"></div>
 <div id="rainbg" style="position:absolute;inset:0;opacity:.65;pointer-events:none"></div>
@@ -2065,7 +2065,17 @@ function railPath(a,b){
  });
  return [a].concat(clean).concat([b]);
 }
-function stationEntrance(st,from){
+var entrancesData=null;
+fetch('entrances.json').then(function(r){return r.ok?r.json():{};}).then(function(j){entrancesData=j;}).catch(function(){entrancesData={};});
+function stationEntrance(st,from,name){
+ if(entrancesData&&name&&entrancesData[name]&&entrancesData[name].length&&from){
+  var best=null,bd=1e9;
+  entrancesData[name].forEach(function(e){
+   var d=Math.hypot(e[0]-from[0],(e[1]-from[1])*0.81);
+   if(d<bd){bd=d;best=[e[0],e[1]];}
+  });
+  if(best)return Promise.resolve(best);
+ }
  if(!from)return Promise.resolve(st);
  var q='[out:json][timeout:10];(node["railway"="subway_entrance"](around:250,'+st[0]+','+st[1]+');'
   +'node["entrance"](around:250,'+st[0]+','+st[1]+');'
@@ -2145,13 +2155,13 @@ function commuteRoute(reverse){
   var home=(c.homeLat!=null)?[c.homeLat,c.homeLon]:cur;
   var jobs=[];
   if(reverse){
-   jobs.push(work?stationEntrance(b,work).then(function(en){return walkRoute(work,en);}):Promise.resolve(null));
+   jobs.push(work?stationEntrance(b,work,to).then(function(en){return walkRoute(work,en);}):Promise.resolve(null));
    jobs.push(Promise.resolve(rp.slice().reverse()));
-   jobs.push(home?stationEntrance(a,home).then(function(en){return walkRoute(en,home);}):Promise.resolve(null));
+   jobs.push(home?stationEntrance(a,home,from).then(function(en){return walkRoute(en,home);}):Promise.resolve(null));
   }else{
-   if(home)jobs.push(stationEntrance(a,home).then(function(en){return walkRoute(home,en);}));else jobs.push(Promise.resolve(null));
+   if(home)jobs.push(stationEntrance(a,home,from).then(function(en){return walkRoute(home,en);}));else jobs.push(Promise.resolve(null));
    jobs.push(Promise.resolve(rp));
-   jobs.push(work?stationEntrance(b,work).then(function(en){return walkRoute(en,work);}):Promise.resolve(null));
+   jobs.push(work?stationEntrance(b,work,to).then(function(en){return walkRoute(en,work);}):Promise.resolve(null));
   }
   Promise.all(jobs).then(function(parts){
    routeSegs=[];
