@@ -83,7 +83,7 @@ button:active{background:#e8f2fb}
 #alignMenu{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom));z-index:95;background:#fff;border:1px solid #cfe3ee;border-radius:16px;box-shadow:0 8px 30px rgba(0,0,0,.2);padding:10px;display:none;gap:6px;align-items:center}
 #alignMenu button{flex:none;padding:10px 12px;font-size:14px;border-radius:12px}
 </style></head><body>
-<div id="ver" style="position:absolute;left:8px;bottom:calc(128px + env(safe-area-inset-bottom));font-size:10px;color:#89a;z-index:11;padding:8px;user-select:none;-webkit-user-select:none">v133</div>
+<div id="ver" style="position:absolute;left:8px;bottom:calc(128px + env(safe-area-inset-bottom));font-size:10px;color:#89a;z-index:11;padding:8px;user-select:none;-webkit-user-select:none">v134</div>
 <div id="mapfallback" style="position:absolute;inset:0;opacity:.45;background-repeat:no-repeat;background-position:center;background-size:cover;"></div>
 <div id="mapbg"></div>
 <div id="rainbg" style="position:absolute;inset:0;opacity:.65;pointer-events:none"></div>
@@ -2082,6 +2082,26 @@ function walkRoute(a,b){
  }).catch(function(){return [a,b];});
 }
 function commuteRoute(reverse){
+ var c0={};try{c0=JSON.parse(localStorage.getItem('museWidgetMobile')||'{}');}catch(e){}
+ var need=[];
+ if(c0.homeLat==null&&c0.place)need.push(['home',c0.place]);
+ if(c0.workLat==null&&c0.workPlace)need.push(['work',c0.workPlace]);
+ if(need.length&&!commuteRoute._retry){
+  railBubble('住所から自宅・仕事先の位置を取得しています…');
+  Promise.all(need.map(function(n){
+   return fetch('https://nominatim.openstreetmap.org/search?format=json&limit=1&accept-language=ja&q='+encodeURIComponent(n[1]))
+   .then(function(r){return r.json();}).then(function(j){
+    if(j&&j[0]){
+     if(n[0]==='home'){c0.homeLat=parseFloat(j[0].lat);c0.homeLon=parseFloat(j[0].lon);}
+     else{c0.workLat=parseFloat(j[0].lat);c0.workLon=parseFloat(j[0].lon);}
+    }
+   }).catch(function(){});
+  })).then(function(){
+   try{localStorage.setItem('museWidgetMobile',JSON.stringify(c0));}catch(e){}
+   commuteRoute._retry=true;commuteRoute(reverse);commuteRoute._retry=false;
+  });
+  return;
+ }
 
  var c={};try{c=JSON.parse(localStorage.getItem('museWidgetMobile')||'{}');}catch(e){}
  var from=c.from||'北浦和',to=c.to||'人形町';
@@ -2126,7 +2146,7 @@ function commuteRoute(reverse){
    routeSegs.push({pts:parts[1],color:'#00b2e5',dash:false});
    if(parts[2])routeSegs.push({pts:parts[2],color:'#1a73e8',dash:true});
    routePts=null;draw();
-   railBubble(reverse?'🏠 帰社：徒歩（点線）→ '+to+' → '+from+'（水色）→ 徒歩（点線）':'🚉 出社：徒歩（点線）→ '+from+' → '+to+'（水色）→ 徒歩（点線）');
+   railBubble((reverse?'🏠 帰社：徒歩（点線）→ '+to+' → '+from+'（水色）→ 徒歩（点線）':'🚉 出社：徒歩（点線）→ '+from+' → '+to+'（水色）→ 徒歩（点線）')+(work?'':'。仕事先が未保存です。設定で仕事先住所を入れるか、地図中心を仕事先として保存してください'));
   });
  }
  else if(a){setCenter(a[0],a[1]);}
