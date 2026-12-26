@@ -83,7 +83,7 @@ button:active{background:#e8f2fb}
 #alignMenu{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom));z-index:95;background:#fff;border:1px solid #cfe3ee;border-radius:16px;box-shadow:0 8px 30px rgba(0,0,0,.2);padding:10px;display:none;gap:6px;align-items:center}
 #alignMenu button{flex:none;padding:10px 12px;font-size:14px;border-radius:12px}
 </style></head><body>
-<div id="ver" style="position:absolute;left:8px;bottom:calc(128px + env(safe-area-inset-bottom));font-size:10px;color:#89a;z-index:11;padding:8px;user-select:none;-webkit-user-select:none">v158</div>
+<div id="ver" style="position:absolute;left:8px;bottom:calc(128px + env(safe-area-inset-bottom));font-size:10px;color:#89a;z-index:11;padding:8px;user-select:none;-webkit-user-select:none">v159</div>
 <div id="mapfallback" style="position:absolute;inset:0;opacity:.45;background-repeat:no-repeat;background-position:center;background-size:cover;"></div>
 <div id="mapbg"></div>
 <div id="rainbg" style="position:absolute;inset:0;opacity:.65;pointer-events:none"></div>
@@ -154,9 +154,9 @@ button:active{background:#e8f2fb}
 <button id="btnOuting" class="iconbtn" data-icon="🧭" title="お出かけ">🧭 お出かけ</button>
 <div id="outing">
 <div style="font-weight:700">お出かけモード（起点 → 終点）</div>
-<div class="row"><input id="outOrigin" type="text" placeholder="起点の住所（空欄なら現在地）"><button id="btnPickOrigin" title="地図で指定" style="flex:none;width:48px">🗺</button></div>
+<div class="row"><input id="outOrigin" type="text" placeholder="起点の住所（空欄なら現在地）"><button id="btnPickOrigin" title="地図で指定（日本全域）" style="flex:none;width:48px">🗾👆</button></div>
 <div class="row"><input id="outDest" type="text" placeholder="終点の住所（入力すると自動で検索）">
-<button id="btnOutPin" title="地図で指定" style="flex:none;width:48px">🗺</button><select id="outMode"><option value="foot">徒歩</option><option value="bike">自転車</option><option value="car">車</option><option value="transit">電車</option></select></div>
+<button id="btnOutPin" title="地図で指定（日本全域）" style="flex:none;width:48px">🗾👆</button><select id="outMode"><option value="foot">徒歩</option><option value="bike">自転車</option><option value="car">車</option><option value="transit">電車</option></select></div>
 <div class="row"><button id="btnOutRoute">経路を表示</button><button id="btnOutGoogle">Google Mapsで開く</button></div>
 <div class="row"><button id="btnOutFollow">追従：オフ</button><button id="btnOutReset">リセット</button><button id="btnOutClose">閉じる</button></div>
 <div id="outStatus">目的地を検索するか、地図にピンを置いてください。現在地の青い点に、向いている方向の矢印が出ます。</div>
