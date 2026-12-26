@@ -83,7 +83,7 @@ button:active{background:#e8f2fb}
 #alignMenu{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom));z-index:95;background:#fff;border:1px solid #cfe3ee;border-radius:16px;box-shadow:0 8px 30px rgba(0,0,0,.2);padding:10px;display:none;gap:6px;align-items:center}
 #alignMenu button{flex:none;padding:10px 12px;font-size:14px;border-radius:12px}
 </style></head><body>
-<div id="ver" style="position:absolute;left:8px;bottom:calc(128px + env(safe-area-inset-bottom));font-size:10px;color:#89a;z-index:11;padding:8px;user-select:none;-webkit-user-select:none">v135</div>
+<div id="ver" style="position:absolute;left:8px;bottom:calc(128px + env(safe-area-inset-bottom));font-size:10px;color:#89a;z-index:11;padding:8px;user-select:none;-webkit-user-select:none">v136</div>
 <div id="mapfallback" style="position:absolute;inset:0;opacity:.45;background-repeat:no-repeat;background-position:center;background-size:cover;"></div>
 <div id="mapbg"></div>
 <div id="rainbg" style="position:absolute;inset:0;opacity:.65;pointer-events:none"></div>
@@ -2129,8 +2129,12 @@ function commuteRoute(reverse){
  }
  var homePt=(c.homeLat!=null)?[c.homeLat,c.homeLon]:null;
  var workPt=(c.workLat!=null)?[c.workLat,c.workLon]:null;
- if(homePt){var ns=nearestSt(homePt);if(ns)from=ns.name;}
- if(workPt){var ns2=nearestSt(workPt);if(ns2)to=ns2.name;}
+ function nearEnough(pt,name){
+  var st=findSt(name);if(!st)return false;
+  return Math.hypot(st[0]-pt[0],(st[1]-pt[1])*0.81)<0.009;
+ }
+ if(homePt&&!nearEnough(homePt,from)){var ns=nearestSt(homePt);if(ns)from=ns.name;}
+ if(workPt&&!nearEnough(workPt,to)){var ns2=nearestSt(workPt);if(ns2)to=ns2.name;}
  var a=findSt(from),b=findSt(to);
  if(a&&b){
   fitBounds(cur||a,b);
