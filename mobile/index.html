@@ -83,7 +83,7 @@ button:active{background:#e8f2fb}
 #alignMenu{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom));z-index:95;background:#fff;border:1px solid #cfe3ee;border-radius:16px;box-shadow:0 8px 30px rgba(0,0,0,.2);padding:10px;display:none;gap:6px;align-items:center}
 #alignMenu button{flex:none;padding:10px 12px;font-size:14px;border-radius:12px}
 </style></head><body>
-<div id="ver" style="position:absolute;left:8px;bottom:calc(128px + env(safe-area-inset-bottom));font-size:10px;color:#89a;z-index:11;padding:8px;user-select:none;-webkit-user-select:none">v143</div>
+<div id="ver" style="position:absolute;left:8px;bottom:calc(128px + env(safe-area-inset-bottom));font-size:10px;color:#89a;z-index:11;padding:8px;user-select:none;-webkit-user-select:none">v144</div>
 <div id="mapfallback" style="position:absolute;inset:0;opacity:.45;background-repeat:no-repeat;background-position:center;background-size:cover;"></div>
 <div id="mapbg"></div>
 <div id="rainbg" style="position:absolute;inset:0;opacity:.65;pointer-events:none"></div>
@@ -391,7 +391,7 @@ $('btnHomePin').onclick=function(){if(!window.centerLatLon)return;var c=centerLa
 if(cfg.homeLat!=null)$('homeStatus').textContent='自宅を保存済みです。天気は自宅から取得します';
 var locating=false;
 function locate(manual){
-  if(cfg.locManual&&cfg.lat!=null){
+  if(!manual&&cfg.locManual&&cfg.lat!=null){
    if(window.centerMap)centerMap(cfg.lat,cfg.lon);weather();
    var b0=$('bubble');if(b0)b0.textContent='保存した場所を表示しています（PC向け手動保存）。GPSで取り直すときは設定の「GPSで現在地を取り直す」を押してください';
    return;
