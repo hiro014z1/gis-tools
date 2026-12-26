@@ -83,7 +83,7 @@ button:active{background:#e8f2fb}
 #alignMenu{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom));z-index:95;background:#fff;border:1px solid #cfe3ee;border-radius:16px;box-shadow:0 8px 30px rgba(0,0,0,.2);padding:10px;display:none;gap:6px;align-items:center}
 #alignMenu button{flex:none;padding:10px 12px;font-size:14px;border-radius:12px}
 </style></head><body>
-<div id="ver" style="position:absolute;left:8px;bottom:calc(128px + env(safe-area-inset-bottom));font-size:10px;color:#89a;z-index:11;padding:8px;user-select:none;-webkit-user-select:none">v153</div>
+<div id="ver" style="position:absolute;left:8px;bottom:calc(128px + env(safe-area-inset-bottom));font-size:10px;color:#89a;z-index:11;padding:8px;user-select:none;-webkit-user-select:none">v154</div>
 <div id="mapfallback" style="position:absolute;inset:0;opacity:.45;background-repeat:no-repeat;background-position:center;background-size:cover;"></div>
 <div id="mapbg"></div>
 <div id="rainbg" style="position:absolute;inset:0;opacity:.65;pointer-events:none"></div>
@@ -2030,7 +2030,7 @@ function fetchRoute(){routeSegs=null;
   }).catch(function(){outStatus('起点の検索に失敗しました。');});
   return;
  }
- var start=originPt||cur;
+ var _c={};try{_c=JSON.parse(localStorage.getItem('museWidgetMobile')||'{}');}catch(e){} var start=originPt||((innerWidth>=900&&_c.lat!=null)?[_c.lat,_c.lon]:cur);
  var mode=document.getElementById('outMode').value;
  if(mode==='transit'){routePts=[start,dest];fitBounds(start,dest);
   outStatus('電車の経路は「Google Mapsで開く」から確認できます（直線で表示中）。');return;}
@@ -2057,6 +2057,7 @@ function fetchRoute(){routeSegs=null;
 function startWatch(){
  if(watchId!=null||!navigator.geolocation)return;
  watchId=navigator.geolocation.watchPosition(function(pos){
+  if(innerWidth>=900&&(pos.coords.accuracy||0)>1000)return;
   cur=[pos.coords.latitude,pos.coords.longitude];
   if(pos.coords.heading!=null&&!isNaN(pos.coords.heading)&&(pos.coords.speed||0)>1)headingDeg=pos.coords.heading;
   if(follow){center=cur;panX=0;panY=0;}
