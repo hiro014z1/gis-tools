@@ -83,7 +83,7 @@ button:active{background:#e8f2fb}
 #alignMenu{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom));z-index:95;background:#fff;border:1px solid #cfe3ee;border-radius:16px;box-shadow:0 8px 30px rgba(0,0,0,.2);padding:10px;display:none;gap:6px;align-items:center}
 #alignMenu button{flex:none;padding:10px 12px;font-size:14px;border-radius:12px}
 </style></head><body>
-<div id="ver" style="position:absolute;left:8px;bottom:calc(128px + env(safe-area-inset-bottom));font-size:10px;color:#89a;z-index:11;padding:8px;user-select:none;-webkit-user-select:none">v154</div>
+<div id="ver" style="position:absolute;left:8px;bottom:calc(128px + env(safe-area-inset-bottom));font-size:10px;color:#89a;z-index:11;padding:8px;user-select:none;-webkit-user-select:none">v155</div>
 <div id="mapfallback" style="position:absolute;inset:0;opacity:.45;background-repeat:no-repeat;background-position:center;background-size:cover;"></div>
 <div id="mapbg"></div>
 <div id="rainbg" style="position:absolute;inset:0;opacity:.65;pointer-events:none"></div>
@@ -2032,8 +2032,25 @@ function fetchRoute(){routeSegs=null;
  }
  var _c={};try{_c=JSON.parse(localStorage.getItem('museWidgetMobile')||'{}');}catch(e){} var start=originPt||((innerWidth>=900&&_c.lat!=null)?[_c.lat,_c.lon]:cur);
  var mode=document.getElementById('outMode').value;
- if(mode==='transit'){routePts=[start,dest];fitBounds(start,dest);
-  outStatus('電車の経路は「Google Mapsで開く」から確認できます（直線で表示中）。');return;}
+ if(mode==='transit'){
+  var ns=function(pt){var best=null,bd=1e9;(osmStations||[]).forEach(function(st){var d=Math.hypot(st.lat-pt[0],(st.lon-pt[1])*0.81);if(d<bd){bd=d;best=st;}});return best;};
+  var sa=ns(start),sb=ns(dest);
+  if(!sa||!sb){outStatus('近くの駅が見つかりませんでした。鉄道表示を一度ONにしてください。');return;}
+  outStatus('徒歩 → '+sa.name+' → '+sb.name+' → 徒歩 の経路を作っています…');
+  var rp=railPath([sa.lat,sa.lon],[sb.lat,sb.lon])||[[sa.lat,sa.lon],[sb.lat,sb.lon]];
+  Promise.all([
+   stationEntrance([sa.lat,sa.lon],start,sa.name).then(function(en){return walkRoute(start,en);}),
+   Promise.resolve(rp),
+   stationEntrance([sb.lat,sb.lon],dest,sb.name).then(function(en){return walkRoute(en,dest);})
+  ]).then(function(parts){
+   routeSegs=[];
+   if(parts[0])routeSegs.push({pts:parts[0],color:'#1a73e8',dash:true});
+   routeSegs.push({pts:parts[1],color:'#00b2e5',dash:false});
+   if(parts[2])routeSegs.push({pts:parts[2],color:'#1a73e8',dash:true});
+   routePts=null;fitBounds(start,dest);draw();
+   outStatus('徒歩（点線）→ '+sa.name+' → '+sb.name+'（水色）→ 徒歩（点線）');
+  });
+  return;}
  var costing=mode==='car'?'auto':mode==='bike'?'bicycle':'pedestrian';
  outStatus('経路を計算しています…');
  fetch('https://valhalla1.openstreetmap.de/route',{method:'POST',headers:{'Content-Type':'application/json'},
