@@ -83,7 +83,7 @@ button:active{background:#e8f2fb}
 #alignMenu{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom));z-index:95;background:#fff;border:1px solid #cfe3ee;border-radius:16px;box-shadow:0 8px 30px rgba(0,0,0,.2);padding:10px;display:none;gap:6px;align-items:center}
 #alignMenu button{flex:none;padding:10px 12px;font-size:14px;border-radius:12px}
 </style></head><body>
-<div id="ver" style="position:absolute;left:8px;bottom:calc(128px + env(safe-area-inset-bottom));font-size:10px;color:#89a;z-index:11;padding:8px;user-select:none;-webkit-user-select:none">v124</div>
+<div id="ver" style="position:absolute;left:8px;bottom:calc(128px + env(safe-area-inset-bottom));font-size:10px;color:#89a;z-index:11;padding:8px;user-select:none;-webkit-user-select:none">v125</div>
 <div id="mapfallback" style="position:absolute;inset:0;opacity:.45;background-repeat:no-repeat;background-position:center;background-size:cover;"></div>
 <div id="mapbg"></div>
 <div id="rainbg" style="position:absolute;inset:0;opacity:.65;pointer-events:none"></div>
@@ -119,6 +119,7 @@ button:active{background:#e8f2fb}
 <label>地図の濃さ (%)</label><input id="inMapOp" type="number" min="0" max="100" step="5">
 <button id="btnLoc" style="width:100%;margin-top:10px">📍 現在地の天気を使う</button>
 <button id="btnLocManual" style="width:100%;margin-top:8px">地図の中心を現在地として保存（PC向け）</button>
+<button id="btnLocGps" style="width:100%;margin-top:8px">GPSで現在地を取り直す</button>
 <div class="hint">PCは現在地がずれることがあります。地図をドラッグして自宅などを中心に合わせてから、このボタンで保存してください。保存した場所は自動取得で上書きされません。</div>
 <div class="hint" id="locStatus"></div>
 <label>通勤経路（出発駅 → 到着駅）</label>
@@ -359,6 +360,11 @@ applyFontSizes();
 let placeTimer;$('inPlace').oninput=e=>{cfg.place=e.target.value.trim();cfg.useLoc=false;save();clearTimeout(placeTimer);placeTimer=setTimeout(()=>{weather();if(window.updateMapPlace)updateMapPlace(cfg.place)},800)};
 var locating=false;
 function locate(manual){
+  if(cfg.locManual&&cfg.lat!=null){
+   if(window.centerMap)centerMap(cfg.lat,cfg.lon);weather();
+   var b0=$('bubble');if(b0)b0.textContent='保存した場所を表示しています（PC向け手動保存）。GPSで取り直すときは設定の「GPSで現在地を取り直す」を押してください';
+   return;
+  }
   var stale=cfg.lat!=null&&(!cfg.locTime||Date.now()-cfg.locTime>30*60*1000);
   var notify=manual||stale;
   if(!manual&&cfg.useLoc&&cfg.lat!=null&&!stale){if(window.centerMap)centerMap(cfg.lat,cfg.lon);weather();}
@@ -491,6 +497,7 @@ $('btnKeyTest').onclick=async()=>{
 };
 $('btnChat').href=cfg.ai;
 $('btnTrain').addEventListener('click',e=>{if(cfg.from&&cfg.to){e.preventDefault();location.href='https://transit.yahoo.co.jp/search/result?from='+encodeURIComponent(cfg.from)+'&to='+encodeURIComponent(cfg.to);}});
+$('btnLocGps').onclick=function(){cfg.locManual=false;save();locate(true);};
 $('btnLoc').onclick=()=>locate(true);$('btnLocMain').onclick=()=>locate(true);
 $('btnLocManual').onclick=function(){if(!window.centerLatLon)return;var c=centerLatLon();cfg.useLoc=true;cfg.lat=c[0];cfg.lon=c[1];cfg.locAcc=0;cfg.locTime=Date.now();cfg.locManual=true;save();weather();$('locStatus').textContent='地図の中心を現在地として保存しました。天気や雨雲はこの場所から取得します';var b=$('bubble');if(b)b.textContent='地図の中心を現在地として保存しました';};
 if(cfg.useLoc&&!cfg.locManual)locate(false);
@@ -1187,7 +1194,19 @@ function drawRail(cx,cy,W,H){railDrawParams=[cx,cy,W,H];
  var svg=document.getElementById('railSvg');if(!svg)return;
  svg.setAttribute('viewBox','0 0 '+W+' '+H);svg.setAttribute('width',W);svg.setAttribute('height',H);
  railScreen=[];
- if(!railOn){svg.innerHTML=stationMarksHtml(cx,cy,W,H)+busHtml(cx,cy,W,H);return;}
+ if(!railOn){
+  if(!n02Lines&&!n02LinesLoading){n02LinesLoading=true;
+   fetch('lines.json').then(function(r){return r.json();}).then(function(j){n02Lines=j;n02LinesLoading=false;railFetchKey='';draw();}).catch(function(){n02LinesLoading=false;});}
+  if(n02Lines){
+   var bb2=viewBBox(),list2=[];
+   n02Lines.forEach(function(L){var pts=L[1],inside=false;
+    for(var i=0;i<pts.length;i++){if(pts[i][0]>=bb2[0]&&pts[i][0]<=bb2[2]&&pts[i][1]>=bb2[1]&&pts[i][1]<=bb2[3]){inside=true;break;}}
+    if(inside)list2.push({name:L[0],pts:pts});});
+   parseRailWays(list2);
+   railWays.forEach(function(w){var pts=w.pts.map(function(pt){return xyToScreen(pt[0],pt[1],cx,cy,W,H);});
+    railScreen.push({pts:pts,cum:[0],total:0,color:w.color,name:w.name});});
+  }
+  svg.innerHTML=stationMarksHtml(cx,cy,W,H)+busHtml(cx,cy,W,H);return;}
  var html='',labeled={};
  railWays.forEach(function(w,idx){
   var pts=w.pts.map(function(pt){return xyToScreen(pt[0],pt[1],cx,cy,W,H);});
