@@ -83,7 +83,7 @@ button:active{background:#e8f2fb}
 #alignMenu{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom));z-index:95;background:#fff;border:1px solid #cfe3ee;border-radius:16px;box-shadow:0 8px 30px rgba(0,0,0,.2);padding:10px;display:none;gap:6px;align-items:center}
 #alignMenu button{flex:none;padding:10px 12px;font-size:14px;border-radius:12px}
 </style></head><body>
-<div id="ver" style="position:absolute;left:8px;bottom:calc(128px + env(safe-area-inset-bottom));font-size:10px;color:#89a;z-index:11;padding:8px;user-select:none;-webkit-user-select:none">v134</div>
+<div id="ver" style="position:absolute;left:8px;bottom:calc(128px + env(safe-area-inset-bottom));font-size:10px;color:#89a;z-index:11;padding:8px;user-select:none;-webkit-user-select:none">v135</div>
 <div id="mapfallback" style="position:absolute;inset:0;opacity:.45;background-repeat:no-repeat;background-position:center;background-size:cover;"></div>
 <div id="mapbg"></div>
 <div id="rainbg" style="position:absolute;inset:0;opacity:.65;pointer-events:none"></div>
@@ -376,9 +376,9 @@ $('inFsBtn').onchange=e=>{cfg.fsBtn=+e.target.value||15;save();applyFontSizes();
 applyFontSizes();
 let placeTimer;$('inPlace').oninput=e=>{cfg.place=e.target.value.trim();save();clearTimeout(placeTimer);placeTimer=setTimeout(()=>{
  if(!cfg.place){cfg.homeLat=null;cfg.homeLon=null;save();weather();return;}
- fetch('https://nominatim.openstreetmap.org/search?format=json&limit=1&accept-language=ja&q='+encodeURIComponent(cfg.place))
+ fetch('https://msearch.gsi.go.jp/address-search/AddressSearch?q='+encodeURIComponent(cfg.place))
  .then(r=>r.json()).then(j=>{
-  if(j&&j[0]){cfg.homeLat=parseFloat(j[0].lat);cfg.homeLon=parseFloat(j[0].lon);save();
+  if(j&&j[0]&&j[0].geometry){cfg.homeLat=j[0].geometry.coordinates[1];cfg.homeLon=j[0].geometry.coordinates[0];save();
    $('homeStatus').textContent='自宅を保存しました。天気は自宅から取得します';weather();
    if(window.updateMapPlace)updateMapPlace(cfg.place);}
   else $('homeStatus').textContent='自宅が見つかりませんでした。地図を合わせてピン保存もできます。';
@@ -534,9 +534,9 @@ $('btnLocManual').onclick=function(){if(!window.centerLatLon)return;var c=center
 $('inWork').value=cfg.workPlace||'';
 let workTimer;$('inWork').oninput=function(e){cfg.workPlace=e.target.value.trim();save();clearTimeout(workTimer);
  workTimer=setTimeout(function(){if(!cfg.workPlace)return;
-  fetch('https://nominatim.openstreetmap.org/search?format=json&limit=1&accept-language=ja&q='+encodeURIComponent(cfg.workPlace))
+  fetch('https://msearch.gsi.go.jp/address-search/AddressSearch?q='+encodeURIComponent(cfg.workPlace))
   .then(function(r){return r.json();}).then(function(j){
-   if(j&&j[0]){cfg.workLat=parseFloat(j[0].lat);cfg.workLon=parseFloat(j[0].lon);save();
+   if(j&&j[0]&&j[0].geometry){cfg.workLat=j[0].geometry.coordinates[1];cfg.workLon=j[0].geometry.coordinates[0];save();
     $('workStatus').textContent='仕事先を保存しました：'+cfg.workPlace;}
    else $('workStatus').textContent='仕事先が見つかりませんでした。地図を合わせてピン保存もできます。';
   }).catch(function(){$('workStatus').textContent='仕事先の検索に失敗しました。';});
@@ -2056,7 +2056,14 @@ function railPath(a,b){
  var path=[],k=goal;
  while(k){path.push(nodes[k]);k=prev[k];}
  path.reverse();
- return [a].concat(path).concat([b]);
+ var clean=[];
+ path.forEach(function(pt){
+  for(var i=0;i<clean.length;i++){
+   if(Math.hypot(clean[i][0]-pt[0],clean[i][1]-pt[1])<0.0015){clean.length=i+1;return;}
+  }
+  clean.push(pt);
+ });
+ return [a].concat(clean).concat([b]);
 }
 function stationEntrance(st,from){
  if(!from)return Promise.resolve(st);
@@ -2089,11 +2096,12 @@ function commuteRoute(reverse){
  if(need.length&&!commuteRoute._retry){
   railBubble('住所から自宅・仕事先の位置を取得しています…');
   Promise.all(need.map(function(n){
-   return fetch('https://nominatim.openstreetmap.org/search?format=json&limit=1&accept-language=ja&q='+encodeURIComponent(n[1]))
+   return fetch('https://msearch.gsi.go.jp/address-search/AddressSearch?q='+encodeURIComponent(n[1]))
    .then(function(r){return r.json();}).then(function(j){
-    if(j&&j[0]){
-     if(n[0]==='home'){c0.homeLat=parseFloat(j[0].lat);c0.homeLon=parseFloat(j[0].lon);}
-     else{c0.workLat=parseFloat(j[0].lat);c0.workLon=parseFloat(j[0].lon);}
+    if(j&&j[0]&&j[0].geometry){
+     var co=j[0].geometry.coordinates;
+     if(n[0]==='home'){c0.homeLat=co[1];c0.homeLon=co[0];}
+     else{c0.workLat=co[1];c0.workLon=co[0];}
     }
    }).catch(function(){});
   })).then(function(){
