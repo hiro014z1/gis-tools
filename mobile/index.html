@@ -83,7 +83,7 @@ button:active{background:#e8f2fb}
 #alignMenu{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom));z-index:95;background:#fff;border:1px solid #cfe3ee;border-radius:16px;box-shadow:0 8px 30px rgba(0,0,0,.2);padding:10px;display:none;gap:6px;align-items:center}
 #alignMenu button{flex:none;padding:10px 12px;font-size:14px;border-radius:12px}
 </style></head><body>
-<div id="ver" style="position:absolute;left:8px;bottom:calc(128px + env(safe-area-inset-bottom));font-size:10px;color:#89a;z-index:11;padding:8px;user-select:none;-webkit-user-select:none">v148</div>
+<div id="ver" style="position:absolute;left:8px;bottom:calc(128px + env(safe-area-inset-bottom));font-size:10px;color:#89a;z-index:11;padding:8px;user-select:none;-webkit-user-select:none">v149</div>
 <div id="mapfallback" style="position:absolute;inset:0;opacity:.45;background-repeat:no-repeat;background-position:center;background-size:cover;"></div>
 <div id="mapbg"></div>
 <div id="rainbg" style="position:absolute;inset:0;opacity:.65;pointer-events:none"></div>
@@ -919,27 +919,31 @@ function showAlignMenu(){var m=$('alignMenu');if(m)m.style.display='flex';}
 function hideAlignMenu(){var m=$('alignMenu');if(m)m.style.display='none';}
 function alignIcons(dir){
  var ids=['btnLocMain','btnRail','btnBus','btnMap','btnRainLayer','btnOuting','btnChat','btnTrain','btnRain','btnSet'];
- var els=ids.map(function(id){return $(id);}).filter(function(el){return el&&el.style.display!=='none'&&el.offsetParent!==null||el&&el.style.position==='fixed';});
- els.forEach(function(el){if(innerWidth<900){el.style.width='';el.style.height='';}});
+ var els=ids.map(function(id){return $(id);}).filter(function(el){return el&&el.style.display!=='none';});
+ els.forEach(function(el){detachEl(el);if(innerWidth<900){el.style.width='';el.style.height='';}});
  els.sort(function(a,b){var ra=a.getBoundingClientRect(),rb=b.getBoundingClientRect();
   return (dir==='left'||dir==='right')?(ra.top-rb.top):(ra.left-rb.left);});
- var gap=8,x=10,y=120;
- if(dir==='bottom'){y=innerHeight-72;}
- if(dir==='right'){x=innerWidth-66;}
- els.forEach(function(el){
-  detachEl(el);if(innerWidth<900){el.style.width='';el.style.height='';}
-  var w=el.offsetWidth||56,h=el.offsetHeight||52;
-  if(dir==='top'||dir==='bottom'){
-   if(x+w>innerWidth-8){x=10;y+=(dir==='top'?h+gap:-(h+gap));}
-  }else{
-   if(y+h>innerHeight-80){y=120;x+=(dir==='left'?w+gap:-(w+gap));}
-  }
+ var horiz=(dir==='top'||dir==='bottom');
+ var sizes=els.map(function(el){return horiz?(el.offsetWidth||56):(el.offsetHeight||52);});
+ var total=sizes.reduce(function(a,b){return a+b;},0);
+ var span=horiz?innerWidth:innerHeight;
+ var margin=horiz?10:110, endMargin=horiz?10:84;
+ var avail=span-margin-endMargin;
+ var gap=els.length>1?Math.max(6,(avail-total)/(els.length-1)):0;
+ if(total+gap*(els.length-1)>avail)gap=Math.max(4,(avail-total)/Math.max(1,els.length-1));
+ var pos=margin;
+ els.forEach(function(el,i){
+  var w=el.offsetWidth||56,h=el.offsetHeight||52,x,y;
+  if(dir==='left'){x=10;y=pos;}
+  else if(dir==='right'){x=innerWidth-w-10;y=pos;}
+  else if(dir==='top'){x=pos;y=110;}
+  else{x=pos;y=innerHeight-h-14;}
   var p0=setElPos(el,x,y);
   cfg.pillPos=cfg.pillPos||{};cfg.pillPos[el.id]=[p0[0],p0[1],el.offsetWidth];
-  if(dir==='top'||dir==='bottom')x+=w+gap;else y+=h+gap;
+  pos+=sizes[i]+gap;
  });
  save();hideAlignMenu();
- $('bubble').textContent='アイコンを'+({top:'上',bottom:'下',left:'左',right:'右'}[dir])+'に整列しました。長押しでまた整列できます。';
+ $('bubble').textContent='アイコンを'+({top:'上',bottom:'下',left:'左',right:'右'}[dir])+'に等間隔で整列しました。長押しでまた整列できます。';
 }
 document.querySelectorAll('#alignMenu button').forEach(function(b){
  b.addEventListener('click',function(){
