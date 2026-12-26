@@ -83,7 +83,7 @@ button:active{background:#e8f2fb}
 #alignMenu{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom));z-index:95;background:#fff;border:1px solid #cfe3ee;border-radius:16px;box-shadow:0 8px 30px rgba(0,0,0,.2);padding:10px;display:none;gap:6px;align-items:center}
 #alignMenu button{flex:none;padding:10px 12px;font-size:14px;border-radius:12px}
 </style></head><body>
-<div id="ver" style="position:absolute;left:8px;bottom:calc(128px + env(safe-area-inset-bottom));font-size:10px;color:#89a;z-index:11;padding:8px;user-select:none;-webkit-user-select:none">v131</div>
+<div id="ver" style="position:absolute;left:8px;bottom:calc(128px + env(safe-area-inset-bottom));font-size:10px;color:#89a;z-index:11;padding:8px;user-select:none;-webkit-user-select:none">v132</div>
 <div id="mapfallback" style="position:absolute;inset:0;opacity:.45;background-repeat:no-repeat;background-position:center;background-size:cover;"></div>
 <div id="mapbg"></div>
 <div id="rainbg" style="position:absolute;inset:0;opacity:.65;pointer-events:none"></div>
@@ -148,7 +148,7 @@ button:active{background:#e8f2fb}
 <button id="btnRail" class="iconbtn" data-icon="🚃" title="鉄道表示" style="position:absolute;right:12px;bottom:calc(128px + env(safe-area-inset-bottom));z-index:10;padding:10px 14px">🚃 鉄道表示</button>
 <button id="btnLocMain" class="iconbtn" data-icon="📍" title="現在地" style="position:absolute;left:12px;bottom:calc(76px + env(safe-area-inset-bottom));z-index:10;padding:10px 14px">📍 現在地</button>
 
-<svg id="railSvg"></svg><svg id="routeSvg"></svg><div id="heading"></div><div id="pinMark">📍</div><div id="centerPin">📍</div>
+<svg id="railSvg"></svg><svg id="routeSvg"></svg><div id="heading"></div><div id="pinMark">📍</div><div id="centerPin">📍</div><div id="centerCross" style="position:absolute;left:50%;top:50%;z-index:5;transform:translate(-50%,-50%);pointer-events:none;font-size:28px;font-weight:300;color:#e53935;text-shadow:0 0 3px #fff,0 0 3px #fff;line-height:1">＋</div>
 <button id="btnCommute" class="iconbtn" data-icon="🚉" title="出社" style="position:absolute;left:12px;bottom:calc(128px + env(safe-area-inset-bottom));z-index:10;padding:10px 14px">🚉 出社</button>
 <button id="btnHome" class="iconbtn" data-icon="🏠" title="帰社" style="position:absolute;left:12px;bottom:calc(180px + env(safe-area-inset-bottom));z-index:10;padding:10px 14px">🏠 帰社</button>
 <button id="btnOuting" class="iconbtn" data-icon="🧭" title="お出かけ">🧭 お出かけ</button>
@@ -2081,6 +2081,18 @@ function commuteRoute(reverse){
   (osmStations||[]).forEach(function(st){if(st.name===name&&!hit)hit=[st.lat,st.lon];});
   return hit;
  }
+ function nearestSt(pt){
+  var best=null,bd=1e9;
+  (osmStations||[]).forEach(function(st){
+   var d=Math.hypot(st.lat-pt[0],(st.lon-pt[1])*0.81);
+   if(d<bd){bd=d;best=st;}
+  });
+  return best;
+ }
+ var homePt=(c.homeLat!=null)?[c.homeLat,c.homeLon]:null;
+ var workPt=(c.workLat!=null)?[c.workLat,c.workLon]:null;
+ if(homePt){var ns=nearestSt(homePt);if(ns)from=ns.name;}
+ if(workPt){var ns2=nearestSt(workPt);if(ns2)to=ns2.name;}
  var a=findSt(from),b=findSt(to);
  if(a&&b){
   fitBounds(cur||a,b);
