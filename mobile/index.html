@@ -83,7 +83,7 @@ button:active{background:#e8f2fb}
 #alignMenu{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom));z-index:95;background:#fff;border:1px solid #cfe3ee;border-radius:16px;box-shadow:0 8px 30px rgba(0,0,0,.2);padding:10px;display:none;gap:6px;align-items:center}
 #alignMenu button{flex:none;padding:10px 12px;font-size:14px;border-radius:12px}
 </style></head><body>
-<div id="ver" style="position:absolute;left:8px;bottom:calc(128px + env(safe-area-inset-bottom));font-size:10px;color:#89a;z-index:11;padding:8px;user-select:none;-webkit-user-select:none">v136</div>
+<div id="ver" style="position:absolute;left:8px;bottom:calc(128px + env(safe-area-inset-bottom));font-size:10px;color:#89a;z-index:11;padding:8px;user-select:none;-webkit-user-select:none">v137</div>
 <div id="mapfallback" style="position:absolute;inset:0;opacity:.45;background-repeat:no-repeat;background-position:center;background-size:cover;"></div>
 <div id="mapbg"></div>
 <div id="rainbg" style="position:absolute;inset:0;opacity:.65;pointer-events:none"></div>
@@ -2067,13 +2067,14 @@ function railPath(a,b){
 }
 function stationEntrance(st,from){
  if(!from)return Promise.resolve(st);
- var q='[out:json][timeout:10];(node["railway"="subway_entrance"](around:600,'+st[0]+','+st[1]+');'
-  +'node["entrance"](around:600,'+st[0]+','+st[1]+');'
-  +'node["railway"="station_entrance"](around:600,'+st[0]+','+st[1]+'););out body;';
+ var q='[out:json][timeout:10];(node["railway"="subway_entrance"](around:250,'+st[0]+','+st[1]+');'
+  +'node["entrance"](around:250,'+st[0]+','+st[1]+');'
+  +'node["railway"="station_entrance"](around:250,'+st[0]+','+st[1]+'););out body;';
  return fetch('https://overpass-api.de/api/interpreter',{method:'POST',body:'data='+encodeURIComponent(q)})
  .then(function(r){return r.json();}).then(function(j){
   var els=(j&&j.elements)||[],best=null,bd=1e9;
   els.forEach(function(e){
+   if(Math.hypot(e.lat-st[0],(e.lon-st[1])*0.81)>0.003)return;
    var d=Math.hypot(e.lat-from[0],(e.lon-from[1])*0.81);
    if(d<bd){bd=d;best=[e.lat,e.lon];}
   });
