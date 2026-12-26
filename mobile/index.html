@@ -83,7 +83,7 @@ button:active{background:#e8f2fb}
 #alignMenu{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom));z-index:95;background:#fff;border:1px solid #cfe3ee;border-radius:16px;box-shadow:0 8px 30px rgba(0,0,0,.2);padding:10px;display:none;gap:6px;align-items:center}
 #alignMenu button{flex:none;padding:10px 12px;font-size:14px;border-radius:12px}
 </style></head><body>
-<div id="ver" style="position:absolute;left:8px;bottom:calc(128px + env(safe-area-inset-bottom));font-size:10px;color:#89a;z-index:11;padding:8px;user-select:none;-webkit-user-select:none">v127</div>
+<div id="ver" style="position:absolute;left:8px;bottom:calc(128px + env(safe-area-inset-bottom));font-size:10px;color:#89a;z-index:11;padding:8px;user-select:none;-webkit-user-select:none">v128</div>
 <div id="mapfallback" style="position:absolute;inset:0;opacity:.45;background-repeat:no-repeat;background-position:center;background-size:cover;"></div>
 <div id="mapbg"></div>
 <div id="rainbg" style="position:absolute;inset:0;opacity:.65;pointer-events:none"></div>
@@ -116,6 +116,9 @@ button:active{background:#e8f2fb}
 <select id="selCharMove"><option value="1">泳ぐ</option><option value="0">止まる</option></select>
 <div class="hint">キャラクターを長押ししても、泳ぐ／止まるを切り替えられます。消したときは、この設定で戻せます。</div>
 <label>天気・地図の住所（最後まで）</label><input id="inPlace" type="text" placeholder="例：埼玉県さいたま市浦和区○○1-2-3">
+<label>仕事先住所（出社・帰社用）</label><input id="inWork" type="text" placeholder="例：東京都中央区日本橋人形町○-○-○">
+<button id="btnWorkPin" style="width:100%;margin-top:8px">地図の中心を仕事先として保存（ピン）</button>
+<div class="hint" id="workStatus"></div>
 <label>地図の濃さ (%)</label><input id="inMapOp" type="number" min="0" max="100" step="5">
 <button id="btnLoc" style="width:100%;margin-top:10px">📍 現在地の天気を使う</button>
 <button id="btnLocManual" style="width:100%;margin-top:8px">地図の中心を現在地として保存（PC向け）</button>
@@ -145,6 +148,7 @@ button:active{background:#e8f2fb}
 
 <svg id="railSvg"></svg><svg id="routeSvg"></svg><div id="heading"></div><div id="pinMark">📍</div><div id="centerPin">📍</div>
 <button id="btnCommute" class="iconbtn" data-icon="🚉" title="出社" style="position:absolute;left:12px;bottom:calc(128px + env(safe-area-inset-bottom));z-index:10;padding:10px 14px">🚉 出社</button>
+<button id="btnHome" class="iconbtn" data-icon="🏠" title="帰社" style="position:absolute;left:12px;bottom:calc(180px + env(safe-area-inset-bottom));z-index:10;padding:10px 14px">🏠 帰社</button>
 <button id="btnOuting" class="iconbtn" data-icon="🧭" title="お出かけ">🧭 お出かけ</button>
 <div id="outing">
 <div style="font-weight:700">お出かけモード（起点 → 終点）</div>
@@ -502,6 +506,21 @@ $('btnTrain').addEventListener('click',e=>{if(cfg.from&&cfg.to){e.preventDefault
 $('btnLocGps').onclick=function(){cfg.locManual=false;save();locate(true);};
 $('btnLoc').onclick=()=>locate(true);$('btnLocMain').onclick=()=>locate(true);
 $('btnLocManual').onclick=function(){if(!window.centerLatLon)return;var c=centerLatLon();cfg.useLoc=true;cfg.lat=c[0];cfg.lon=c[1];cfg.locAcc=0;cfg.locTime=Date.now();cfg.locManual=true;save();weather();$('locStatus').textContent='地図の中心を現在地として保存しました。天気や雨雲はこの場所から取得します';var b=$('bubble');if(b)b.textContent='地図の中心を現在地として保存しました';};
+$('inWork').value=cfg.workPlace||'';
+let workTimer;$('inWork').oninput=function(e){cfg.workPlace=e.target.value.trim();save();clearTimeout(workTimer);
+ workTimer=setTimeout(function(){if(!cfg.workPlace)return;
+  fetch('https://nominatim.openstreetmap.org/search?format=json&limit=1&accept-language=ja&q='+encodeURIComponent(cfg.workPlace))
+  .then(function(r){return r.json();}).then(function(j){
+   if(j&&j[0]){cfg.workLat=parseFloat(j[0].lat);cfg.workLon=parseFloat(j[0].lon);save();
+    $('workStatus').textContent='仕事先を保存しました：'+cfg.workPlace;}
+   else $('workStatus').textContent='仕事先が見つかりませんでした。地図を合わせてピン保存もできます。';
+  }).catch(function(){$('workStatus').textContent='仕事先の検索に失敗しました。';});
+ },800);};
+$('btnWorkPin').onclick=function(){if(!window.centerLatLon)return;var c=centerLatLon();
+ cfg.workLat=c[0];cfg.workLon=c[1];save();
+ $('workStatus').textContent='地図の中心を仕事先として保存しました';
+ var b=$('bubble');if(b)b.textContent='仕事先を保存しました';};
+if(cfg.workLat!=null)$('workStatus').textContent='仕事先を保存済みです'+(cfg.workPlace?'：'+cfg.workPlace:'');
 if(cfg.useLoc&&!cfg.locManual)locate(false);
 else if(navigator.permissions&&navigator.permissions.query){
   navigator.permissions.query({name:'geolocation'}).then(function(st){
@@ -542,7 +561,7 @@ function detachEl(el){
  }
  return r;
 }
-['clock','weather','btnChat','btnTrain','btnRain','btnSet','btnLocMain','btnRainLayer','btnOuting','btnCommute','btnRail','btnBus','btnMap'].forEach(function(id){var el=$(id);cfg.pillPos=cfg.pillPos||{};
+['clock','weather','btnChat','btnTrain','btnRain','btnSet','btnLocMain','btnRainLayer','btnOuting','btnCommute','btnHome','btnRail','btnBus','btnMap'].forEach(function(id){var el=$(id);cfg.pillPos=cfg.pillPos||{};
  el.style.touchAction='none';el.style.webkitTouchCallout='none';el.style.userSelect='none';
  if(el.tagName==='A')el.draggable=false;
  el.addEventListener('contextmenu',function(e){e.preventDefault();});
@@ -2022,7 +2041,8 @@ function walkRoute(a,b){
   return decodeShape(j.trip.legs[0].shape);
  }).catch(function(){return [a,b];});
 }
-document.getElementById('btnCommute').onclick=function(){
+function commuteRoute(reverse){
+
  var c={};try{c=JSON.parse(localStorage.getItem('museWidgetMobile')||'{}');}catch(e){}
  var from=c.from||'北浦和',to=c.to||'人形町';
  if(!railOn){var br=document.getElementById('btnRail');if(br)br.click();}
@@ -2034,29 +2054,36 @@ document.getElementById('btnCommute').onclick=function(){
  var a=findSt(from),b=findSt(to);
  if(a&&b){
   fitBounds(cur||a,b);
-  railBubble('🚉 出社：徒歩 → '+from+' → '+to+' → 徒歩 の経路を作っています…');
+  railBubble((reverse?'🏠 帰社：徒歩 → '+to+' → '+from+' → 徒歩':'🚉 出社：徒歩 → '+from+' → '+to+' → 徒歩')+' の経路を作っています…');
   var rp=railPath(a,b)||[a,b];
+  var work=(c.workLat!=null)?[c.workLat,c.workLon]:null;
   var jobs=[];
-  if(cur)jobs.push(walkRoute(cur,a));else jobs.push(Promise.resolve(null));
-  jobs.push(Promise.resolve(rp));
-  var work=null;
-  if(c.place&&c.lat!=null)work=[c.lat,c.lon];
-  jobs.push(work?walkRoute(b,work):Promise.resolve(null));
+  if(reverse){
+   jobs.push(work?walkRoute(work,b):Promise.resolve(null));
+   jobs.push(Promise.resolve(rp.slice().reverse()));
+   jobs.push(cur?walkRoute(a,cur):Promise.resolve(null));
+  }else{
+   if(cur)jobs.push(walkRoute(cur,a));else jobs.push(Promise.resolve(null));
+   jobs.push(Promise.resolve(rp));
+   jobs.push(work?walkRoute(b,work):Promise.resolve(null));
+  }
   Promise.all(jobs).then(function(parts){
    routeSegs=[];
    if(parts[0])routeSegs.push({pts:parts[0],color:'#1a73e8',dash:true});
    routeSegs.push({pts:parts[1],color:'#00b2e5',dash:false});
    if(parts[2])routeSegs.push({pts:parts[2],color:'#1a73e8',dash:true});
    routePts=null;draw();
-   railBubble('🚉 出社：徒歩（点線）→ '+from+' → '+to+'（水色）→ 徒歩（点線）');
+   railBubble(reverse?'🏠 帰社：徒歩（点線）→ '+to+' → '+from+'（水色）→ 徒歩（点線）':'🚉 出社：徒歩（点線）→ '+from+' → '+to+'（水色）→ 徒歩（点線）');
   });
  }
  else if(a){setCenter(a[0],a[1]);}
  railBubble('🚉 出社：'+from+' → '+to+'（設定の通勤経路）');
- if(typeof nearestNextTrain==='function')nearestNextTrain().then(function(t){
-  if(t)railBubble('🚉 出社：'+from+' → '+to+'。'+t);
+ if(!reverse&&typeof nearestNextTrain==='function')nearestNextTrain().then(function(t){
+  if(t&&t.indexOf('次の電車')>=0)railBubble('🚉 出社：'+from+' → '+to+'。'+t);
  }).catch(function(){});
-};
+}
+document.getElementById('btnCommute').onclick=function(){commuteRoute(false);};
+document.getElementById('btnHome').onclick=function(){commuteRoute(true);};
 document.getElementById('btnOuting').onclick=function(){
  var open=outingEl.style.display!=='block';outingEl.style.display=open?'block':'none';
  if(open){startWatch();startCompass();if(dest&&!routePts)fetchRoute();draw();}
@@ -2141,6 +2168,7 @@ if(dest)document.getElementById('outDest').value=cfg.outDestLabel||'';
   {key:'map',label:'🗺 下図',target:'btnMap'},
   {key:'rainlayer',label:'☔ 雨雲表示',target:'btnRainLayer'},
   {key:'commute',label:'🚉 出社',target:'btnCommute'},
+  {key:'home',label:'🏠 帰社',target:'btnHome'},
   {key:'outing',label:'🧭 お出かけ',target:'btnOuting'},
   {key:'clock',label:'🕐 日付・時刻',target:'clock'},
   {key:'weather',label:'🌤 天気',target:'weather'},
