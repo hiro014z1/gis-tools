@@ -83,7 +83,7 @@ button:active{background:#e8f2fb}
 #alignMenu{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom));z-index:95;background:#fff;border:1px solid #cfe3ee;border-radius:16px;box-shadow:0 8px 30px rgba(0,0,0,.2);padding:10px;display:none;gap:6px;align-items:center}
 #alignMenu button{flex:none;padding:10px 12px;font-size:14px;border-radius:12px}
 </style></head><body>
-<div id="ver" style="position:absolute;left:8px;bottom:calc(128px + env(safe-area-inset-bottom));font-size:10px;color:#89a;z-index:11;padding:8px;user-select:none;-webkit-user-select:none">v146</div>
+<div id="ver" style="position:absolute;left:8px;bottom:calc(128px + env(safe-area-inset-bottom));font-size:10px;color:#89a;z-index:11;padding:8px;user-select:none;-webkit-user-select:none">v147</div>
 <div id="mapfallback" style="position:absolute;inset:0;opacity:.45;background-repeat:no-repeat;background-position:center;background-size:cover;"></div>
 <div id="mapbg"></div>
 <div id="rainbg" style="position:absolute;inset:0;opacity:.65;pointer-events:none"></div>
@@ -546,7 +546,7 @@ $('btnWorkPin').onclick=function(){if(!window.centerLatLon)return;var c=centerLa
  $('workStatus').textContent='地図の中心を仕事先として保存しました';
  var b=$('bubble');if(b)b.textContent='仕事先を保存しました';};
 if(cfg.workLat!=null)$('workStatus').textContent='仕事先を保存済みです'+(cfg.workPlace?'：'+cfg.workPlace:'');
-if(cfg.useLoc&&!cfg.locManual)locate(false);
+if(innerWidth<900&&(cfg.useLoc||cfg.locManual))locate(true);else if(cfg.useLoc&&!cfg.locManual)locate(false);
 else if(navigator.permissions&&navigator.permissions.query){
   navigator.permissions.query({name:'geolocation'}).then(function(st){
     if(st.state==='granted'&&!cfg.locManual)locate(false);
@@ -2297,7 +2297,7 @@ if(dest)document.getElementById('outDest').value=cfg.outDestLabel||'';
  }
  function itemOf(key){return ITEMS.filter(function(i){return i.key===key;})[0];}
  function applyTuck(){
-  var c=loadCfg(),tuck=!!c.tuckButtons,hidden=c.hiddenBtns||[];
+  var c=loadCfg(),tuck=!!c.tuckButtons,hidden=c.hiddenBtns||[];if(tuck||hidden.length>=ITEMS.length-2){tuck=false;hidden=[];saveCfg({tuckButtons:false,hiddenBtns:[]});}
   ITEMS.forEach(function(it){
    var el=document.getElementById(it.target);
    if(el)el.style.display=(tuck||hidden.indexOf(it.target)>=0)?'none':'';});
