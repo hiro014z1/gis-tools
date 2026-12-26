@@ -83,7 +83,7 @@ button:active{background:#e8f2fb}
 #alignMenu{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom));z-index:95;background:#fff;border:1px solid #cfe3ee;border-radius:16px;box-shadow:0 8px 30px rgba(0,0,0,.2);padding:10px;display:none;gap:6px;align-items:center}
 #alignMenu button{flex:none;padding:10px 12px;font-size:14px;border-radius:12px}
 </style></head><body>
-<div id="ver" style="position:absolute;left:8px;bottom:calc(128px + env(safe-area-inset-bottom));font-size:10px;color:#89a;z-index:11;padding:8px;user-select:none;-webkit-user-select:none">v128</div>
+<div id="ver" style="position:absolute;left:8px;bottom:calc(128px + env(safe-area-inset-bottom));font-size:10px;color:#89a;z-index:11;padding:8px;user-select:none;-webkit-user-select:none">v129</div>
 <div id="mapfallback" style="position:absolute;inset:0;opacity:.45;background-repeat:no-repeat;background-position:center;background-size:cover;"></div>
 <div id="mapbg"></div>
 <div id="rainbg" style="position:absolute;inset:0;opacity:.65;pointer-events:none"></div>
@@ -115,7 +115,9 @@ button:active{background:#e8f2fb}
 <label>キャラクターの動き</label>
 <select id="selCharMove"><option value="1">泳ぐ</option><option value="0">止まる</option></select>
 <div class="hint">キャラクターを長押ししても、泳ぐ／止まるを切り替えられます。消したときは、この設定で戻せます。</div>
-<label>天気・地図の住所（最後まで）</label><input id="inPlace" type="text" placeholder="例：埼玉県さいたま市浦和区○○1-2-3">
+<label>自宅住所（天気はここから取得・最後まで）</label><input id="inPlace" type="text" placeholder="例：埼玉県さいたま市浦和区○○1-2-3">
+<button id="btnHomePin" style="width:100%;margin-top:8px">地図の中心を自宅として保存（ピン）</button>
+<div class="hint" id="homeStatus"></div>
 <label>仕事先住所（出社・帰社用）</label><input id="inWork" type="text" placeholder="例：東京都中央区日本橋人形町○-○-○">
 <button id="btnWorkPin" style="width:100%;margin-top:8px">地図の中心を仕事先として保存（ピン）</button>
 <div class="hint" id="workStatus"></div>
@@ -305,6 +307,15 @@ document.body.addEventListener('pointerdown',e=>{
 function clock(){const d=new Date(),w='日月火水木金土'[d.getDay()];$('clock').textContent=(d.getMonth()+1)+'/'+d.getDate()+'('+w+') '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');}
 clock();setInterval(clock,20000);
 async function weather(){
+  if(cfg.homeLat!=null){
+    try{
+      const r=await fetch('https://api.open-meteo.com/v1/forecast?latitude='+cfg.homeLat+'&longitude='+cfg.homeLon+'&current=temperature_2m,weather_code,wind_speed_10m&timezone=Asia%2FTokyo',{signal:timeoutSignal(8000)});
+      const j=await r.json(),c=j.current;
+      const mark=c.weather_code===0?'☀':c.weather_code<=3?'⛅':c.weather_code>=71&&c.weather_code<=86?'❄':c.weather_code>=95?'⛈':'☔';
+      $('weather').textContent='自宅 '+mark+' '+Math.round(c.temperature_2m)+'°C 風'+Math.round(c.wind_speed_10m/3.6)+'m/s';
+    }catch(e){$('weather').textContent='天気を取得できません';}
+    return;
+  }
   if(cfg.useLoc&&cfg.lat!=null){
     try{
       const r=await fetch('https://api.open-meteo.com/v1/forecast?latitude='+cfg.lat+'&longitude='+cfg.lon+'&current=temperature_2m,weather_code,wind_speed_10m&timezone=Asia%2FTokyo',{signal:timeoutSignal(8000)});
@@ -323,7 +334,7 @@ async function weather(){
     }catch(e){$('weather').textContent='天気を取得できません';}
     return;
   }
-  if(!cfg.place){$('weather').textContent='天気：設定で場所を入力';return;}
+  if(!cfg.place){$('weather').textContent='天気：設定で自宅住所を入力';return;}
   try{
     const names=[];let base=cfg.place.replace(/\s/g,'');
     const add=n=>{if(n&&n.length>=2&&!names.includes(n))names.push(n)};
@@ -363,7 +374,21 @@ $('inFsBubble').onchange=e=>{cfg.fsBubble=+e.target.value||13;save();applyFontSi
 $('inFsInfo').onchange=e=>{cfg.fsInfo=+e.target.value||13;save();applyFontSizes();e.target.value=cfg.fsInfo;};
 $('inFsBtn').onchange=e=>{cfg.fsBtn=+e.target.value||15;save();applyFontSizes();e.target.value=cfg.fsBtn;};
 applyFontSizes();
-let placeTimer;$('inPlace').oninput=e=>{cfg.place=e.target.value.trim();cfg.useLoc=false;save();clearTimeout(placeTimer);placeTimer=setTimeout(()=>{weather();if(window.updateMapPlace)updateMapPlace(cfg.place)},800)};
+let placeTimer;$('inPlace').oninput=e=>{cfg.place=e.target.value.trim();save();clearTimeout(placeTimer);placeTimer=setTimeout(()=>{
+ if(!cfg.place){cfg.homeLat=null;cfg.homeLon=null;save();weather();return;}
+ fetch('https://nominatim.openstreetmap.org/search?format=json&limit=1&accept-language=ja&q='+encodeURIComponent(cfg.place))
+ .then(r=>r.json()).then(j=>{
+  if(j&&j[0]){cfg.homeLat=parseFloat(j[0].lat);cfg.homeLon=parseFloat(j[0].lon);save();
+   $('homeStatus').textContent='自宅を保存しました。天気は自宅から取得します';weather();
+   if(window.updateMapPlace)updateMapPlace(cfg.place);}
+  else $('homeStatus').textContent='自宅が見つかりませんでした。地図を合わせてピン保存もできます。';
+ }).catch(()=>{$('homeStatus').textContent='自宅の検索に失敗しました。';});
+},800)};
+$('btnHomePin').onclick=function(){if(!window.centerLatLon)return;var c=centerLatLon();
+ cfg.homeLat=c[0];cfg.homeLon=c[1];save();weather();
+ $('homeStatus').textContent='地図の中心を自宅として保存しました。天気は自宅から取得します';
+ var b=$('bubble');if(b)b.textContent='自宅を保存しました';};
+if(cfg.homeLat!=null)$('homeStatus').textContent='自宅を保存済みです。天気は自宅から取得します';
 var locating=false;
 function locate(manual){
   if(cfg.locManual&&cfg.lat!=null){
@@ -2057,13 +2082,14 @@ function commuteRoute(reverse){
   railBubble((reverse?'🏠 帰社：徒歩 → '+to+' → '+from+' → 徒歩':'🚉 出社：徒歩 → '+from+' → '+to+' → 徒歩')+' の経路を作っています…');
   var rp=railPath(a,b)||[a,b];
   var work=(c.workLat!=null)?[c.workLat,c.workLon]:null;
+  var home=(c.homeLat!=null)?[c.homeLat,c.homeLon]:cur;
   var jobs=[];
   if(reverse){
    jobs.push(work?walkRoute(work,b):Promise.resolve(null));
    jobs.push(Promise.resolve(rp.slice().reverse()));
-   jobs.push(cur?walkRoute(a,cur):Promise.resolve(null));
+   jobs.push(home?walkRoute(a,home):Promise.resolve(null));
   }else{
-   if(cur)jobs.push(walkRoute(cur,a));else jobs.push(Promise.resolve(null));
+   if(home)jobs.push(walkRoute(home,a));else jobs.push(Promise.resolve(null));
    jobs.push(Promise.resolve(rp));
    jobs.push(work?walkRoute(b,work):Promise.resolve(null));
   }
