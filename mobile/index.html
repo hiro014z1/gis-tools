@@ -83,7 +83,7 @@ button:active{background:#e8f2fb}
 #alignMenu{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom));z-index:95;background:#fff;border:1px solid #cfe3ee;border-radius:16px;box-shadow:0 8px 30px rgba(0,0,0,.2);padding:10px;display:none;gap:6px;align-items:center}
 #alignMenu button{flex:none;padding:10px 12px;font-size:14px;border-radius:12px}
 </style></head><body>
-<div id="ver" style="position:absolute;left:8px;bottom:calc(128px + env(safe-area-inset-bottom));font-size:10px;color:#89a;z-index:11;padding:8px;user-select:none;-webkit-user-select:none">v155</div>
+<div id="ver" style="position:absolute;left:8px;bottom:calc(128px + env(safe-area-inset-bottom));font-size:10px;color:#89a;z-index:11;padding:8px;user-select:none;-webkit-user-select:none">v156</div>
 <div id="mapfallback" style="position:absolute;inset:0;opacity:.45;background-repeat:no-repeat;background-position:center;background-size:cover;"></div>
 <div id="mapbg"></div>
 <div id="rainbg" style="position:absolute;inset:0;opacity:.65;pointer-events:none"></div>
@@ -154,10 +154,9 @@ button:active{background:#e8f2fb}
 <button id="btnOuting" class="iconbtn" data-icon="🧭" title="お出かけ">🧭 お出かけ</button>
 <div id="outing">
 <div style="font-weight:700">お出かけモード（起点 → 終点）</div>
-<div class="row"><input id="outOrigin" type="text" placeholder="起点（空欄なら現在地）"></div>
-<div class="row"><input id="outDest" type="text" placeholder="目的地（住所・場所名）">
-<select id="outMode"><option value="foot">徒歩</option><option value="bike">自転車</option><option value="car">車</option><option value="transit">電車</option></select></div>
-<div class="row"><button id="btnOutSearch">目的地を検索</button><button id="btnPickOrigin">起点を地図で選ぶ</button><button id="btnOutPin">終点を地図で選ぶ</button></div>
+<div class="row"><input id="outOrigin" type="text" placeholder="起点の住所（空欄なら現在地）"><button id="btnPickOrigin" title="地図で指定" style="flex:none;width:48px">🗺</button></div>
+<div class="row"><input id="outDest" type="text" placeholder="終点の住所（入力すると自動で検索）">
+<button id="btnOutPin" title="地図で指定" style="flex:none;width:48px">🗺</button><select id="outMode"><option value="foot">徒歩</option><option value="bike">自転車</option><option value="car">車</option><option value="transit">電車</option></select></div>
 <div class="row"><button id="btnOutRoute">経路を表示</button><button id="btnOutGoogle">Google Mapsで開く</button></div>
 <div class="row"><button id="btnOutFollow">追従：オフ</button><button id="btnOutReset">リセット</button><button id="btnOutClose">閉じる</button></div>
 <div id="outStatus">目的地を検索するか、地図にピンを置いてください。現在地の青い点に、向いている方向の矢印が出ます。</div>
@@ -2261,15 +2260,23 @@ document.getElementById('btnOuting').onclick=function(){
 document.getElementById('btnOutClose').onclick=function(){outingEl.style.display='none';pinMode=false;document.getElementById('centerPin').style.display='none';};
 document.getElementById('btnOutPin').onclick=function(){pickMode='dest';outStatus('地図をクリック／タップして終点を選んでください。');};
 document.getElementById('btnPickOrigin').onclick=function(){pickMode='origin';outStatus('地図をクリック／タップして起点を選んでください。');};
-document.getElementById('btnOutSearch').onclick=function(){
- var q=document.getElementById('outDest').value.trim();if(!q){outStatus('目的地を入力してください。');return;}
- outStatus('目的地を検索しています…');
- fetch('https://nominatim.openstreetmap.org/search?format=json&limit=1&accept-language=ja&q='+encodeURIComponent(q))
- .then(function(r){return r.json();}).then(function(j){
-  if(!j||!j[0]){outStatus('目的地が見つかりませんでした。住所を詳しくするか、ピンを置いてください。');return;}
-  setDest(parseFloat(j[0].lat),parseFloat(j[0].lon),q);
- }).catch(function(){outStatus('検索に失敗しました。ピンを置く方法も使えます。');});
-};
+
+var _destTimer=null;
+document.getElementById('outDest').addEventListener('input',function(){
+ clearTimeout(_destTimer);var q=this.value.trim();if(q.length<2)return;
+ _destTimer=setTimeout(function(){
+  outStatus('終点を検索しています…');
+  fetch('https://msearch.gsi.go.jp/address-search/AddressSearch?q='+encodeURIComponent(q))
+  .then(function(r){return r.json();}).then(function(j){
+   if(j&&j[0]&&j[0].geometry){setDest(j[0].geometry.coordinates[1],j[0].geometry.coordinates[0],q);return;}
+   return fetch('https://nominatim.openstreetmap.org/search?format=json&limit=1&accept-language=ja&q='+encodeURIComponent(q))
+   .then(function(r){return r.json();}).then(function(j2){
+    if(j2&&j2[0])setDest(parseFloat(j2[0].lat),parseFloat(j2[0].lon),q);
+    else outStatus('終点が見つかりませんでした。🗺で地図から選ぶこともできます。');
+   });
+  }).catch(function(){outStatus('検索に失敗しました。🗺で地図から選んでください。');});
+ },900);
+});
 document.getElementById('btnOutRoute').onclick=fetchRoute;
 document.getElementById('outMode').onchange=function(){if(dest)fetchRoute();};
 document.getElementById('outOrigin').oninput=function(){originPt=null;};
