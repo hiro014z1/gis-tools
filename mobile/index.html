@@ -83,7 +83,7 @@ button:active{background:#e8f2fb}
 #alignMenu{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom));z-index:95;background:#fff;border:1px solid #cfe3ee;border-radius:16px;box-shadow:0 8px 30px rgba(0,0,0,.2);padding:10px;display:none;gap:6px;align-items:center}
 #alignMenu button{flex:none;padding:10px 12px;font-size:14px;border-radius:12px}
 </style></head><body>
-<div id="ver" style="position:absolute;left:8px;bottom:calc(128px + env(safe-area-inset-bottom));font-size:10px;color:#89a;z-index:11;padding:8px;user-select:none;-webkit-user-select:none">v125</div>
+<div id="ver" style="position:absolute;left:8px;bottom:calc(128px + env(safe-area-inset-bottom));font-size:10px;color:#89a;z-index:11;padding:8px;user-select:none;-webkit-user-select:none">v126</div>
 <div id="mapfallback" style="position:absolute;inset:0;opacity:.45;background-repeat:no-repeat;background-position:center;background-size:cover;"></div>
 <div id="mapbg"></div>
 <div id="rainbg" style="position:absolute;inset:0;opacity:.65;pointer-events:none"></div>
@@ -144,9 +144,11 @@ button:active{background:#e8f2fb}
 <button id="btnLocMain" class="iconbtn" data-icon="📍" title="現在地" style="position:absolute;left:12px;bottom:calc(76px + env(safe-area-inset-bottom));z-index:10;padding:10px 14px">📍 現在地</button>
 
 <svg id="railSvg"></svg><svg id="routeSvg"></svg><div id="heading"></div><div id="pinMark">📍</div><div id="centerPin">📍</div>
+<button id="btnCommute" class="iconbtn" data-icon="🚉" title="出社" style="position:absolute;left:12px;bottom:calc(128px + env(safe-area-inset-bottom));z-index:10;padding:10px 14px">🚉 出社</button>
 <button id="btnOuting" class="iconbtn" data-icon="🧭" title="お出かけ">🧭 お出かけ</button>
 <div id="outing">
-<div style="font-weight:700">お出かけモード</div>
+<div style="font-weight:700">お出かけモード（起点 → 終点）</div>
+<div class="row"><input id="outOrigin" type="text" placeholder="起点（空欄なら現在地）"></div>
 <div class="row"><input id="outDest" type="text" placeholder="目的地（住所・場所名）">
 <select id="outMode"><option value="foot">徒歩</option><option value="bike">自転車</option><option value="car">車</option><option value="transit">電車</option></select></div>
 <div class="row"><button id="btnOutSearch">目的地を検索</button><button id="btnOutPin">地図にピンを置く</button></div>
@@ -540,7 +542,7 @@ function detachEl(el){
  }
  return r;
 }
-['clock','weather','btnChat','btnTrain','btnRain','btnSet','btnLocMain','btnRainLayer','btnOuting','btnRail','btnBus','btnMap'].forEach(function(id){var el=$(id);cfg.pillPos=cfg.pillPos||{};
+['clock','weather','btnChat','btnTrain','btnRain','btnSet','btnLocMain','btnRainLayer','btnOuting','btnCommute','btnRail','btnBus','btnMap'].forEach(function(id){var el=$(id);cfg.pillPos=cfg.pillPos||{};
  el.style.touchAction='none';el.style.webkitTouchCallout='none';el.style.userSelect='none';
  if(el.tagName==='A')el.draggable=false;
  el.addEventListener('contextmenu',function(e){e.preventDefault();});
@@ -1871,7 +1873,7 @@ function drawOuting(cx,cy,W,H){
  var svg=document.getElementById('routeSvg'),pin=document.getElementById('pinMark'),hd=document.getElementById('heading');
  if(svg){svg.setAttribute('viewBox','0 0 '+W+' '+H);svg.setAttribute('width',W);svg.setAttribute('height',H);
   if(routePts&&routePts.length>1){var pts=routePts.map(function(pt){var q=xyToScreen(pt[0],pt[1],cx,cy,W,H);return q[0].toFixed(1)+','+q[1].toFixed(1);}).join(' ');
-   svg.innerHTML='<polyline points="'+pts+'" fill="none" stroke="#1a73e8" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" opacity="0.85"/><polyline points="'+pts+'" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" opacity="0.6"/>';}
+   svg.innerHTML='<polyline points="'+pts+'" fill="none" stroke="#ffffff" stroke-width="11" stroke-linecap="round" stroke-linejoin="round" opacity="0.85"/><polyline points="'+pts+'" fill="none" stroke="#1a73e8" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" opacity="0.95"/>';}
   else svg.innerHTML='';}
  if(pin){if(dest){var q=xyToScreen(dest[0],dest[1],cx,cy,W,H);pin.style.left=q[0]+'px';pin.style.top=q[1]+'px';pin.style.display='block';}else pin.style.display='none';}
  if(hd){if(cur&&headingDeg!=null){var q2=xyToScreen(cur[0],cur[1],cx,cy,W,H);hd.style.left=(q2[0]-11)+'px';hd.style.top=(q2[1]-30)+'px';hd.style.transform='rotate('+headingDeg+'deg)';hd.style.display='block';}else hd.style.display='none';}
@@ -1897,32 +1899,50 @@ function decodeShape(str){
  }
  return pts;
 }
+function fitBounds(a,b){
+ var dLat=Math.abs(a[0]-b[0]),dLon=Math.abs(a[1]-b[1]);
+ var span=Math.max(dLat*1.4,dLon);
+ z=span>0.5?10:span>0.25?11:span>0.12?12:span>0.06?13:span>0.03?14:15;
+ n=Math.pow(2,z);setCenter((a[0]+b[0])/2,(a[1]+b[1])/2);
+}
+var originPt=null;
 function fetchRoute(){
  if(!dest){outStatus('先に目的地を検索するか、ピンを置いてください。');return;}
  if(!cur){outStatus('現在地を確認しています…');
   if(navigator.geolocation)navigator.geolocation.getCurrentPosition(function(pos){cur=[pos.coords.latitude,pos.coords.longitude];fetchRoute();},
    function(){outStatus('現在地を取得できませんでした。位置情報の許可を確認してください。');},{timeout:15000,maximumAge:0,enableHighAccuracy:true});
   return;}
+ var oq=document.getElementById('outOrigin').value.trim();
+ if(oq&&!originPt){
+  outStatus('起点を検索しています…');
+  fetch('https://nominatim.openstreetmap.org/search?format=json&limit=1&accept-language=ja&q='+encodeURIComponent(oq))
+  .then(function(r){return r.json();}).then(function(j){
+   if(j&&j[0]){originPt=[parseFloat(j[0].lat),parseFloat(j[0].lon)];fetchRoute();}
+   else outStatus('起点が見つかりませんでした。');
+  }).catch(function(){outStatus('起点の検索に失敗しました。');});
+  return;
+ }
+ var start=originPt||cur;
  var mode=document.getElementById('outMode').value;
- if(mode==='transit'){routePts=[cur,dest];draw();
+ if(mode==='transit'){routePts=[start,dest];fitBounds(start,dest);
   outStatus('電車の経路は「Google Mapsで開く」から確認できます（直線で表示中）。');return;}
  var costing=mode==='car'?'auto':mode==='bike'?'bicycle':'pedestrian';
  outStatus('経路を計算しています…');
  fetch('https://valhalla1.openstreetmap.de/route',{method:'POST',headers:{'Content-Type':'application/json'},
-  body:JSON.stringify({locations:[{lat:cur[0],lon:cur[1]},{lat:dest[0],lon:dest[1]}],costing:costing,units:'kilometers'})})
+  body:JSON.stringify({locations:[{lat:start[0],lon:start[1]},{lat:dest[0],lon:dest[1]}],costing:costing,units:'kilometers'})})
  .then(function(r){return r.json();}).then(function(j){
   if(!j.trip||!j.trip.legs||!j.trip.legs[0])throw 0;
   routePts=decodeShape(j.trip.legs[0].shape);
   outStatus('距離 '+fmtDist(j.trip.summary.length*1000)+'／'+fmtDur(j.trip.summary.time)+'（'+document.getElementById('outMode').selectedOptions[0].textContent+'）');
-  setCenter((cur[0]+dest[0])/2,(cur[1]+dest[1])/2);
+  fitBounds(start,dest);
  }).catch(function(){
-  var url='https://routing.openstreetmap.de/routed-'+mode+'/route/v1/driving/'+cur[1]+','+cur[0]+';'+dest[1]+','+dest[0]+'?overview=full&geometries=geojson';
+  var url='https://routing.openstreetmap.de/routed-'+mode+'/route/v1/driving/'+start[1]+','+start[0]+';'+dest[1]+','+dest[0]+'?overview=full&geometries=geojson';
   fetch(url).then(function(r){return r.json();}).then(function(j){
    if(!j.routes||!j.routes[0])throw 0;var rt=j.routes[0];
    routePts=rt.geometry.coordinates.map(function(c){return[c[1],c[0]];});
    outStatus('距離 '+fmtDist(rt.distance)+'／'+fmtDur(rt.duration)+'（'+document.getElementById('outMode').selectedOptions[0].textContent+'）');
-   setCenter((cur[0]+dest[0])/2,(cur[1]+dest[1])/2);
-  }).catch(function(){routePts=[cur,dest];draw();
+   fitBounds(start,dest);
+  }).catch(function(){routePts=[start,dest];fitBounds(start,dest);
    outStatus('経路サービスに接続できなかったので、直線で表示しています。Google Mapsで開くこともできます。');});
  });
 }
@@ -1948,6 +1968,23 @@ function startCompass(){
  }else add();
 }
 var outingEl=document.getElementById('outing');
+document.getElementById('btnCommute').onclick=function(){
+ var c={};try{c=JSON.parse(localStorage.getItem('museWidgetMobile')||'{}');}catch(e){}
+ var from=c.from||'北浦和',to=c.to||'人形町';
+ if(!railOn){var br=document.getElementById('btnRail');if(br)br.click();}
+ function findSt(name){
+  var hit=null;
+  (osmStations||[]).forEach(function(st){if(st.name===name&&!hit)hit=[st.lat,st.lon];});
+  return hit;
+ }
+ var a=findSt(from),b=findSt(to);
+ if(a&&b){fitBounds(a,b);routePts=[a,b];draw();}
+ else if(a){setCenter(a[0],a[1]);}
+ railBubble('🚉 出社：'+from+' → '+to+'（設定の通勤経路）');
+ if(typeof nearestNextTrain==='function')nearestNextTrain().then(function(t){
+  if(t)railBubble('🚉 出社：'+from+' → '+to+'。'+t);
+ }).catch(function(){});
+};
 document.getElementById('btnOuting').onclick=function(){
  var open=outingEl.style.display!=='block';outingEl.style.display=open?'block':'none';
  if(open){startWatch();startCompass();if(dest&&!routePts)fetchRoute();draw();}
@@ -1969,6 +2006,7 @@ document.getElementById('btnOutSearch').onclick=function(){
 };
 document.getElementById('btnOutRoute').onclick=fetchRoute;
 document.getElementById('outMode').onchange=function(){if(dest)fetchRoute();};
+document.getElementById('outOrigin').oninput=function(){originPt=null;};
 document.getElementById('btnOutFollow').onclick=function(){follow=!follow;this.textContent='追従：'+(follow?'オン':'オフ');
  if(follow){startWatch();if(cur){center=cur;panX=0;panY=0;draw();}}};
 
@@ -2030,6 +2068,7 @@ if(dest)document.getElementById('outDest').value=cfg.outDestLabel||'';
   {key:'bus',label:'🚌 バス表示',target:'btnBus'},
   {key:'map',label:'🗺 下図',target:'btnMap'},
   {key:'rainlayer',label:'☔ 雨雲表示',target:'btnRainLayer'},
+  {key:'commute',label:'🚉 出社',target:'btnCommute'},
   {key:'outing',label:'🧭 お出かけ',target:'btnOuting'},
   {key:'clock',label:'🕐 日付・時刻',target:'clock'},
   {key:'weather',label:'🌤 天気',target:'weather'},
