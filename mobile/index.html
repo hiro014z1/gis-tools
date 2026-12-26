@@ -83,7 +83,7 @@ button:active{background:#e8f2fb}
 #alignMenu{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom));z-index:95;background:#fff;border:1px solid #cfe3ee;border-radius:16px;box-shadow:0 8px 30px rgba(0,0,0,.2);padding:10px;display:none;gap:6px;align-items:center}
 #alignMenu button{flex:none;padding:10px 12px;font-size:14px;border-radius:12px}
 </style></head><body>
-<div id="ver" style="position:absolute;left:8px;bottom:calc(128px + env(safe-area-inset-bottom));font-size:10px;color:#89a;z-index:11;padding:8px;user-select:none;-webkit-user-select:none">v147</div>
+<div id="ver" style="position:absolute;left:8px;bottom:calc(128px + env(safe-area-inset-bottom));font-size:10px;color:#89a;z-index:11;padding:8px;user-select:none;-webkit-user-select:none">v148</div>
 <div id="mapfallback" style="position:absolute;inset:0;opacity:.45;background-repeat:no-repeat;background-position:center;background-size:cover;"></div>
 <div id="mapbg"></div>
 <div id="rainbg" style="position:absolute;inset:0;opacity:.65;pointer-events:none"></div>
@@ -1201,7 +1201,7 @@ function stationAngle(q){
  return best<120?ang:0;
 }
 function stationMarksHtml(cx,cy,W,H){
- var html='';
+ var html='',sf=Math.max(0.3,Math.min(1.25,Math.pow(2,(z-15)*0.75)));
  if(typeof stationCoords==='undefined'||!stationCoords)return html;
  if(!Object.keys(stationCoords).length){
   ['Toei','TokyoMetro','JR-East'].forEach(function(op){
@@ -1219,8 +1219,8 @@ function stationMarksHtml(cx,cy,W,H){
   var nm=stationNames[id]||'';
   var key=nm;
   if(stSeen[key])return;stSeen[key]=1;stCount++;
-  html+='<g transform="rotate('+stationAngle(q).toFixed(1)+' '+q[0].toFixed(1)+' '+q[1].toFixed(1)+')"><rect x="'+(q[0]-16).toFixed(1)+'" y="'+(q[1]-7).toFixed(1)+'" width="32" height="14" rx="7" fill="#ffffff" fill-opacity="0.85" stroke="#37474f" stroke-width="2"/></g>'
-   +(nm?'<text x="'+(q[0]+19).toFixed(1)+'" y="'+(q[1]+4).toFixed(1)+'" font-size="11" font-weight="700" fill="#37474f" stroke="#ffffff" stroke-width="3" paint-order="stroke">'+nm+'</text>':'')
+  html+= '<g transform="rotate('+stationAngle(q).toFixed(1)+' '+q[0].toFixed(1)+' '+q[1].toFixed(1)+')"><rect x="'+(q[0]-16*sf).toFixed(1)+'" y="'+(q[1]-7*sf).toFixed(1)+'" width="'+(32*sf).toFixed(1)+'" height="'+(14*sf).toFixed(1)+'" rx="'+(7*sf).toFixed(1)+'" fill="#ffffff" fill-opacity="0.85" stroke="#37474f" stroke-width="'+(2*sf).toFixed(1)+'"/></g>'
+   +(nm?'<text x="'+(q[0]+19*sf).toFixed(1)+'" y="'+(q[1]+4*sf).toFixed(1)+'" font-size="'+(11*sf).toFixed(1)+'" font-weight="700" fill="#37474f" stroke="#ffffff" stroke-width="3" paint-order="stroke">'+nm+'</text>':'')
    +'';
  });
  osmStations.forEach(function(st){
@@ -1229,8 +1229,8 @@ function stationMarksHtml(cx,cy,W,H){
   if(q[0]<0||q[0]>W||q[1]<0||q[1]>H)return;
   var key=st.name;
   if(stSeen[key])return;stSeen[key]=1;stCount++;
-  html+='<g transform="rotate('+stationAngle(q).toFixed(1)+' '+q[0].toFixed(1)+' '+q[1].toFixed(1)+')"><rect x="'+(q[0]-16).toFixed(1)+'" y="'+(q[1]-7).toFixed(1)+'" width="32" height="14" rx="7" fill="#ffffff" fill-opacity="0.85" stroke="#37474f" stroke-width="2"/></g>'
-   +'<text x="'+(q[0]+19).toFixed(1)+'" y="'+(q[1]+4).toFixed(1)+'" font-size="11" font-weight="700" fill="#37474f" stroke="#ffffff" stroke-width="3" paint-order="stroke">'+st.name+'</text>';
+  html+= '<g transform="rotate('+stationAngle(q).toFixed(1)+' '+q[0].toFixed(1)+' '+q[1].toFixed(1)+')"><rect x="'+(q[0]-16*sf).toFixed(1)+'" y="'+(q[1]-7*sf).toFixed(1)+'" width="'+(32*sf).toFixed(1)+'" height="'+(14*sf).toFixed(1)+'" rx="'+(7*sf).toFixed(1)+'" fill="#ffffff" fill-opacity="0.85" stroke="#37474f" stroke-width="'+(2*sf).toFixed(1)+'"/></g>'
+   +'<text x="'+(q[0]+19*sf).toFixed(1)+'" y="'+(q[1]+4*sf).toFixed(1)+'" font-size="'+(11*sf).toFixed(1)+'" font-weight="700" fill="#37474f" stroke="#ffffff" stroke-width="3" paint-order="stroke">'+st.name+'</text>';
  });
  return html;
 }
