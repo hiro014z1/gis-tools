@@ -83,7 +83,7 @@ button:active{background:#e8f2fb}
 #alignMenu{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom));z-index:95;background:#fff;border:1px solid #cfe3ee;border-radius:16px;box-shadow:0 8px 30px rgba(0,0,0,.2);padding:10px;display:none;gap:6px;align-items:center}
 #alignMenu button{flex:none;padding:10px 12px;font-size:14px;border-radius:12px}
 </style></head><body>
-<div id="ver" style="position:absolute;left:8px;bottom:calc(128px + env(safe-area-inset-bottom));font-size:10px;color:#89a;z-index:11;padding:8px;user-select:none;-webkit-user-select:none">v126</div>
+<div id="ver" style="position:absolute;left:8px;bottom:calc(128px + env(safe-area-inset-bottom));font-size:10px;color:#89a;z-index:11;padding:8px;user-select:none;-webkit-user-select:none">v127</div>
 <div id="mapfallback" style="position:absolute;inset:0;opacity:.45;background-repeat:no-repeat;background-position:center;background-size:cover;"></div>
 <div id="mapbg"></div>
 <div id="rainbg" style="position:absolute;inset:0;opacity:.65;pointer-events:none"></div>
@@ -1865,14 +1865,22 @@ function realTrainPos(tr){
 }
 
 // ---- outing mode ----
-var dest=cfg.outDest||null,routePts=null,follow=false,watchId=null,headingDeg=null,pinMode=false;
+var dest=cfg.outDest||null,routePts=null,routeSegs=null,follow=false,watchId=null,headingDeg=null,pinMode=false;
 function saveCfg(){try{var c=JSON.parse(localStorage.getItem('museWidgetMobile')||'{}');c.outDest=dest;localStorage.setItem('museWidgetMobile',JSON.stringify(c));}catch(e){}}
 function outStatus(t){var el=document.getElementById('outStatus');if(el)el.textContent=t;}
 function xyToScreen(lat,lon,cx,cy,W,H){var q=tileXY(lat,lon);return[W/2+(q[0]*256-cx),H/2+(q[1]*256-cy)];}
 function drawOuting(cx,cy,W,H){
  var svg=document.getElementById('routeSvg'),pin=document.getElementById('pinMark'),hd=document.getElementById('heading');
  if(svg){svg.setAttribute('viewBox','0 0 '+W+' '+H);svg.setAttribute('width',W);svg.setAttribute('height',H);
-  if(routePts&&routePts.length>1){var pts=routePts.map(function(pt){var q=xyToScreen(pt[0],pt[1],cx,cy,W,H);return q[0].toFixed(1)+','+q[1].toFixed(1);}).join(' ');
+  if(routeSegs&&routeSegs.length){
+   svg.innerHTML=routeSegs.map(function(seg){
+    var pts=seg.pts.map(function(pt){var q=xyToScreen(pt[0],pt[1],cx,cy,W,H);return q[0].toFixed(1)+','+q[1].toFixed(1);}).join(' ');
+    return '<polyline points="'+pts+'" fill="none" stroke="#ffffff" stroke-width="11" stroke-linecap="round" stroke-linejoin="round" opacity="0.85"/>'
+     +'<polyline points="'+pts+'" fill="none" stroke="'+seg.color+'" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" opacity="0.95"'
+     +(seg.dash?' stroke-dasharray="2 10"':'')+'/>';
+   }).join('');
+  }
+  else if(routePts&&routePts.length>1){var pts=routePts.map(function(pt){var q=xyToScreen(pt[0],pt[1],cx,cy,W,H);return q[0].toFixed(1)+','+q[1].toFixed(1);}).join(' ');
    svg.innerHTML='<polyline points="'+pts+'" fill="none" stroke="#ffffff" stroke-width="11" stroke-linecap="round" stroke-linejoin="round" opacity="0.85"/><polyline points="'+pts+'" fill="none" stroke="#1a73e8" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" opacity="0.95"/>';}
   else svg.innerHTML='';}
  if(pin){if(dest){var q=xyToScreen(dest[0],dest[1],cx,cy,W,H);pin.style.left=q[0]+'px';pin.style.top=q[1]+'px';pin.style.display='block';}else pin.style.display='none';}
@@ -1906,7 +1914,7 @@ function fitBounds(a,b){
  n=Math.pow(2,z);setCenter((a[0]+b[0])/2,(a[1]+b[1])/2);
 }
 var originPt=null;
-function fetchRoute(){
+function fetchRoute(){routeSegs=null;
  if(!dest){outStatus('先に目的地を検索するか、ピンを置いてください。');return;}
  if(!cur){outStatus('現在地を確認しています…');
   if(navigator.geolocation)navigator.geolocation.getCurrentPosition(function(pos){cur=[pos.coords.latitude,pos.coords.longitude];fetchRoute();},
@@ -1968,6 +1976,52 @@ function startCompass(){
  }else add();
 }
 var outingEl=document.getElementById('outing');
+function railPath(a,b){
+ if(!n02Lines)return null;
+ var nodes={},adj={};
+ function key(pt){return pt[0].toFixed(3)+','+pt[1].toFixed(3);}
+ n02Lines.forEach(function(L){
+  var pts=L[1];
+  for(var i=1;i<pts.length;i++){
+   var k1=key(pts[i-1]),k2=key(pts[i]);
+   nodes[k1]=pts[i-1];nodes[k2]=pts[i];
+   var d=Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]);
+   (adj[k1]=adj[k1]||[]).push([k2,d]);(adj[k2]=adj[k2]||[]).push([k1,d]);
+  }
+ });
+ function nearest(pt){
+  var bk=null,bd=1e9;
+  Object.keys(nodes).forEach(function(k){
+   var d=Math.hypot(nodes[k][0]-pt[0],nodes[k][1]-pt[1]);
+   if(d<bd){bd=d;bk=k;}
+  });
+  return bk;
+ }
+ var start=nearest(a),goal=nearest(b);
+ var dist={},prev={},done={};dist[start]=0;
+ while(true){
+  var u=null,ud=1e18;
+  Object.keys(dist).forEach(function(k){if(!done[k]&&dist[k]<ud){ud=dist[k];u=k;}});
+  if(!u||u===goal)break;done[u]=1;
+  (adj[u]||[]).forEach(function(e){
+   var nd=ud+e[1];
+   if(dist[e[0]]==null||nd<dist[e[0]]){dist[e[0]]=nd;prev[e[0]]=u;}
+  });
+ }
+ if(dist[goal]==null)return null;
+ var path=[],k=goal;
+ while(k){path.push(nodes[k]);k=prev[k];}
+ path.reverse();
+ return [a].concat(path).concat([b]);
+}
+function walkRoute(a,b){
+ return fetch('https://valhalla1.openstreetmap.de/route',{method:'POST',headers:{'Content-Type':'application/json'},
+  body:JSON.stringify({locations:[{lat:a[0],lon:a[1]},{lat:b[0],lon:b[1]}],costing:'pedestrian',units:'kilometers'})})
+ .then(function(r){return r.json();}).then(function(j){
+  if(!j.trip||!j.trip.legs||!j.trip.legs[0])throw 0;
+  return decodeShape(j.trip.legs[0].shape);
+ }).catch(function(){return [a,b];});
+}
 document.getElementById('btnCommute').onclick=function(){
  var c={};try{c=JSON.parse(localStorage.getItem('museWidgetMobile')||'{}');}catch(e){}
  var from=c.from||'北浦和',to=c.to||'人形町';
@@ -1978,7 +2032,25 @@ document.getElementById('btnCommute').onclick=function(){
   return hit;
  }
  var a=findSt(from),b=findSt(to);
- if(a&&b){fitBounds(a,b);routePts=[a,b];draw();}
+ if(a&&b){
+  fitBounds(cur||a,b);
+  railBubble('🚉 出社：徒歩 → '+from+' → '+to+' → 徒歩 の経路を作っています…');
+  var rp=railPath(a,b)||[a,b];
+  var jobs=[];
+  if(cur)jobs.push(walkRoute(cur,a));else jobs.push(Promise.resolve(null));
+  jobs.push(Promise.resolve(rp));
+  var work=null;
+  if(c.place&&c.lat!=null)work=[c.lat,c.lon];
+  jobs.push(work?walkRoute(b,work):Promise.resolve(null));
+  Promise.all(jobs).then(function(parts){
+   routeSegs=[];
+   if(parts[0])routeSegs.push({pts:parts[0],color:'#1a73e8',dash:true});
+   routeSegs.push({pts:parts[1],color:'#00b2e5',dash:false});
+   if(parts[2])routeSegs.push({pts:parts[2],color:'#1a73e8',dash:true});
+   routePts=null;draw();
+   railBubble('🚉 出社：徒歩（点線）→ '+from+' → '+to+'（水色）→ 徒歩（点線）');
+  });
+ }
  else if(a){setCenter(a[0],a[1]);}
  railBubble('🚉 出社：'+from+' → '+to+'（設定の通勤経路）');
  if(typeof nearestNextTrain==='function')nearestNextTrain().then(function(t){
