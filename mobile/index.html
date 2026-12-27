@@ -83,7 +83,7 @@ button:active{background:#e8f2fb}
 #alignMenu{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom));z-index:95;background:#fff;border:1px solid #cfe3ee;border-radius:16px;box-shadow:0 8px 30px rgba(0,0,0,.2);padding:10px;display:none;gap:6px;align-items:center}
 #alignMenu button{flex:none;padding:10px 12px;font-size:14px;border-radius:12px}
 </style></head><body>
-<div id="ver" style="position:absolute;left:8px;bottom:calc(128px + env(safe-area-inset-bottom));font-size:10px;color:#89a;z-index:11;padding:8px;user-select:none;-webkit-user-select:none">v176</div>
+<div id="ver" style="position:absolute;left:8px;bottom:calc(128px + env(safe-area-inset-bottom));font-size:10px;color:#89a;z-index:11;padding:8px;user-select:none;-webkit-user-select:none">v177</div>
 <div id="mapfallback" style="position:absolute;inset:0;opacity:.45;background-repeat:no-repeat;background-position:center;background-size:cover;"></div>
 <div id="mapbg"></div>
 <div id="rainbg" style="position:absolute;inset:0;opacity:.65;pointer-events:none"></div>
@@ -145,6 +145,7 @@ button:active{background:#e8f2fb}
 <textarea id="pinGroupPins" placeholder="ピン（1行に1つ：名前,緯度,経度,住所）" style="width:100%;height:64px;margin-top:4px"></textarea>
 <div class="row"><button id="btnPinGroupAdd">グループを追加</button><button id="btnPinGroupClear">全削除</button></div>
 <label style="display:block;margin-top:14px"><input type="checkbox" id="chkAdmin"> 管理者モード（修正依頼）</label>
+<button id="btnChrome" style="width:100%;margin-top:10px">Chromeで開く（GPSが速い）</button>
 <button id="btnResetPos" style="width:100%;margin-top:14px">位置をリセット</button>
 <div class="hint">画面の何もない場所をダブルタップすると、そこへ泳いできます。キャラクターをタップするとチャットが開きます。設定はこのスマホの中だけに保存されます。雨雲表示のデータ出典は気象庁です。ボタンや文字の位置は「位置をリセット」、または左下の v83 を長押しすると元に戻ります。</div>
 </div>
@@ -531,6 +532,7 @@ else if(navigator.permissions&&navigator.permissions.query){
   }).catch(function(){});
 }
 $('btnResetPos').onclick=resetPositions;
+$('btnChrome').onclick=function(){location.href='intent://hiro014z1.github.io/gis-tools/mobile/?v=177#Intent;scheme=https;package=com.android.chrome;end';};
 (function(){var t=null,v=$('ver');v.addEventListener('pointerdown',function(){t=setTimeout(resetPositions,700);});['pointerup','pointercancel','pointerleave'].forEach(function(ev){v.addEventListener(ev,function(){clearTimeout(t);});});})();
 applyChar();tick();
 // Long-press drag for clock/weather pills and buttons.
