@@ -15,7 +15,7 @@ const viewer=new Cesium.Viewer('c',{baseLayer:new Cesium.ImageryLayer(new Cesium
 viewer.scene.globe.depthTestAgainstTerrain=false;
 viewer.scene.screenSpaceCameraController.enableInputs=false;
 const tilesets=['13102_chuo-ku','13101_chiyoda-ku','13106_taito-ku','13117_kita-ku','13118_arakawa-ku','13119_itabashi-ku','13120_nerima-ku','13121_adachi-ku']
- .map(w=>'https://plateau.geospatial.jp/main/data/3d-tiles/bldg/13100_tokyo/'+w+'/notexture/tileset.json')
+ .map(w=>'https://plateau.geospatial.jp/main/data/3d-tiles/bldg/13100_tokyo/'+w+'/low_resolution/tileset.json')
  .concat(['11100','11203','11223','11224'].map(c=>'https://api.plateauview.mlit.go.jp/datacatalog/3dtiles/'+c+'-bldg-lod1-texture-latest/tileset.json'));
 let loaded=0;
 tilesets.forEach(u=>{Cesium.Cesium3DTileset.fromUrl(u,{maximumScreenSpaceError:4,preloadWhenHidden:true}).then(ts=>{viewer.scene.primitives.add(ts);
