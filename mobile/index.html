@@ -83,7 +83,7 @@ button:active{background:#e8f2fb}
 #alignMenu{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom));z-index:95;background:#fff;border:1px solid #cfe3ee;border-radius:16px;box-shadow:0 8px 30px rgba(0,0,0,.2);padding:10px;display:none;gap:6px;align-items:center}
 #alignMenu button{flex:none;padding:10px 12px;font-size:14px;border-radius:12px}
 </style></head><body>
-<div id="ver" style="position:absolute;left:8px;bottom:calc(128px + env(safe-area-inset-bottom));font-size:10px;color:#89a;z-index:11;padding:8px;user-select:none;-webkit-user-select:none">v171</div>
+<div id="ver" style="position:absolute;left:8px;bottom:calc(128px + env(safe-area-inset-bottom));font-size:10px;color:#89a;z-index:11;padding:8px;user-select:none;-webkit-user-select:none">v172</div>
 <div id="mapfallback" style="position:absolute;inset:0;opacity:.45;background-repeat:no-repeat;background-position:center;background-size:cover;"></div>
 <div id="mapbg"></div>
 <div id="rainbg" style="position:absolute;inset:0;opacity:.65;pointer-events:none"></div>
@@ -413,12 +413,13 @@ function locate(manual){
  locating=true;say('GPSで現在地を取得しています…');
  var done=false,best=null;
  var wid=navigator.geolocation.watchPosition(function(pos){
+   if(best&&(pos.coords.accuracy||9999)>=(best.coords.accuracy||9999))return;
    best=pos;
    cfg.useLoc=true;cfg.lat=pos.coords.latitude;cfg.lon=pos.coords.longitude;
    cfg.locAcc=Math.round(pos.coords.accuracy||0);cfg.locTime=Date.now();cfg.locManual=false;save();
    if(window.centerMap)centerMap(cfg.lat,cfg.lon);weather();
    say('GPSで現在地を取得しました（誤差約'+cfg.locAcc+'m）');
-   if((pos.coords.accuracy||9999)<=100)finish();
+   if((pos.coords.accuracy||9999)<=25)finish();
  },function(err){
    if(best){finish();return;}
    locating=false;if(wid!=null)navigator.geolocation.clearWatch(wid);
@@ -429,7 +430,7 @@ function locate(manual){
    say(msg);
  },{enableHighAccuracy:true,maximumAge:0,timeout:20000});
  function finish(){if(done)return;done=true;locating=false;if(wid!=null)navigator.geolocation.clearWatch(wid);}
- setTimeout(finish,20000);
+ setTimeout(finish,15000);
 }
 function rainUrl(lat,lon){return 'https://www.jma.go.jp/bosai/nowc/#lat:'+lat+'/lon:'+lon+'/zoom:12/colordepth:normal/elements:hrpns';}
 $('btnRain').addEventListener('click',e=>{
