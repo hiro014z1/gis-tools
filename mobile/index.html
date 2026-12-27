@@ -83,7 +83,7 @@ button:active{background:#e8f2fb}
 #alignMenu{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom));z-index:95;background:#fff;border:1px solid #cfe3ee;border-radius:16px;box-shadow:0 8px 30px rgba(0,0,0,.2);padding:10px;display:none;gap:6px;align-items:center}
 #alignMenu button{flex:none;padding:10px 12px;font-size:14px;border-radius:12px}
 </style></head><body>
-<div id="ver" style="position:absolute;left:8px;bottom:calc(128px + env(safe-area-inset-bottom));font-size:10px;color:#89a;z-index:11;padding:8px;user-select:none;-webkit-user-select:none">v161</div>
+<div id="ver" style="position:absolute;left:8px;bottom:calc(128px + env(safe-area-inset-bottom));font-size:10px;color:#89a;z-index:11;padding:8px;user-select:none;-webkit-user-select:none">v162</div>
 <div id="mapfallback" style="position:absolute;inset:0;opacity:.45;background-repeat:no-repeat;background-position:center;background-size:cover;"></div>
 <div id="mapbg"></div>
 <div id="rainbg" style="position:absolute;inset:0;opacity:.65;pointer-events:none"></div>
@@ -2251,8 +2251,14 @@ function commuteRoute(reverse){
   if(t&&t.indexOf('次の電車')>=0)railBubble('🚉 出社：'+from+' → '+to+'。'+t);
  }).catch(function(){});
 }
-document.getElementById('btnCommute').onclick=function(){commuteRoute(false);};
-document.getElementById('btnHome').onclick=function(){commuteRoute(true);};
+var commuteShown=null;
+function toggleCommute(reverse){
+ var key=reverse?'home':'commute';
+ if(commuteShown===key){commuteShown=null;routeSegs=null;routePts=null;draw();railBubble((reverse?'🏠 帰社':'🚉 出社')+'の経路表示を消しました');return;}
+ commuteShown=key;commuteRoute(reverse);
+}
+document.getElementById('btnCommute').onclick=function(){toggleCommute(false);};
+document.getElementById('btnHome').onclick=function(){toggleCommute(true);};
 document.getElementById('btnOuting').onclick=function(){
  var open=outingEl.style.display!=='block';outingEl.style.display=open?'block':'none';
  if(open){startWatch();startCompass();outStatus(innerWidth<900?'起点は現在地（GPS優先）です。変える場合は「起点を地図で選ぶ」を押してください。':'起点は保存した現在地です。地図クリックで起点・終点を選べます。');if(dest&&!routePts)fetchRoute();draw();}
