@@ -12,24 +12,22 @@ const viewer=new Cesium.Viewer('c',{baseLayer:new Cesium.ImageryLayer(new Cesium
  url:'https://cyberjapandata.gsi.go.jp/xyz/seamlessphoto/{z}/{x}/{y}.jpg',
  credit:'国土地理院'})),terrainProvider:undefined,animation:false,timeline:false,baseLayerPicker:false,geocoder:false,homeButton:false,sceneModePicker:false,navigationHelpButton:false,fullscreenButton:false,infoBox:false,selectionIndicator:false});
 viewer.scene.globe.depthTestAgainstTerrain=false;
-const tilesets=[
- 'https://plateau.geospatial.jp/main/data/3d-tiles/bldg/13100_tokyo/13102_chuo-ku/notexture/tileset.json',
- 'https://plateau.geospatial.jp/main/data/3d-tiles/bldg/13100_tokyo/13101_chiyoda-ku/notexture/tileset.json',
- 'https://plateau.geospatial.jp/main/data/3d-tiles/bldg/13100_tokyo/13106_taito-ku/notexture/tileset.json'];
+const tilesets=['13102_chuo-ku','13101_chiyoda-ku','13106_taito-ku','13117_kita-ku','13118_arakawa-ku','13119_itabashi-ku','13120_nerima-ku','13121_adachi-ku']
+ .map(w=>'https://plateau.geospatial.jp/main/data/3d-tiles/bldg/13100_tokyo/'+w+'/notexture/tileset.json');
 let loaded=0;
 tilesets.forEach(u=>{Cesium.Cesium3DTileset.fromUrl(u,{maximumScreenSpaceError:4,preloadWhenHidden:true}).then(ts=>{viewer.scene.primitives.add(ts);
   const c=ts.boundingSphere.center;const enu=Cesium.Transforms.eastNorthUpToFixedFrame(c);
   const down=Cesium.Matrix4.fromTranslation(new Cesium.Cartesian3(0,0,-37));
   ts.modelMatrix=Cesium.Matrix4.multiply(enu,Cesium.Matrix4.multiply(down,Cesium.Matrix4.inverse(enu,new Cesium.Matrix4()),new Cesium.Matrix4()),new Cesium.Matrix4());
   loaded++;
- document.getElementById('hud').textContent='🚃 北浦和 → 人形町 先頭目線（PLATEAU建物 '+loaded+'/3・地理院タイル）';})
+ document.getElementById('hud').textContent='🚃 北浦和 → 人形町 先頭目線（PLATEAU建物 '+loaded+'/'+tilesets.length+'・地理院タイル）';})
  .catch(e=>{document.getElementById('hud').textContent='PLATEAU読み込み失敗: '+e.message;});});
 // track line
 viewer.entities.add({polyline:{positions:Cesium.Cartesian3.fromDegreesArrayHeights(PATH.flatMap(p=>[p[1],p[0],8])),width:5,material:Cesium.Color.DARKSLATEBLUE}});
 function posAt(u){
  const f=u*(PATH.length-1),i=Math.min(PATH.length-2,Math.floor(f)),t=f-i;
  return [PATH[i][0]+(PATH[i+1][0]-PATH[i][0])*t,PATH[i][1]+(PATH[i+1][1]-PATH[i][1])*t];}
-let u=0.55,run=true; // start near Tokyo side where PLATEAU buildings are
+let u=0.78,run=true; // start near Tokyo side where PLATEAU buildings are
 document.getElementById('btn').onclick=e=>{run=!run;e.target.textContent=run?'⏸ 止める':'▶ 走る';};
 viewer.clock.onTick.addEventListener(()=>{
  if(run)u=(u+0.00006)%1;
