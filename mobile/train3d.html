@@ -17,7 +17,11 @@ const tilesets=[
  'https://plateau.geospatial.jp/main/data/3d-tiles/bldg/13100_tokyo/13101_chiyoda-ku/notexture/tileset.json',
  'https://plateau.geospatial.jp/main/data/3d-tiles/bldg/13100_tokyo/13106_taito-ku/notexture/tileset.json'];
 let loaded=0;
-tilesets.forEach(u=>{Cesium.Cesium3DTileset.fromUrl(u,{maximumScreenSpaceError:4,preloadWhenHidden:true}).then(ts=>{viewer.scene.primitives.add(ts);loaded++;
+tilesets.forEach(u=>{Cesium.Cesium3DTileset.fromUrl(u,{maximumScreenSpaceError:4,preloadWhenHidden:true}).then(ts=>{viewer.scene.primitives.add(ts);
+  const c=ts.boundingSphere.center;const enu=Cesium.Transforms.eastNorthUpToFixedFrame(c);
+  const down=Cesium.Matrix4.fromTranslation(new Cesium.Cartesian3(0,0,-37));
+  ts.modelMatrix=Cesium.Matrix4.multiply(enu,Cesium.Matrix4.multiply(down,Cesium.Matrix4.inverse(enu,new Cesium.Matrix4()),new Cesium.Matrix4()),new Cesium.Matrix4());
+  loaded++;
  document.getElementById('hud').textContent='🚃 北浦和 → 人形町 先頭目線（PLATEAU建物 '+loaded+'/3・地理院タイル）';})
  .catch(e=>{document.getElementById('hud').textContent='PLATEAU読み込み失敗: '+e.message;});});
 // track line
@@ -31,7 +35,7 @@ viewer.clock.onTick.addEventListener(()=>{
  if(run)u=(u+0.00006)%1;
  const p=posAt(u),q=posAt(Math.min(1,u+0.01));
  const heading=Math.atan2(q[1]-p[1],q[0]-p[0]);
- viewer.camera.setView({destination:Cesium.Cartesian3.fromDegrees(p[1],p[0],55),
+ viewer.camera.setView({destination:Cesium.Cartesian3.fromDegrees(p[1],p[0],18),
   orientation:{heading:heading,pitch:Cesium.Math.toRadians(-4),roll:0}});
 });
 </script></body></html>
