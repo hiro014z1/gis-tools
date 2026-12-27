@@ -83,7 +83,7 @@ button:active{background:#e8f2fb}
 #alignMenu{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom));z-index:95;background:#fff;border:1px solid #cfe3ee;border-radius:16px;box-shadow:0 8px 30px rgba(0,0,0,.2);padding:10px;display:none;gap:6px;align-items:center}
 #alignMenu button{flex:none;padding:10px 12px;font-size:14px;border-radius:12px}
 </style></head><body>
-<div id="ver" style="position:absolute;left:8px;bottom:calc(128px + env(safe-area-inset-bottom));font-size:10px;color:#89a;z-index:11;padding:8px;user-select:none;-webkit-user-select:none">v164</div>
+<div id="ver" style="position:absolute;left:8px;bottom:calc(128px + env(safe-area-inset-bottom));font-size:10px;color:#89a;z-index:11;padding:8px;user-select:none;-webkit-user-select:none">v165</div>
 <div id="mapfallback" style="position:absolute;inset:0;opacity:.45;background-repeat:no-repeat;background-position:center;background-size:cover;"></div>
 <div id="mapbg"></div>
 <div id="rainbg" style="position:absolute;inset:0;opacity:.65;pointer-events:none"></div>
@@ -2368,10 +2368,13 @@ var activePins=[];
 window.drawShops=function(cx,cy,W,H){shopLayer.innerHTML='';if(!shopsOn)return;
  activePins.forEach(function(sh){var xy=tileXY(sh[1],sh[2]);var x=W/2+(xy[0]*256-cx),y=H/2+(xy[1]*256-cy);
   if(x<-80||x>W+80||y<-40||y>H+40)return;
-  var el=document.createElement('div');el.textContent='📍'+sh[0];
-  el.style.cssText='position:absolute;left:'+x+'px;top:'+y+'px;transform:translate(-50%,-100%);background:#fff;border:2px solid #e65100;color:#333;border-radius:12px;padding:2px 7px;font-size:12px;font-weight:700;white-space:nowrap;pointer-events:auto;cursor:pointer;box-shadow:0 1px 4px #0005';
-  el.onclick=function(ev){ev.stopPropagation();railBubble('📍 '+sh[0]+(sh[3]?'（'+sh[3]+'）':''));};
-  shopLayer.appendChild(el);});};
+  var pin=document.createElement('div');pin.textContent='📍';
+  pin.style.cssText='position:absolute;left:'+x+'px;top:'+y+'px;transform:translate(-50%,-100%);font-size:22px;line-height:1;pointer-events:auto;cursor:pointer;filter:drop-shadow(0 1px 2px #0008)';
+  var el=document.createElement('div');el.textContent=sh[0];
+  el.style.cssText='position:absolute;left:'+(x+14)+'px;top:'+(y-26)+'px;background:#fff;border:2px solid #e65100;color:#333;border-radius:12px;padding:2px 7px;font-size:12px;font-weight:700;white-space:nowrap;pointer-events:auto;cursor:pointer;box-shadow:0 1px 4px #0005';
+  var show=function(ev){ev.stopPropagation();railBubble('📍 '+sh[0]+(sh[3]?'（'+sh[3]+'）':''));};
+  pin.onclick=show;el.onclick=show;
+  shopLayer.appendChild(pin);shopLayer.appendChild(el);});};
 document.getElementById('btnPinGroup').onclick=function(){
  if(shopsOn){shopsOn=false;this.textContent='📍ピンを表示';draw();railBubble('📍 ピンを消しました');return;}
  var g=pinGroups(),sel=document.getElementById('pinGroupSel'),gr=g[sel?+sel.value:0];
