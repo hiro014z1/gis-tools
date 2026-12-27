@@ -83,7 +83,7 @@ button:active{background:#e8f2fb}
 #alignMenu{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom));z-index:95;background:#fff;border:1px solid #cfe3ee;border-radius:16px;box-shadow:0 8px 30px rgba(0,0,0,.2);padding:10px;display:none;gap:6px;align-items:center}
 #alignMenu button{flex:none;padding:10px 12px;font-size:14px;border-radius:12px}
 </style></head><body>
-<div id="ver" style="position:absolute;left:8px;bottom:calc(128px + env(safe-area-inset-bottom));font-size:10px;color:#89a;z-index:11;padding:8px;user-select:none;-webkit-user-select:none">v165</div>
+<div id="ver" style="position:absolute;left:8px;bottom:calc(128px + env(safe-area-inset-bottom));font-size:10px;color:#89a;z-index:11;padding:8px;user-select:none;-webkit-user-select:none">v166</div>
 <div id="mapfallback" style="position:absolute;inset:0;opacity:.45;background-repeat:no-repeat;background-position:center;background-size:cover;"></div>
 <div id="mapbg"></div>
 <div id="rainbg" style="position:absolute;inset:0;opacity:.65;pointer-events:none"></div>
@@ -1981,8 +1981,8 @@ function drawOuting(cx,cy,W,H){
    svg.innerHTML=routeSegs.map(function(seg,idx){
     var pts=seg.pts.map(function(pt){var q=xyToScreen(pt[0],pt[1],cx,cy,W,H);return q[0].toFixed(1)+','+q[1].toFixed(1);}).join(' ');
     return '<polyline points="'+pts+'" fill="none" stroke="#ffffff" stroke-width="11" stroke-linecap="round" stroke-linejoin="round" opacity="0.85"/>'
-     +'<polyline data-seg="'+idx+'" points="'+pts+'" fill="none" stroke="'+seg.color+'" stroke-width="14" stroke-linecap="round" stroke-linejoin="round" opacity="0.95" style="pointer-events:stroke;cursor:pointer"'
-     +(seg.dash?' stroke-dasharray="2 14"':'')+'/>';
+     +'<polyline data-seg="'+idx+'" points="'+pts+'" fill="none" stroke="'+seg.color+'" stroke-width="'+(seg.dash?7:14)+'" stroke-linecap="round" stroke-linejoin="round" opacity="0.95" style="pointer-events:stroke;cursor:pointer"'
+     +(seg.dash?' stroke-dasharray="1 11"':'')+'/>';
    }).join('');
   }
   else if(routePts&&routePts.length>1){var pts=routePts.map(function(pt){var q=xyToScreen(pt[0],pt[1],cx,cy,W,H);return q[0].toFixed(1)+','+q[1].toFixed(1);}).join(' ');
@@ -1995,7 +1995,7 @@ window.centerLatLon=function centerLatLon(){var xy=tileXY(center[0],center[1]);v
  var lon=px/n*360-180;var lat=Math.atan(Math.sinh(Math.PI*(1-2*py/n)))*180/Math.PI;return[lat,lon];}
 function fmtDist(m){return m>=1000?(m/1000).toFixed(1)+'km':Math.round(m)+'m';}
 function fmtDur(sec){var mn=Math.round(sec/60);return mn>=60?Math.floor(mn/60)+'時間'+(mn%60)+'分':'約'+mn+'分';}
-function setDest(lat,lon,label){dest=[lat,lon];saveCfg();pinMode=false;document.getElementById('centerPin').style.display='none';
+function setDest(lat,lon,label){window.setDestOuting=setDest;dest=[lat,lon];saveCfg();pinMode=false;document.getElementById('centerPin').style.display='none';
  
  if(label)document.getElementById('outDest').value=label;
  outStatus('目的地を設定しました。経路を表示します…');fetchRoute();}
@@ -2372,7 +2372,7 @@ window.drawShops=function(cx,cy,W,H){shopLayer.innerHTML='';if(!shopsOn)return;
   pin.style.cssText='position:absolute;left:'+x+'px;top:'+y+'px;transform:translate(-50%,-100%);font-size:22px;line-height:1;pointer-events:auto;cursor:pointer;filter:drop-shadow(0 1px 2px #0008)';
   var el=document.createElement('div');el.textContent=sh[0];
   el.style.cssText='position:absolute;left:'+(x+14)+'px;top:'+(y-26)+'px;background:#fff;border:2px solid #e65100;color:#333;border-radius:12px;padding:2px 7px;font-size:12px;font-weight:700;white-space:nowrap;pointer-events:auto;cursor:pointer;box-shadow:0 1px 4px #0005';
-  var show=function(ev){ev.stopPropagation();railBubble('📍 '+sh[0]+(sh[3]?'（'+sh[3]+'）':''));};
+  var show=function(ev){ev.stopPropagation();railBubble('📍 '+sh[0]+(sh[3]?'（'+sh[3]+'）':'')+'への経路を表示します');var m=document.getElementById('outMode');if(m)m.value='transit';if(window.setDestOuting)setDestOuting(sh[1],sh[2],sh[0]);};
   pin.onclick=show;el.onclick=show;
   shopLayer.appendChild(pin);shopLayer.appendChild(el);});};
 document.getElementById('btnPinGroup').onclick=function(){
