@@ -83,7 +83,7 @@ button:active{background:#e8f2fb}
 #alignMenu{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom));z-index:95;background:#fff;border:1px solid #cfe3ee;border-radius:16px;box-shadow:0 8px 30px rgba(0,0,0,.2);padding:10px;display:none;gap:6px;align-items:center}
 #alignMenu button{flex:none;padding:10px 12px;font-size:14px;border-radius:12px}
 </style></head><body>
-<div id="ver" style="position:absolute;left:8px;bottom:calc(128px + env(safe-area-inset-bottom));font-size:10px;color:#89a;z-index:11;padding:8px;user-select:none;-webkit-user-select:none">v170</div>
+<div id="ver" style="position:absolute;left:8px;bottom:calc(128px + env(safe-area-inset-bottom));font-size:10px;color:#89a;z-index:11;padding:8px;user-select:none;-webkit-user-select:none">v171</div>
 <div id="mapfallback" style="position:absolute;inset:0;opacity:.45;background-repeat:no-repeat;background-position:center;background-size:cover;"></div>
 <div id="mapbg"></div>
 <div id="rainbg" style="position:absolute;inset:0;opacity:.65;pointer-events:none"></div>
@@ -396,70 +396,40 @@ $('btnHomePin').onclick=function(){if(!window.centerLatLon)return;var c=centerLa
  var b=$('bubble');if(b)b.textContent='自宅を保存しました';};
 if(cfg.homeLat!=null)$('homeStatus').textContent='自宅を保存済みです。天気は自宅から取得します';
 var locating=false;
+function isPhone(){return innerWidth<900;}
 function locate(manual){
-  if(!manual&&cfg.locManual&&cfg.lat!=null){
+ var bubble=$('bubble');
+ function say(m){$('locStatus').textContent=m;if(bubble)bubble.textContent=m;}
+ if(!isPhone()){
+  // PC: saved place only. Never overwrite with coarse PC position.
+  if(cfg.lat!=null){if(window.centerMap)centerMap(cfg.lat,cfg.lon);weather();
+   say('保存した場所を表示しています（PC用）。変える場合は地図を合わせて設定の「地図の中心を現在地として保存」を押してください');}
+  else say('PCでは現在地がずれるため、地図を自宅などに合わせて設定の「地図の中心を現在地として保存」を押してください');
+  return;
+ }
+ // Phone: GPS only, absolute priority. Saved/manual place is ignored.
+ if(locating){say('GPSで現在地を取得中です…');return;}
+ if(!navigator.geolocation){say('このブラウザでは位置情報が使えません');return;}
+ locating=true;say('GPSで現在地を取得しています…');
+ var done=false,best=null;
+ var wid=navigator.geolocation.watchPosition(function(pos){
+   best=pos;
+   cfg.useLoc=true;cfg.lat=pos.coords.latitude;cfg.lon=pos.coords.longitude;
+   cfg.locAcc=Math.round(pos.coords.accuracy||0);cfg.locTime=Date.now();cfg.locManual=false;save();
    if(window.centerMap)centerMap(cfg.lat,cfg.lon);weather();
-   var b0=$('bubble');if(b0)b0.textContent='保存した場所を表示しています（PC向け手動保存）。GPSで取り直すときは設定の「GPSで現在地を取り直す」を押してください';
-   return;
-  }
-  var stale=cfg.lat!=null&&(!cfg.locTime||Date.now()-cfg.locTime>30*60*1000);
-  var notify=manual||stale;
-  if(!manual&&cfg.useLoc&&cfg.lat!=null&&!stale){if(window.centerMap)centerMap(cfg.lat,cfg.lon);weather();}
-  if(locating)return;
-  var bubble=$('bubble');
-  if(!navigator.geolocation){$('locStatus').textContent='このブラウザでは位置情報が使えません';if(bubble)bubble.textContent='このブラウザでは位置情報が使えません';return;}
-  locating=true;
-  var btn=$('btnLocMain');
-  if(notify){$('locStatus').textContent='現在地を確認しています…';if(bubble)bubble.textContent=stale&&!manual?'前の現在地が古いので取り直しています…':'現在地を確認しています…';}
-  var best=null,done=false,wid=null,timer=setTimeout(function(){finish();},14000);
-  function apply(pos,final){
-    if((pos.coords.accuracy||0)>1000&&cfg.lat!=null){
-      if(final){var msg='位置の誤差が約'+Math.round(pos.coords.accuracy)+'mと大きいため、保存済みの場所のままにしました。PCでは地図を合わせて設定の「地図の中心を現在地として保存」が確実です';
-        $('locStatus').textContent=msg;if(bubble)bubble.textContent=msg;}
-      return;
-    }
-    cfg.useLoc=true;cfg.lat=pos.coords.latitude;cfg.lon=pos.coords.longitude;
-    cfg.locAcc=Math.round(pos.coords.accuracy||0);cfg.locTime=Date.now();cfg.locManual=false;save();
-    if(window.centerMap)centerMap(cfg.lat,cfg.lon);
-    weather();
-    if(final){
-      $('locStatus').textContent='現在地を覚えました（誤差約'+cfg.locAcc+'m）。天気や雨雲はこの場所から取得します';
-      if(bubble)bubble.textContent='現在地を覚えました（誤差約'+cfg.locAcc+'m）';
-    }else if(notify){
-      $('locStatus').textContent='現在地を確認しています…（誤差約'+cfg.locAcc+'m）';
-      if(bubble)bubble.textContent='現在地を確認しています…（誤差約'+cfg.locAcc+'m）';
-    }
-  }
-  function finish(err){
-    if(done)return;done=true;locating=false;
-    if(timer)clearTimeout(timer);
-    if(wid!=null)navigator.geolocation.clearWatch(wid);
-    
-    if(!best){
-      var msg='位置情報を取得できませんでした。';
-      if(err&&err.code===1)msg='位置情報が許可されていません。アドレスバー左のアイコン→権限→位置情報→許可、を確認してください。';
-      else if(err&&err.code===2)msg='位置情報を取得できませんでした。スマホの位置情報（GPS）がオンか確認してください。';
-      else if(err&&err.code===3)msg='位置情報の取得が時間切れでした。もう一度押してみてください。';
-      if(notify){$('locStatus').textContent=msg+' 前の現在地のまま表示しています。';if(bubble)bubble.textContent=msg;}
-      return;
-    }
-    apply(best,true);
-  }
-  function refine(){
-    wid=navigator.geolocation.watchPosition(pos=>{
-      if(!best||(pos.coords.accuracy||9999)<(best.coords.accuracy||9999)){best=pos;apply(pos,false);}
-      if((best.coords.accuracy||9999)<=50)finish();
-    },err=>finish(best?null:err),{timeout:15000,maximumAge:0,enableHighAccuracy:true});
-    clearTimeout(timer);timer=setTimeout(()=>finish(),6000);
-  }
-  navigator.geolocation.getCurrentPosition(pos=>{
-    best=pos;apply(pos,false);
-    if((pos.coords.accuracy||9999)<=50)finish();else refine();
-  },err=>{
-    if(err&&err.code===1){finish(err);return;}
-    navigator.geolocation.getCurrentPosition(pos2=>{best=pos2;apply(pos2,false);finish();},
-      ()=>finish(err),{timeout:8000,maximumAge:120000,enableHighAccuracy:false});
-  },{timeout:10000,maximumAge:0,enableHighAccuracy:true});
+   say('GPSで現在地を取得しました（誤差約'+cfg.locAcc+'m）');
+   if((pos.coords.accuracy||9999)<=100)finish();
+ },function(err){
+   if(best){finish();return;}
+   locating=false;if(wid!=null)navigator.geolocation.clearWatch(wid);
+   var msg='GPSで現在地を取得できませんでした。';
+   if(err.code===1)msg+='位置情報が許可されていません。ブラウザのサイト設定で位置情報を許可してください。';
+   else if(err.code===2)msg+='スマホの位置情報（GPS）をオンにしてください。';
+   else if(err.code===3)msg+='時間切れです。屋外でもう一度押してください。';
+   say(msg);
+ },{enableHighAccuracy:true,maximumAge:0,timeout:20000});
+ function finish(){if(done)return;done=true;locating=false;if(wid!=null)navigator.geolocation.clearWatch(wid);}
+ setTimeout(finish,20000);
 }
 function rainUrl(lat,lon){return 'https://www.jma.go.jp/bosai/nowc/#lat:'+lat+'/lon:'+lon+'/zoom:12/colordepth:normal/elements:hrpns';}
 $('btnRain').addEventListener('click',e=>{
@@ -534,7 +504,7 @@ $('btnKeyTest').onclick=async()=>{
 };
 $('btnChat').href=cfg.ai;
 $('btnTrain').addEventListener('click',e=>{if(cfg.from&&cfg.to){e.preventDefault();location.href='https://transit.yahoo.co.jp/search/result?from='+encodeURIComponent(cfg.from)+'&to='+encodeURIComponent(cfg.to);}});
-$('btnLocGps').onclick=function(){cfg.locManual=false;save();locate(true);};
+$('btnLocGps').onclick=function(){locate(true);};
 $('btnLoc').onclick=()=>locate(true);$('btnLocMain').onclick=()=>locate(true);
 $('btnLocManual').onclick=function(){if(!window.centerLatLon)return;var c=centerLatLon();cfg.useLoc=true;cfg.lat=c[0];cfg.lon=c[1];cfg.locAcc=0;cfg.locTime=Date.now();cfg.locManual=true;save();weather();$('locStatus').textContent='地図の中心を現在地として保存しました。天気や雨雲はこの場所から取得します';var b=$('bubble');if(b)b.textContent='地図の中心を現在地として保存しました';};
 $('inWork').value=cfg.workPlace||'';
