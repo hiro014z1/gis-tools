@@ -83,7 +83,7 @@ button:active{background:#e8f2fb}
 #alignMenu{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom));z-index:95;background:#fff;border:1px solid #cfe3ee;border-radius:16px;box-shadow:0 8px 30px rgba(0,0,0,.2);padding:10px;display:none;gap:6px;align-items:center}
 #alignMenu button{flex:none;padding:10px 12px;font-size:14px;border-radius:12px}
 </style></head><body>
-<div id="ver" style="position:absolute;left:8px;bottom:calc(128px + env(safe-area-inset-bottom));font-size:10px;color:#89a;z-index:11;padding:8px;user-select:none;-webkit-user-select:none">v169</div>
+<div id="ver" style="position:absolute;left:8px;bottom:calc(128px + env(safe-area-inset-bottom));font-size:10px;color:#89a;z-index:11;padding:8px;user-select:none;-webkit-user-select:none">v170</div>
 <div id="mapfallback" style="position:absolute;inset:0;opacity:.45;background-repeat:no-repeat;background-position:center;background-size:cover;"></div>
 <div id="mapbg"></div>
 <div id="rainbg" style="position:absolute;inset:0;opacity:.65;pointer-events:none"></div>
@@ -658,6 +658,19 @@ function runAction(a){
    $('inFsBubble').value=cfg.fsBubble;$('inFsInfo').value=cfg.fsInfo;$('inFsBtn').value=cfg.fsBtn;
   }else if(a.type==='locate'){$('btnLocMain').click();}
   else if(a.type==='settings'){$('btnSet').click();}
+  else if((a.type==='move'||a.type==='pin')&&a.place){
+   fetch('https://msearch.gsi.go.jp/address-search/AddressSearch?q='+encodeURIComponent(a.place))
+   .then(r=>r.json()).then(j=>{
+    if(!j||!j[0]){addChat('ai','「'+a.place+'」が見つかりませんでした。');return;}
+    const co=j[0].geometry.coordinates,lat=co[1],lon=co[0];
+    if(a.type==='move'){setCenter(lat,lon);addChat('ai','「'+a.place+'」へ移動しました。');}
+    else{var g=pinGroups(),name=a.group||'チャットで追加',gr=g.find(x=>x.name===name);
+     if(!gr){gr={name:name,pins:[]};g.push(gr);}
+     gr.pins.push([a.place,lat,lon,'']);savePinGroups(g);
+     activePins=gr.pins;shopsOn=true;setCenter(lat,lon);
+     addChat('ai','「'+a.place+'」にピンを追加しました（グループ：'+name+'）。');}
+   }).catch(()=>addChat('ai','場所の検索に失敗しました。'));
+  }
  }catch(e){}
 }
 async function sendChat(){
@@ -668,7 +681,7 @@ async function sendChat(){
  const sys='あなたはイルカ型ウィジェットのアシスタントです。現在の状況: '+situationText()+'。'+'日本語で短く返事してください。'
   +'ユーザーの依頼がウィジェット操作なら action を付けてください。'
   +'actionの種類: outing{dest,mode:foot|bike|car|transit}, rail{on:true/false}, rain{on:true/false}, '
-  +'align{dir:top|bottom|left|right}, commute{from,to}, fontsize{delta:数値}, locate{}, settings{}, none{}。'
+  +'align{dir:top|bottom|left|right}, commute{from,to}, fontsize{delta:数値}, locate{}, settings{}, move{place:地名や住所}, pin{place:地名や住所,group:グループ名(任意)}, none{}。地図をその場所へ移動してと言われたらmove、ピンを追加してと言われたらpinを使ってください。'
   +'必ずJSONだけを返してください: {"reply":"返事","action":{"type":"none"}}';
  try{
   const contents=chatHistory.concat([{role:'user',parts:[{text:msg}]}]);
