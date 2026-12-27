@@ -83,7 +83,7 @@ button:active{background:#e8f2fb}
 #alignMenu{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom));z-index:95;background:#fff;border:1px solid #cfe3ee;border-radius:16px;box-shadow:0 8px 30px rgba(0,0,0,.2);padding:10px;display:none;gap:6px;align-items:center}
 #alignMenu button{flex:none;padding:10px 12px;font-size:14px;border-radius:12px}
 </style></head><body>
-<div id="ver" style="position:absolute;left:8px;bottom:calc(128px + env(safe-area-inset-bottom));font-size:10px;color:#89a;z-index:11;padding:8px;user-select:none;-webkit-user-select:none">v162</div>
+<div id="ver" style="position:absolute;left:8px;bottom:calc(128px + env(safe-area-inset-bottom));font-size:10px;color:#89a;z-index:11;padding:8px;user-select:none;-webkit-user-select:none">v163</div>
 <div id="mapfallback" style="position:absolute;inset:0;opacity:.45;background-repeat:no-repeat;background-position:center;background-size:cover;"></div>
 <div id="mapbg"></div>
 <div id="rainbg" style="position:absolute;inset:0;opacity:.65;pointer-events:none"></div>
@@ -144,6 +144,7 @@ button:active{background:#e8f2fb}
 </div>
 <button id="btnRainLayer" class="iconbtn" data-icon="☔" title="雨雲表示" style="position:absolute;right:12px;bottom:calc(76px + env(safe-area-inset-bottom));z-index:10;padding:10px 14px">☔ 雨雲表示</button>
 <button id="btnBus" class="iconbtn" data-icon="🚌" title="バス表示" style="position:absolute;right:12px;bottom:calc(180px + env(safe-area-inset-bottom));z-index:10;padding:10px 14px">🚌 バス表示</button>
+<button id="btnShops" class="iconbtn" data-icon="🖥" title="秋葉原中古店" style="position:absolute;right:12px;bottom:calc(284px + env(safe-area-inset-bottom));z-index:10;padding:10px 14px">🖥 中古店</button>
 <button id="btnMap" class="iconbtn" data-icon="🗺" title="下図を切り替える" style="position:absolute;right:12px;bottom:calc(232px + env(safe-area-inset-bottom));z-index:10;padding:10px 14px">🗺 下図</button>
 <button id="btnRail" class="iconbtn" data-icon="🚃" title="鉄道表示" style="position:absolute;right:12px;bottom:calc(128px + env(safe-area-inset-bottom));z-index:10;padding:10px 14px">🚃 鉄道表示</button>
 <button id="btnLocMain" class="iconbtn" data-icon="📍" title="現在地" style="position:absolute;left:12px;bottom:calc(76px + env(safe-area-inset-bottom));z-index:10;padding:10px 14px">📍 現在地</button>
@@ -1026,7 +1027,7 @@ function draw(){
     ri.style.cssText='position:absolute;width:'+(256*scale)+'px;height:'+(256*scale)+'px;image-rendering:auto';
     ri.style.left=(W/2+(rx*256-rcx)*scale)+'px';ri.style.top=(H/2+(ry*256-rcy)*scale)+'px';
     rain.appendChild(ri);}}}
-drawOuting(cx,cy,W,H);drawRail(cx,cy,W,H);
+drawOuting(cx,cy,W,H);drawRail(cx,cy,W,H);if(window.drawShops)drawShops(cx,cy,W,H);
 }
 function setCenter(lat,lon){center=[lat,lon];panX=0;panY=0;draw();}
 // exact address geocoding (Nominatim), fallback to saved/default
@@ -2337,6 +2338,20 @@ if(dest)document.getElementById('outDest').value=cfg.outDestLabel||'';
 })();
 
 
+
+// ---- Akihabara used PC shops pins ----
+var shopsOn=false,SHOPS=[["じゃんぱら秋葉原3号店", 35.701385, 139.771255, "外神田3-14-6 佐藤ビル1F"], ["じゃんぱら秋葉原5号店", 35.701965, 139.771362, "外神田3-16-17"], ["じゃんぱらD-Style秋葉原店", 35.699574, 139.769257, "外神田1-6-1"], ["じゃんぱら秋葉原本店", 35.701012, 139.772049, "外神田4-4-9"], ["ソフマップAKIBA U-SHOP", 35.70145, 139.77132, "外神田3-14-6 佐藤ビル2F"], ["ソフマップ秋葉原駅前館", 35.698097, 139.772156, "外神田1-15-8"], ["ソフマップAKIBAパソコン・デジタル館", 35.700275, 139.770996, "外神田3-13-12"], ["パソコン工房秋葉原本店", 35.700932, 139.771317, "外神田3-14-10"], ["ドスパラ秋葉原本店", 35.700493, 139.770508, "外神田3-11-2"], ["イオシスアキバ中央通店", 35.701061, 139.771332, "外神田3-14-9"], ["PCコンフル秋葉原本店", 35.700249, 139.770279, "外神田3-1-9"], ["ツクモパソコン本店", 35.699009, 139.770416, "外神田1-9-7"], ["TSUKUMO eX.", 35.701084, 139.771744, "外神田4-4-1"], ["PC SHOP icon", 35.701401, 139.770813, "外神田3-10-6"]];
+var shopLayer=document.createElement('div');shopLayer.style.cssText='position:absolute;inset:0;z-index:6;pointer-events:none';document.body.appendChild(shopLayer);
+window.drawShops=function(cx,cy,W,H){shopLayer.innerHTML='';if(!shopsOn)return;
+ SHOPS.forEach(function(sh){var xy=tileXY(sh[1],sh[2]);var x=W/2+(xy[0]*256-cx),y=H/2+(xy[1]*256-cy);
+  if(x<-80||x>W+80||y<-40||y>H+40)return;
+  var el=document.createElement('div');el.textContent='📍'+sh[0];
+  el.style.cssText='position:absolute;left:'+x+'px;top:'+y+'px;transform:translate(-50%,-100%);background:#fff;border:2px solid #e65100;color:#333;border-radius:12px;padding:2px 7px;font-size:12px;font-weight:700;white-space:nowrap;pointer-events:auto;cursor:pointer;box-shadow:0 1px 4px #0005';
+  el.onclick=function(ev){ev.stopPropagation();railBubble('🖥 '+sh[0]+'（'+sh[3]+'）');};
+  shopLayer.appendChild(el);});};
+document.getElementById('btnShops').onclick=function(){shopsOn=!shopsOn;this.classList.toggle('on',shopsOn);this.textContent=shopsOn?'🖥 中古店を消す':'🖥 中古店';
+ if(shopsOn){setCenter(35.7006,139.7710);railBubble('🖥 秋葉原の中古PC店 '+SHOPS.length+'店のピンを表示しました。ピンを押すと住所が出ます');}else{draw();railBubble('🖥 中古店ピンを消しました');}};
+
 // ---- right side hidden tab / drawer ----
 (function(){
  var tab=document.getElementById('sideTab'),panel=document.getElementById('sidePanel'),list=document.getElementById('drawerList');
@@ -2346,6 +2361,7 @@ if(dest)document.getElementById('outDest').value=cfg.outDestLabel||'';
   {key:'rail',label:'🚃 鉄道表示',target:'btnRail'},
   {key:'bus',label:'🚌 バス表示',target:'btnBus'},
   {key:'map',label:'🗺 下図',target:'btnMap'},
+  {key:'shops',label:'🖥 中古店',target:'btnShops'},
   {key:'rainlayer',label:'☔ 雨雲表示',target:'btnRainLayer'},
   {key:'commute',label:'🚉 出社',target:'btnCommute'},
   {key:'home',label:'🏠 帰社',target:'btnHome'},
