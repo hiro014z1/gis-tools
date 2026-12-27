@@ -83,7 +83,7 @@ button:active{background:#e8f2fb}
 #alignMenu{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom));z-index:95;background:#fff;border:1px solid #cfe3ee;border-radius:16px;box-shadow:0 8px 30px rgba(0,0,0,.2);padding:10px;display:none;gap:6px;align-items:center}
 #alignMenu button{flex:none;padding:10px 12px;font-size:14px;border-radius:12px}
 </style></head><body>
-<div id="ver" style="position:absolute;left:8px;bottom:calc(128px + env(safe-area-inset-bottom));font-size:10px;color:#89a;z-index:11;padding:8px;user-select:none;-webkit-user-select:none">v172</div>
+<div id="ver" style="position:absolute;left:8px;bottom:calc(128px + env(safe-area-inset-bottom));font-size:10px;color:#89a;z-index:11;padding:8px;user-select:none;-webkit-user-select:none">v173</div>
 <div id="mapfallback" style="position:absolute;inset:0;opacity:.45;background-repeat:no-repeat;background-position:center;background-size:cover;"></div>
 <div id="mapbg"></div>
 <div id="rainbg" style="position:absolute;inset:0;opacity:.65;pointer-events:none"></div>
@@ -2429,7 +2429,7 @@ refreshAdmin();
   {key:'set',label:'⚙ 設定',target:'btnSet'}
  ];
  var open=false;
- var drawerWidth=Math.max(210,Math.min(560,(loadCfg().drawerWidth)||(innerWidth>=900?300:238)));
+ var drawerWidth=innerWidth<900?Math.min(340,innerWidth-48):Math.max(260,Math.min(560,(loadCfg().drawerWidth)||300));
  function loadCfg(){try{return JSON.parse(localStorage.getItem('museWidgetMobile')||'{}');}catch(e){return{};}}
  function saveCfg(patch){var c=loadCfg();Object.keys(patch).forEach(function(k){c[k]=patch[k];});localStorage.setItem('museWidgetMobile',JSON.stringify(c));}
  function order(){
@@ -2476,16 +2476,21 @@ refreshAdmin();
     if(key==='outing'||key==='set')setOpen(false);
    };
    row.appendChild(main);
-   [['↑',-1],['↓',1]].forEach(function(pair){
-    var b=document.createElement('button');
-    b.textContent=pair[0];b.title='順番を変える';
-    b.style.cssText='flex:none;width:34px;padding:8px 0';
-    b.onclick=function(){
-     var o=order(),i=o.indexOf(key),j=i+pair[1];
-     if(j<0||j>=o.length)return;
-     var tmp=o[i];o[i]=o[j];o[j]=tmp;
-     saveCfg({drawerOrder:o});build();};
-    row.appendChild(b);});
+   var dh=document.createElement('button');dh.textContent='☰';dh.title='ドラッグで順番を変える';
+   dh.style.cssText='flex:none;width:42px;padding:8px 0;touch-action:none;cursor:grab';
+   dh.addEventListener('pointerdown',function(e){e.preventDefault();dh.setPointerCapture(e.pointerId);
+    row.style.opacity='.6';
+    function mv(ev){var rows=Array.prototype.slice.call(list.children);
+     var target=null;rows.forEach(function(r){var rc=r.getBoundingClientRect();
+      if(ev.clientY>rc.top&&ev.clientY<rc.bottom)target=r;});
+     if(target&&target!==row){var rc2=target.getBoundingClientRect();
+      if(ev.clientY<rc2.top+rc2.height/2)list.insertBefore(row,target);
+      else list.insertBefore(row,target.nextSibling);}}
+    function up(){dh.removeEventListener('pointermove',mv);dh.removeEventListener('pointerup',up);
+     row.style.opacity='';var o=Array.prototype.slice.call(list.children).map(function(r){return r.dataset.key;});
+     saveCfg({drawerOrder:o});build();}
+    dh.addEventListener('pointermove',mv);dh.addEventListener('pointerup',up);});
+   row.dataset.key=key;row.appendChild(dh);
    var hb=document.createElement('button');
    hb.textContent=isH?'＋':'✕';hb.title=isH?'画面に戻す':'画面から消す';
    hb.style.cssText='flex:none;width:38px;padding:8px 0;opacity:'+(isH?'1':'0.65');
