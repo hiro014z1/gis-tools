@@ -83,7 +83,7 @@ button:active{background:#e8f2fb}
 #alignMenu{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom));z-index:95;background:#fff;border:1px solid #cfe3ee;border-radius:16px;box-shadow:0 8px 30px rgba(0,0,0,.2);padding:10px;display:none;gap:6px;align-items:center}
 #alignMenu button{flex:none;padding:10px 12px;font-size:14px;border-radius:12px}
 </style></head><body>
-<div id="ver" style="position:absolute;left:8px;bottom:calc(128px + env(safe-area-inset-bottom));font-size:10px;color:#89a;z-index:11;padding:8px;user-select:none;-webkit-user-select:none">v163</div>
+<div id="ver" style="position:absolute;left:8px;bottom:calc(128px + env(safe-area-inset-bottom));font-size:10px;color:#89a;z-index:11;padding:8px;user-select:none;-webkit-user-select:none">v164</div>
 <div id="mapfallback" style="position:absolute;inset:0;opacity:.45;background-repeat:no-repeat;background-position:center;background-size:cover;"></div>
 <div id="mapbg"></div>
 <div id="rainbg" style="position:absolute;inset:0;opacity:.65;pointer-events:none"></div>
@@ -139,12 +139,16 @@ button:active{background:#e8f2fb}
 <label>雨雲情報のリンク先（他サイトのURL・空欄なら気象庁）</label>
 <input id="inRainSite" placeholder="https://example.com/">
 <div class="hint">キーはこのスマホの中だけに保存され、公開ページには入りません。入れると東京メトロの列車が実際の駅間位置で表示されます（都営地下鉄はキーなしでも表示）。キーは他の人に渡さないでください。</div>
+<div style="font-weight:700;margin-top:14px">ピンのグループ</div>
+<div id="pinGroupList" style="font-size:13px"></div>
+<input id="pinGroupName" placeholder="新しいグループ名" style="width:100%;margin-top:6px">
+<textarea id="pinGroupPins" placeholder="ピン（1行に1つ：名前,緯度,経度,住所）" style="width:100%;height:64px;margin-top:4px"></textarea>
+<div class="row"><button id="btnPinGroupAdd">グループを追加</button><button id="btnPinGroupClear">全削除</button></div>
 <button id="btnResetPos" style="width:100%;margin-top:14px">位置をリセット</button>
 <div class="hint">画面の何もない場所をダブルタップすると、そこへ泳いできます。キャラクターをタップするとチャットが開きます。設定はこのスマホの中だけに保存されます。雨雲表示のデータ出典は気象庁です。ボタンや文字の位置は「位置をリセット」、または左下の v83 を長押しすると元に戻ります。</div>
 </div>
 <button id="btnRainLayer" class="iconbtn" data-icon="☔" title="雨雲表示" style="position:absolute;right:12px;bottom:calc(76px + env(safe-area-inset-bottom));z-index:10;padding:10px 14px">☔ 雨雲表示</button>
 <button id="btnBus" class="iconbtn" data-icon="🚌" title="バス表示" style="position:absolute;right:12px;bottom:calc(180px + env(safe-area-inset-bottom));z-index:10;padding:10px 14px">🚌 バス表示</button>
-<button id="btnShops" class="iconbtn" data-icon="🖥" title="秋葉原中古店" style="position:absolute;right:12px;bottom:calc(284px + env(safe-area-inset-bottom));z-index:10;padding:10px 14px">🖥 中古店</button>
 <button id="btnMap" class="iconbtn" data-icon="🗺" title="下図を切り替える" style="position:absolute;right:12px;bottom:calc(232px + env(safe-area-inset-bottom));z-index:10;padding:10px 14px">🗺 下図</button>
 <button id="btnRail" class="iconbtn" data-icon="🚃" title="鉄道表示" style="position:absolute;right:12px;bottom:calc(128px + env(safe-area-inset-bottom));z-index:10;padding:10px 14px">🚃 鉄道表示</button>
 <button id="btnLocMain" class="iconbtn" data-icon="📍" title="現在地" style="position:absolute;left:12px;bottom:calc(76px + env(safe-area-inset-bottom));z-index:10;padding:10px 14px">📍 現在地</button>
@@ -158,6 +162,7 @@ button:active{background:#e8f2fb}
 <div class="row"><input id="outOrigin" type="text" placeholder="起点の住所（空欄なら現在地）"><button id="btnPickOrigin" title="地図で指定（日本全域）" style="flex:none;width:48px">🗾👆</button></div>
 <div class="row"><input id="outDest" type="text" placeholder="終点の住所（入力すると自動で検索）">
 <button id="btnOutPin" title="地図で指定（日本全域）" style="flex:none;width:48px">🗾👆</button><select id="outMode"><option value="foot">徒歩</option><option value="bike">自転車</option><option value="car">車</option><option value="transit">電車</option></select></div>
+<div class="row"><select id="pinGroupSel" style="flex:1"></select><button id="btnPinGroup" style="flex:none">📍ピンを表示</button></div>
 <div class="row"><button id="btnOutRoute">経路を表示</button><button id="btnOutGoogle">Google Mapsで開く</button></div>
 <div class="row"><button id="btnOutFollow">追従：オフ</button><button id="btnOutReset">リセット</button><button id="btnOutClose">閉じる</button></div>
 <div id="outStatus">目的地を検索するか、地図にピンを置いてください。現在地の青い点に、向いている方向の矢印が出ます。</div>
@@ -2349,8 +2354,41 @@ window.drawShops=function(cx,cy,W,H){shopLayer.innerHTML='';if(!shopsOn)return;
   el.style.cssText='position:absolute;left:'+x+'px;top:'+y+'px;transform:translate(-50%,-100%);background:#fff;border:2px solid #e65100;color:#333;border-radius:12px;padding:2px 7px;font-size:12px;font-weight:700;white-space:nowrap;pointer-events:auto;cursor:pointer;box-shadow:0 1px 4px #0005';
   el.onclick=function(ev){ev.stopPropagation();railBubble('🖥 '+sh[0]+'（'+sh[3]+'）');};
   shopLayer.appendChild(el);});};
-document.getElementById('btnShops').onclick=function(){shopsOn=!shopsOn;this.classList.toggle('on',shopsOn);this.textContent=shopsOn?'🖥 中古店を消す':'🖥 中古店';
- if(shopsOn){setCenter(35.7006,139.7710);railBubble('🖥 秋葉原の中古PC店 '+SHOPS.length+'店のピンを表示しました。ピンを押すと住所が出ます');}else{draw();railBubble('🖥 中古店ピンを消しました');}};
+function pinGroups(){var c={};try{c=JSON.parse(localStorage.getItem('museWidgetMobile')||'{}');}catch(e){}
+ if(!c.pinGroups){c.pinGroups=[{name:'秋葉原中古店',pins:SHOPS}];try{localStorage.setItem('museWidgetMobile',JSON.stringify(c));}catch(e){}}
+ return c.pinGroups;}
+function savePinGroups(g){var c={};try{c=JSON.parse(localStorage.getItem('museWidgetMobile')||'{}');}catch(e){}c.pinGroups=g;try{localStorage.setItem('museWidgetMobile',JSON.stringify(c));}catch(e){}refreshPinGroups();}
+function refreshPinGroups(){var g=pinGroups(),sel=document.getElementById('pinGroupSel'),list=document.getElementById('pinGroupList');
+ if(sel){sel.innerHTML='';g.forEach(function(gr,i){var o=document.createElement('option');o.value=i;o.textContent='📍 '+gr.name+'（'+gr.pins.length+'件）';sel.appendChild(o);});if(!g.length){var o=document.createElement('option');o.textContent='（グループなし）';sel.appendChild(o);}}
+ if(list){list.innerHTML='';g.forEach(function(gr,i){var row=document.createElement('div');row.style.cssText='display:flex;justify-content:space-between;align-items:center;margin:4px 0';
+  var sp=document.createElement('span');sp.textContent=gr.name+'（'+gr.pins.length+'件）';row.appendChild(sp);
+  var del=document.createElement('button');del.textContent='削除';del.style.flex='none';del.onclick=function(){var gg=pinGroups();gg.splice(i,1);savePinGroups(gg);shopsOn=false;draw();railBubble('📍 グループ「'+gr.name+'」を削除しました');};row.appendChild(del);list.appendChild(row);});
+  if(!g.length)list.textContent='グループはありません';}}
+var activePins=[];
+window.drawShops=function(cx,cy,W,H){shopLayer.innerHTML='';if(!shopsOn)return;
+ activePins.forEach(function(sh){var xy=tileXY(sh[1],sh[2]);var x=W/2+(xy[0]*256-cx),y=H/2+(xy[1]*256-cy);
+  if(x<-80||x>W+80||y<-40||y>H+40)return;
+  var el=document.createElement('div');el.textContent='📍'+sh[0];
+  el.style.cssText='position:absolute;left:'+x+'px;top:'+y+'px;transform:translate(-50%,-100%);background:#fff;border:2px solid #e65100;color:#333;border-radius:12px;padding:2px 7px;font-size:12px;font-weight:700;white-space:nowrap;pointer-events:auto;cursor:pointer;box-shadow:0 1px 4px #0005';
+  el.onclick=function(ev){ev.stopPropagation();railBubble('📍 '+sh[0]+(sh[3]?'（'+sh[3]+'）':''));};
+  shopLayer.appendChild(el);});};
+document.getElementById('btnPinGroup').onclick=function(){
+ if(shopsOn){shopsOn=false;this.textContent='📍ピンを表示';draw();railBubble('📍 ピンを消しました');return;}
+ var g=pinGroups(),sel=document.getElementById('pinGroupSel'),gr=g[sel?+sel.value:0];
+ if(!gr){railBubble('📍 ピンのグループがありません。設定で追加してください');return;}
+ activePins=gr.pins;shopsOn=true;this.textContent='📍ピンを消す';
+ if(activePins.length){var la=0,lo=0;activePins.forEach(function(pn){la+=+pn[1];lo+=+pn[2];});setCenter(la/activePins.length,lo/activePins.length);}
+ railBubble('📍 '+gr.name+' '+activePins.length+'件のピンを表示しました');};
+document.getElementById('btnPinGroupAdd').onclick=function(){
+ var name=document.getElementById('pinGroupName').value.trim();if(!name){railBubble('📍 グループ名を入れてください');return;}
+ var pins=document.getElementById('pinGroupPins').value.split('\n').map(function(l){return l.split(',').map(function(x){return x.trim();});})
+  .filter(function(a){return a.length>=3&&!isNaN(+a[1])&&!isNaN(+a[2]);})
+  .map(function(a){return [a[0],+a[1],+a[2],a[3]||''];});
+ var g=pinGroups();g.push({name:name,pins:pins});savePinGroups(g);
+ document.getElementById('pinGroupName').value='';document.getElementById('pinGroupPins').value='';
+ railBubble('📍 グループ「'+name+'」を追加しました（'+pins.length+'件）');};
+document.getElementById('btnPinGroupClear').onclick=function(){savePinGroups([]);shopsOn=false;draw();railBubble('📍 ピンのグループを全削除しました');};
+refreshPinGroups();
 
 // ---- right side hidden tab / drawer ----
 (function(){
@@ -2361,7 +2399,6 @@ document.getElementById('btnShops').onclick=function(){shopsOn=!shopsOn;this.cla
   {key:'rail',label:'🚃 鉄道表示',target:'btnRail'},
   {key:'bus',label:'🚌 バス表示',target:'btnBus'},
   {key:'map',label:'🗺 下図',target:'btnMap'},
-  {key:'shops',label:'🖥 中古店',target:'btnShops'},
   {key:'rainlayer',label:'☔ 雨雲表示',target:'btnRainLayer'},
   {key:'commute',label:'🚉 出社',target:'btnCommute'},
   {key:'home',label:'🏠 帰社',target:'btnHome'},
