@@ -1,0 +1,37 @@
+<!DOCTYPE html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>電車先頭目線 PLATEAU試作品</title>
+<script src="https://cesium.com/downloads/cesiumjs/releases/1.124/Build/Cesium/Cesium.js"></script>
+<link href="https://cesium.com/downloads/cesiumjs/releases/1.124/Build/Cesium/Widgets/widgets.css" rel="stylesheet">
+<style>html,body,#c{margin:0;height:100%;overflow:hidden;font-family:sans-serif}
+#hud{position:fixed;top:14px;left:14px;z-index:9;background:#fffc;border-radius:14px;padding:10px 16px;font-weight:700}
+#btn{position:fixed;bottom:22px;right:22px;z-index:9;font-size:18px;padding:14px 24px;border-radius:999px;border:0;background:#fff;box-shadow:0 4px 18px #0005}</style></head>
+<body><div id="c"></div><div id="hud">🚃 北浦和 → 人形町 先頭目線（PLATEAU建物・地理院タイル）読み込み中…</div><button id="btn">⏸ 止める</button>
+<script>
+const PATH=[[35.873, 139.645], [35.871, 139.647], [35.867, 139.652], [35.859, 139.657], [35.858, 139.658], [35.856, 139.659], [35.85, 139.666], [35.849, 139.668], [35.847, 139.67], [35.841, 139.677], [35.835, 139.683], [35.829, 139.69], [35.827, 139.691], [35.824, 139.694], [35.82, 139.7], [35.816, 139.704], [35.815, 139.705], [35.803, 139.717], [35.801, 139.718], [35.799, 139.718], [35.796, 139.718], [35.786, 139.717], [35.782, 139.718], [35.779, 139.72], [35.776, 139.722], [35.772, 139.722], [35.765, 139.726], [35.763, 139.727], [35.758, 139.733], [35.758, 139.734], [35.753, 139.738], [35.752, 139.739], [35.749, 139.742], [35.748, 139.745], [35.746, 139.747], [35.743, 139.755], [35.74, 139.758], [35.738, 139.761], [35.737, 139.762], [35.733, 139.766], [35.731, 139.767], [35.728, 139.77], [35.727, 139.772], [35.726, 139.773], [35.722, 139.777], [35.721, 139.779], [35.72, 139.779], [35.718, 139.78], [35.717, 139.78], [35.714, 139.778], [35.712, 139.777], [35.712, 139.778], [35.711, 139.777], [35.707, 139.776], [35.706, 139.776], [35.699, 139.776], [35.697, 139.775], [35.694, 139.777], [35.691, 139.778], [35.69, 139.779], [35.687, 139.782], [35.686, 139.783]];
+const viewer=new Cesium.Viewer('c',{baseLayer:new Cesium.ImageryLayer(new Cesium.UrlTemplateImageryProvider({
+ url:'https://cyberjapandata.gsi.go.jp/xyz/seamlessphoto/{z}/{x}/{y}.jpg',
+ credit:'国土地理院'})),terrainProvider:undefined,animation:false,timeline:false,baseLayerPicker:false,geocoder:false,homeButton:false,sceneModePicker:false,navigationHelpButton:false,fullscreenButton:false,infoBox:false,selectionIndicator:false});
+viewer.scene.globe.depthTestAgainstTerrain=false;
+const tilesets=[
+ 'https://plateau.geospatial.jp/main/data/3d-tiles/bldg/13100_tokyo/13102_chuo-ku/notexture/tileset.json',
+ 'https://plateau.geospatial.jp/main/data/3d-tiles/bldg/13100_tokyo/13101_chiyoda-ku/notexture/tileset.json',
+ 'https://plateau.geospatial.jp/main/data/3d-tiles/bldg/13100_tokyo/13106_taito-ku/notexture/tileset.json'];
+let loaded=0;
+tilesets.forEach(u=>{Cesium.Cesium3DTileset.fromUrl(u).then(ts=>{viewer.scene.primitives.add(ts);loaded++;
+ document.getElementById('hud').textContent='🚃 北浦和 → 人形町 先頭目線（PLATEAU建物 '+loaded+'/3・地理院タイル）';})
+ .catch(e=>{document.getElementById('hud').textContent='PLATEAU読み込み失敗: '+e.message;});});
+// track line
+viewer.entities.add({polyline:{positions:Cesium.Cartesian3.fromDegreesArrayHeights(PATH.flatMap(p=>[p[1],p[0],8])),width:5,material:Cesium.Color.DARKSLATEBLUE}});
+function posAt(u){
+ const f=u*(PATH.length-1),i=Math.min(PATH.length-2,Math.floor(f)),t=f-i;
+ return [PATH[i][0]+(PATH[i+1][0]-PATH[i][0])*t,PATH[i][1]+(PATH[i+1][1]-PATH[i][1])*t];}
+let u=0.55,run=true; // start near Tokyo side where PLATEAU buildings are
+document.getElementById('btn').onclick=e=>{run=!run;e.target.textContent=run?'⏸ 止める':'▶ 走る';};
+viewer.clock.onTick.addEventListener(()=>{
+ if(run)u=(u+0.00006)%1;
+ const p=posAt(u),q=posAt(Math.min(1,u+0.01));
+ const heading=Math.atan2(q[1]-p[1],q[0]-p[0]);
+ viewer.camera.setView({destination:Cesium.Cartesian3.fromDegrees(p[1],p[0],28),
+  orientation:{heading:heading,pitch:Cesium.Math.toRadians(-4),roll:0}});
+});
+</script></body></html>
