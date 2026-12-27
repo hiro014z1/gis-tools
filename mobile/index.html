@@ -83,7 +83,7 @@ button:active{background:#e8f2fb}
 #alignMenu{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom));z-index:95;background:#fff;border:1px solid #cfe3ee;border-radius:16px;box-shadow:0 8px 30px rgba(0,0,0,.2);padding:10px;display:none;gap:6px;align-items:center}
 #alignMenu button{flex:none;padding:10px 12px;font-size:14px;border-radius:12px}
 </style></head><body>
-<div id="ver" style="position:absolute;left:8px;bottom:calc(128px + env(safe-area-inset-bottom));font-size:10px;color:#89a;z-index:11;padding:8px;user-select:none;-webkit-user-select:none">v167</div>
+<div id="ver" style="position:absolute;left:8px;bottom:calc(128px + env(safe-area-inset-bottom));font-size:10px;color:#89a;z-index:11;padding:8px;user-select:none;-webkit-user-select:none">v168</div>
 <div id="mapfallback" style="position:absolute;inset:0;opacity:.45;background-repeat:no-repeat;background-position:center;background-size:cover;"></div>
 <div id="mapbg"></div>
 <div id="rainbg" style="position:absolute;inset:0;opacity:.65;pointer-events:none"></div>
@@ -144,6 +144,7 @@ button:active{background:#e8f2fb}
 <input id="pinGroupName" placeholder="新しいグループ名" style="width:100%;margin-top:6px">
 <textarea id="pinGroupPins" placeholder="ピン（1行に1つ：名前,緯度,経度,住所）" style="width:100%;height:64px;margin-top:4px"></textarea>
 <div class="row"><button id="btnPinGroupAdd">グループを追加</button><button id="btnPinGroupClear">全削除</button></div>
+<label style="display:block;margin-top:14px"><input type="checkbox" id="chkAdmin"> 管理者モード（修正のお願いをコピー）</label>
 <button id="btnResetPos" style="width:100%;margin-top:14px">位置をリセット</button>
 <div class="hint">画面の何もない場所をダブルタップすると、そこへ泳いできます。キャラクターをタップするとチャットが開きます。設定はこのスマホの中だけに保存されます。雨雲表示のデータ出典は気象庁です。ボタンや文字の位置は「位置をリセット」、または左下の v83 を長押しすると元に戻ります。</div>
 </div>
@@ -2393,6 +2394,21 @@ document.getElementById('btnPinGroupAdd').onclick=function(){
  railBubble('📍 グループ「'+name+'」を追加しました（'+pins.length+'件）');};
 document.getElementById('btnPinGroupClear').onclick=function(){savePinGroups([]);shopsOn=false;draw();railBubble('📍 ピンのグループを全削除しました');};
 refreshPinGroups();
+
+
+var btnFix=document.createElement('button');btnFix.textContent='📋 修正のお願いをコピー';
+btnFix.style.cssText='position:absolute;left:12px;top:120px;z-index:20;padding:10px 14px;display:none';
+document.body.appendChild(btnFix);
+function adminOn(){var c={};try{c=JSON.parse(localStorage.getItem('museWidgetMobile')||'{}');}catch(e){}return !!c.adminMode;}
+function refreshAdmin(){btnFix.style.display=adminOn()?'block':'none';var chk=document.getElementById('chkAdmin');if(chk)chk.checked=adminOn();}
+document.getElementById('chkAdmin').onchange=function(){var c={};try{c=JSON.parse(localStorage.getItem('museWidgetMobile')||'{}');}catch(e){}c.adminMode=this.checked;try{localStorage.setItem('museWidgetMobile',JSON.stringify(c));}catch(e){}refreshAdmin();railBubble(this.checked?'管理者モードをONにしました':'管理者モードをOFFにしました');};
+btnFix.onclick=function(){var txt=prompt('修正のお願いを書いてください');if(!txt)return;
+ var ver=(document.getElementById('ver')||{}).textContent||'';
+ var cc=window.centerLatLon?centerLatLon():null;
+ var out='イルカウィジェット修正のお願い（'+ver+'）\n'+txt+(cc?'\n地図中心: '+cc[0].toFixed(5)+', '+cc[1].toFixed(5):'');
+ if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(out).then(function(){railBubble('📋 コピーしました。Museのチャットに貼ってください');});
+ else{prompt('コピーしてください',out);}};
+refreshAdmin();
 
 // ---- right side hidden tab / drawer ----
 (function(){
