@@ -775,11 +775,7 @@ function bendShader(shader){
   'vec3 bendPart(vec3 p,vec2 pivot,float ang,float w){float c=cos(ang*w),sn=sin(ang*w);vec2 d=p.xy-pivot;p.xy=pivot+vec2(d.x*c-d.y*sn,d.x*sn+d.y*c);return p;}\n'+
   shader.vertexShader.replace('#include <begin_vertex>',
   ['#include <begin_vertex>',
-   'vec2 armA=vec2(0.36,0.84),armB=vec2(0.58,0.34);
-   vec2 armP=vec2(abs(position.x),position.y);
-   float armT=clamp(dot(armP-armA,armB-armA)/dot(armB-armA,armB-armA),0.0,1.0);
-   float armD=length(armP-(armA+(armB-armA)*armT));
-   float armW=smoothstep(0.30,0.16,armD)*smoothstep(0.30,0.14,abs(position.z));',
+   'vec2 armA=vec2(0.36,0.84),armB=vec2(0.58,0.34);vec2 armP=vec2(abs(position.x),position.y);float armT=clamp(dot(armP-armA,armB-armA)/dot(armB-armA,armB-armA),0.0,1.0);float armD=length(armP-(armA+(armB-armA)*armT));float armW=smoothstep(0.30,0.16,armD)*smoothstep(0.30,0.14,abs(position.z));',
    'float legW=smoothstep(0.34,0.16,position.y)*smoothstep(0.05,0.14,abs(position.x))*smoothstep(0.40,0.30,abs(position.x))*smoothstep(0.34,0.18,position.z);',
    'if(position.x<0.0){transformed=bendPart(transformed,vec2(-0.30,0.90),uArmL,armW);transformed=bendPart(transformed,vec2(-0.18,0.21),uLegL,legW);}',
    'else{transformed=bendPart(transformed,vec2(0.30,0.90),uArmR,armW);transformed=bendPart(transformed,vec2(0.18,0.21),uLegR,legW);}'].join('\n'));
@@ -808,11 +804,7 @@ var jollyGroup=new THREE.Group();jollyGroup.scale.set(1.12,1.12,1.12);mascot.add
         'float face=smoothstep(1.0,0.55,pow(position.x/0.37,2.0)+pow((position.y-1.12)/0.26,2.0))*step(0.15,position.z);',
         'float len=mix(0.026,0.004,face);',
         'vec3 p=position+normal*len*uLayer;',
-        'vec2 armA=vec2(0.36,0.84),armB=vec2(0.58,0.34);
-   vec2 armP=vec2(abs(position.x),position.y);
-   float armT=clamp(dot(armP-armA,armB-armA)/dot(armB-armA,armB-armA),0.0,1.0);
-   float armD=length(armP-(armA+(armB-armA)*armT));
-   float armW=smoothstep(0.30,0.16,armD)*smoothstep(0.30,0.14,abs(position.z));',
+        'vec2 armA=vec2(0.36,0.84),armB=vec2(0.58,0.34);vec2 armP=vec2(abs(position.x),position.y);float armT=clamp(dot(armP-armA,armB-armA)/dot(armB-armA,armB-armA),0.0,1.0);float armD=length(armP-(armA+(armB-armA)*armT));float armW=smoothstep(0.30,0.16,armD)*smoothstep(0.30,0.14,abs(position.z));',
         'float legW=smoothstep(0.34,0.16,position.y)*smoothstep(0.05,0.14,abs(position.x))*smoothstep(0.40,0.30,abs(position.x))*smoothstep(0.34,0.18,position.z);',
         'if(position.x<0.0){p=bendPart(p,vec2(-0.30,0.90),uArmL,armW);p=bendPart(p,vec2(-0.18,0.21),uLegL,legW);}',
         'else{p=bendPart(p,vec2(0.30,0.90),uArmR,armW);p=bendPart(p,vec2(0.18,0.21),uLegR,legW);}',
