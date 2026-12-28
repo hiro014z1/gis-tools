@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>箱庭マスコット試作 v54</title>
+<title>箱庭マスコット試作 v55</title>
 <style>
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
   html,body{margin:0;height:100%;overflow:hidden}
@@ -78,7 +78,7 @@
   <div id="hint">なぞって回す ・ マスコットをタップ ・ 2本指で拡大</div>
 </nav>
 <div id="credit" style="position:fixed;right:10px;bottom:8px;font-size:10px;color:#8a7f72;z-index:5">モデル: MadDog2125 / CC BY-NC-SA 4.0</div>
-<div id="ver">マスコット試作 v54</div>
+<div id="ver">マスコット試作 v55</div>
 
 <script>/**
  * @license
@@ -728,8 +728,8 @@ function animate(now){
       window.__bend.uLegL.value=Math.sin(t*6)*0.4;window.__bend.uLegR.value=-Math.sin(t*6)*0.4;}
     else if(raising){var ra=Math.min(1,(4500-(raiseUntil-performance.now()))/600);
       ra=ra*ra*(3-2*ra);
-      window.__bend.uArmL.value=ra*1.25+Math.sin(t*5)*0.06*ra;
-      window.__bend.uArmR.value=-ra*1.25-Math.sin(t*5+1)*0.06*ra;
+      window.__bend.uArmL.value=-ra*1.9-Math.sin(t*5)*0.06*ra;
+      window.__bend.uArmR.value=ra*1.9+Math.sin(t*5+1)*0.06*ra;
       window.__bend.uLegL.value=0;window.__bend.uLegR.value=0;}
     else{window.__bend.uArmL.value=-(Math.sin(t*1.7)*0.08);window.__bend.uArmR.value=-(-Math.sin(t*1.7+0.4)*0.08);
       window.__bend.uLegL.value=0;window.__bend.uLegR.value=0;}
@@ -758,7 +758,7 @@ function animate(now){
 
   frames++;
   if(now-fpsAt>=1000){
-    verEl.textContent='マスコット試作 v54 ・ '+frames+' fps';
+    verEl.textContent='マスコット試作 v55 ・ '+frames+' fps';
     frames=0;fpsAt=now;
   }
 }
