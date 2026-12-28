@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>箱庭マスコット試作 v31</title>
+<title>箱庭マスコット試作 v32</title>
 <style>
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
   html,body{margin:0;height:100%;overflow:hidden}
@@ -72,7 +72,7 @@
   <div id="hint">なぞって回す ・ マスコットをタップ ・ 2本指で拡大</div>
 </nav>
 <div id="credit" style="position:fixed;right:10px;bottom:8px;font-size:10px;color:#8a7f72;z-index:5">モデル: MadDog2125 / CC BY-NC-SA 4.0</div>
-<div id="ver">マスコット試作 v31</div>
+<div id="ver">マスコット試作 v32</div>
 
 <script>/**
  * @license
@@ -535,7 +535,7 @@ function animate(now){
     if(window.__teaCup)window.__teaCup.visible=tea;
     if(dancing){window.__bend.uArmL.value=Math.sin(t*7)*0.38;window.__bend.uArmR.value=-Math.sin(t*7)*0.38;
       window.__bend.uLegL.value=Math.sin(t*7)*0.35;window.__bend.uLegR.value=-Math.sin(t*7)*0.35;}
-    else if(tea){window.__bend.uArmL.value=0.1;window.__bend.uArmR.value=-0.5+Math.sin(t*2.2)*0.06;
+    else if(tea){window.__bend.uArmL.value=0.1;window.__bend.uArmR.value=-0.32+Math.sin(t*2.2)*0.05;
       window.__bend.uLegL.value=0;window.__bend.uLegR.value=0;}
     else{window.__bend.uArmL.value=Math.sin(t*1.7)*0.08;window.__bend.uArmR.value=-Math.sin(t*1.7+0.4)*0.08;
       window.__bend.uLegL.value=0;window.__bend.uLegR.value=0;}
@@ -564,7 +564,7 @@ function animate(now){
 
   frames++;
   if(now-fpsAt>=1000){
-    verEl.textContent='マスコット試作 v31 ・ '+frames+' fps';
+    verEl.textContent='マスコット試作 v32 ・ '+frames+' fps';
     frames=0;fpsAt=now;
   }
 }
@@ -651,7 +651,7 @@ var jollyGroup=new THREE.Group();jollyGroup.scale.set(1.12,1.12,1.12);mascot.add
     new THREE.MeshStandardMaterial({color:0xb5763a,roughness:0.35}));
   teaTop.rotation.x=-Math.PI/2;teaTop.position.y=0.04;
   cup.add(cupBody);cup.add(teaTop);
-  cup.position.set(0.34,0.72,0.38);cup.visible=false;jollyGroup.add(cup);
+  cup.position.set(0.46,0.58,0.34);cup.visible=false;jollyGroup.add(cup);
   window.__teaCup=cup;
   var notes=new THREE.Group();
   [-0.45,0,0.45].forEach(function(x,i){
