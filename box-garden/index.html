@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>箱庭マスコット試作 v3</title>
+<title>箱庭マスコット試作 v4</title>
 <style>
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
   html,body{margin:0;height:100%;overflow:hidden}
@@ -12,8 +12,8 @@
     color:#4a3f35;background:#f6ecdd;transition:background 1.2s ease;
     touch-action:none;user-select:none;-webkit-user-select:none;
   }
-  body.morning{background:linear-gradient(#fdf3df,#f7e8d2 70%,#efdcC4)}
-  body.noon{background:linear-gradient(#fbf6ec,#f6ecdd 70%,#ecdcc4)}
+  body.morning{background:linear-gradient(#f7ecd9,#efe0c8 70%,#e4d0ae)}
+  body.noon{background:linear-gradient(#edf2ec,#e9e4d2 70%,#ddd0b4)}
   body.evening{background:linear-gradient(#f7d9b8,#f2c49b 65%,#e2a87e)}
   body.night{background:linear-gradient(#2e3550,#3a3f5c 65%,#4a4258);color:#f3ead9}
   #stage{position:fixed;inset:0}
@@ -71,7 +71,7 @@
   </div>
   <div id="hint">なぞって回す ・ マスコットをタップ ・ 2本指で拡大</div>
 </nav>
-<div id="ver">マスコット試作 v3</div>
+<div id="ver">マスコット試作 v4</div>
 
 <script>/**
  * @license
@@ -91,8 +91,8 @@ window.addEventListener('error',function(e){showErr('エラー: '+(e.message||'�
 var MASCOT={
   id:'muse',
   name:'Muse',
-  bodyColor:0xffffff,
-  shadeColor:0xe7dfd2,
+  bodyColor:0xf4e8d4,
+  shadeColor:0xd9c3a2,
   cheekColor:0xf4afa0,
   eyeColor:0x3a3129,
   height:1.72,      /* 少し低く、丸く */
@@ -167,9 +167,9 @@ contact.rotation.x=-Math.PI/2;contact.position.y=0.058;contact.scale.set(1,0.62,
 function bodyGeometry(){
   var pts=[];
   var profile=[
-    [0.001,0.00],[0.34,0.01],[0.52,0.08],[0.60,0.28],[0.615,0.55],
-    [0.60,0.85],[0.565,1.15],[0.515,1.45],[0.44,1.72],[0.345,1.93],
-    [0.225,2.06],[0.10,2.13],[0.001,2.15]
+    [0.001,0.00],[0.43,0.01],[0.58,0.10],[0.62,0.35],[0.60,0.69],
+    [0.56,1.06],[0.53,1.40],[0.49,1.69],[0.41,1.90],[0.28,2.06],
+    [0.14,2.14],[0.001,2.15]
   ];
   for(var i=0;i<profile.length;i++){
     pts.push(new THREE.Vector2(profile[i][0]*MASCOT.width/1.18,profile[i][1]*MASCOT.height/2.15));
@@ -182,7 +182,7 @@ function bodyGeometry(){
     if(r>0.01){
       var a=Math.atan2(z,x);
       /* 毛並みの代わりに、輪郭へごく小さな揺らぎを入れる */
-      var n=1+0.012*Math.sin(a*9+y*5.1)+0.009*Math.sin(a*17-y*8.3)+0.006*Math.sin(a*27+y*13.7);
+      var n=1+0.018*Math.sin(a*9+y*5.1)+0.013*Math.sin(a*17-y*8.3)+0.009*Math.sin(a*27+y*13.7);
       pos.setX(v,x*n);pos.setZ(v,z*n);
     }
   }
@@ -234,7 +234,7 @@ function fluffMaterial(isShell,layer){
       /* 薄い層は、縁だけに毛束のようなまだらを残す */
       '    float n=hash(floor(vLp*26.0));',
       '    float keep=step(uLayer*0.16,n)*fres;',
-      '    alpha=keep*0.5;',
+      '    alpha=keep*0.65;',
       '    if(alpha<0.012) discard;',
       '  }',
       '  gl_FragColor=vec4(col,alpha);',
@@ -274,37 +274,31 @@ function ball(rx,ry,rz,color,x,y,z,opacity){
   m.scale.set(rx,ry,rz);m.position.set(x,y,z);
   bodyGroup.add(m);return m;
 }
-/* 顔は少し低く、小さく。ほっぺでかわいらしさを足す */
-var eyeL=ball(0.045,0.062,0.030,MASCOT.eyeColor,-0.17,1.08,0.635);
-var eyeR=ball(0.045,0.062,0.030,MASCOT.eyeColor, 0.17,1.08,0.635);
-ball(0.015,0.019,0.01,0xffffff,-0.155,1.105,0.663);
-ball(0.015,0.019,0.01,0xffffff, 0.185,1.105,0.663);
-ball(0.125,0.070,0.02,MASCOT.cheekColor,-0.40,0.95,0.56,0.66);
-ball(0.125,0.070,0.02,MASCOT.cheekColor, 0.40,0.95,0.56,0.66);
-/* 口: 小さなω */
-function mouthArc(cx){
-  var curve=new THREE.CatmullRomCurve3([
-    new THREE.Vector3(cx-0.045,0.98,0.665),
-    new THREE.Vector3(cx,0.935,0.685),
-    new THREE.Vector3(cx+0.045,0.98,0.665)
-  ]);
-  var m=new THREE.Mesh(
-    new THREE.TubeGeometry(curve,16,0.010,8,false),
-    new THREE.MeshStandardMaterial({color:MASCOT.eyeColor,roughness:0.9})
-  );
-  bodyGroup.add(m);
-}
-mouthArc(-0.045);mouthArc(0.045);
-/* 短く丸い手と、ちょこんと出る足 */
-var armL=ball(0.14,0.20,0.14,MASCOT.bodyColor,-0.78,0.62,0.14);
-var armR=ball(0.14,0.20,0.14,MASCOT.bodyColor, 0.78,0.62,0.14);
-armL.rotation.z=0.45;armR.rotation.z=-0.45;
-ball(0.18,0.08,0.26,0xead9bd,-0.28,0.05,0.56);
-ball(0.18,0.08,0.26,0xead9bd, 0.28,0.05,0.56);
-/* 頭の毛束は3つの丸で、寝ぐせっぽく */
-ball(0.12,0.17,0.12,MASCOT.bodyColor,-0.10,1.74,0);
-ball(0.13,0.20,0.13,MASCOT.bodyColor,0.04,1.79,0);
-ball(0.11,0.15,0.11,MASCOT.bodyColor,0.18,1.72,0.02);
+/* 本物に寄せる: 大きな淡い顔パネルを、フードの中に */
+ball(0.47,0.39,0.24,0xfff2df,0,1.13,0.40);
+var eyeL=ball(0.046,0.056,0.030,0x1d1712,-0.19,1.16,0.625);
+var eyeR=ball(0.046,0.056,0.030,0x1d1712, 0.19,1.16,0.625);
+ball(0.015,0.019,0.01,0xffffff,-0.175,1.185,0.653);
+ball(0.015,0.019,0.01,0xffffff, 0.205,1.185,0.653);
+ball(0.095,0.058,0.02,0xf3a9a0,-0.31,1.01,0.585,0.78);
+ball(0.095,0.058,0.02,0xf3a9a0, 0.31,1.01,0.585,0.78);
+/* 口: 小さな笑顔の弧 */
+var smileCurve=new THREE.CatmullRomCurve3([
+  new THREE.Vector3(-0.065,1.045,0.645),
+  new THREE.Vector3(0,0.995,0.665),
+  new THREE.Vector3(0.065,1.045,0.645)
+]);
+var smile=new THREE.Mesh(
+  new THREE.TubeGeometry(smileCurve,20,0.012,8,false),
+  new THREE.MeshStandardMaterial({color:0x1d1712,roughness:0.9})
+);
+bodyGroup.add(smile);
+/* 手は体の脇に小さく、足は裾から少しだけ */
+var armL=ball(0.13,0.21,0.13,MASCOT.bodyColor,-0.74,0.58,0.16);
+var armR=ball(0.13,0.21,0.13,MASCOT.bodyColor, 0.74,0.58,0.16);
+armL.rotation.z=0.38;armR.rotation.z=-0.38;
+ball(0.17,0.07,0.24,0xe9d6b8,-0.27,0.045,0.60);
+ball(0.17,0.07,0.24,0xe9d6b8, 0.27,0.045,0.60);
 
 /* よんだとき・音楽のときに、小さなハートがふわっと出る */
 var hearts=[];
@@ -502,8 +496,8 @@ function animate(now){
   /* まばたき */
   var blink=(t%3.7);
   var eyeScale=(blink>3.55)?0.12:1;
-  eyeL.scale.y=0.062*eyeScale;
-  eyeR.scale.y=0.062*eyeScale;
+  eyeL.scale.y=0.056*eyeScale;
+  eyeR.scale.y=0.056*eyeScale;
 
   for(var hi=hearts.length-1;hi>=0;hi--){
     var h=hearts[hi],age=(now-h.userData.born)/h.userData.life;
@@ -518,7 +512,7 @@ function animate(now){
 
   frames++;
   if(now-fpsAt>=1000){
-    verEl.textContent='マスコット試作 v3 ・ '+frames+' fps';
+    verEl.textContent='マスコット試作 v4 ・ '+frames+' fps';
     frames=0;fpsAt=now;
   }
 }
