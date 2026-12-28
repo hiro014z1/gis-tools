@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>箱庭マスコット試作 v23</title>
+<title>箱庭マスコット試作 v24</title>
 <style>
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
   html,body{margin:0;height:100%;overflow:hidden}
@@ -72,7 +72,7 @@
   <div id="hint">なぞって回す ・ マスコットをタップ ・ 2本指で拡大</div>
 </nav>
 <div id="credit" style="position:fixed;right:10px;bottom:8px;font-size:10px;color:#8a7f72;z-index:5">モデル: MadDog2125 / CC BY-NC-SA 4.0</div>
-<div id="ver">マスコット試作 v23</div>
+<div id="ver">マスコット試作 v24</div>
 
 <script>/**
  * @license
@@ -538,7 +538,7 @@ function animate(now){
 
   frames++;
   if(now-fpsAt>=1000){
-    verEl.textContent='マスコット試作 v23 ・ '+frames+' fps';
+    verEl.textContent='マスコット試作 v24 ・ '+frames+' fps';
     frames=0;fpsAt=now;
   }
 }
@@ -561,8 +561,8 @@ var jollyGroup=new THREE.Group();jollyGroup.scale.set(1.12,1.12,1.12);mascot.add
     var m=new THREE.Mesh(new THREE.SphereGeometry(1,20,14),new THREE.MeshStandardMaterial({color:color,roughness:0.85}));
     m.scale.set(rx,ry,rz);m.position.set(x,y,z);jollyGroup.add(m);return m;
   }
-  part(0.034,0.04,0.014,0x17110d,-0.16,1.14,0.30);
-  part(0.034,0.04,0.014,0x17110d, 0.16,1.14,0.30);
+  part(0.034,0.04,0.014,0x17110d,-0.115,1.185,0.305);
+  part(0.034,0.04,0.014,0x17110d, 0.115,1.185,0.305);
   var lipCurve=new THREE.CatmullRomCurve3([
     new THREE.Vector3(-0.045,1.045,0.32),
     new THREE.Vector3(0,1.015,0.33),
