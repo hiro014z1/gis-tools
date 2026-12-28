@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>箱庭マスコット試作 v10</title>
+<title>箱庭マスコット試作 v11</title>
 <style>
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
   html,body{margin:0;height:100%;overflow:hidden}
@@ -71,7 +71,7 @@
   </div>
   <div id="hint">なぞって回す ・ マスコットをタップ ・ 2本指で拡大</div>
 </nav>
-<div id="ver">マスコット試作 v10</div>
+<div id="ver">マスコット試作 v11</div>
 
 <script>/**
  * @license
@@ -102,11 +102,11 @@ var MASCOT={
 
 var PHASES={
   morning:{label:'朝', hemiSky:0xfff2dd,hemiGround:0xd9c3a5,hemi:0.85,
-    sun:0xffecc9,sunI:0.95,sunPos:[-4,3.2,3], rim:0xffe9c4, bubble:'おはようございます。朝の光、気持ちいいですね。'},
+    sun:0xffecc9,sunI:0.95,sunPos:[-2,3.2,3.5], rim:0xffe9c4, bubble:'おはようございます。朝の光、気持ちいいですね。'},
   noon:{label:'昼', hemiSky:0xffffff,hemiGround:0xe3d2b8,hemi:0.95,
-    sun:0xfff4e0,sunI:1.05,sunPos:[3.5,5,3.5], rim:0xffffff, bubble:'昼の光だと、白さがよく見えますね。'},
+    sun:0xfff4e0,sunI:1.05,sunPos:[0.8,5,4], rim:0xffffff, bubble:'昼の光だと、白さがよく見えますね。'},
   evening:{label:'夕方', hemiSky:0xffd9b0,hemiGround:0xb98a68,hemi:0.7,
-    sun:0xffbe82,sunI:1.0,sunPos:[-4.5,1.8,2.5], rim:0xffc890, bubble:'夕方の光は、少しあたたかく見えます。'},
+    sun:0xffbe82,sunI:1.0,sunPos:[-3,2,3], rim:0xffc890, bubble:'夕方の光は、少しあたたかく見えます。'},
   night:{label:'夜', hemiSky:0x8fa0c8,hemiGround:0x4a4258,hemi:0.45,
     sun:0xffd9a0,sunI:0.55,sunPos:[2.5,3,3], rim:0xaFC4ff, bubble:'夜は、ランプの明かりでほっとしますね。'}
 };
@@ -275,7 +275,7 @@ function ball(rx,ry,rz,color,x,y,z,opacity){
   bodyGroup.add(m);return m;
 }
 /* 型紙「まあるい白い子」の比率: 顔は体の約6割、腕は脇、足は底、後ろにしっぽ */
-ball(0.53,0.37,0.17,0xf6dfc2,0,1.08,0.66);
+ball(0.53,0.37,0.17,0xf3d9b8,0,1.08,0.66);
 var hoodRim=new THREE.Mesh(
   new THREE.TorusGeometry(0.53,0.045,18,56),
   new THREE.MeshStandardMaterial({color:0xecd9ba,roughness:1})
@@ -286,8 +286,8 @@ var eyeL=ball(0.058,0.068,0.034,0x17110d,-0.24,1.10,0.825);
 var eyeR=ball(0.058,0.068,0.034,0x17110d, 0.24,1.10,0.825);
 ball(0.015,0.019,0.01,0xffffff,-0.225,1.125,0.855);
 ball(0.015,0.019,0.01,0xffffff, 0.255,1.125,0.855);
-ball(0.14,0.09,0.022,0xf0a198,-0.35,0.97,0.78,0.55);
-ball(0.14,0.09,0.022,0xf0a198, 0.35,0.97,0.78,0.55);
+ball(0.14,0.09,0.022,0xefa198,-0.35,0.97,0.78,0.70);
+ball(0.14,0.09,0.022,0xefa198, 0.35,0.97,0.78,0.70);
 var smileCurve=new THREE.CatmullRomCurve3([
   new THREE.Vector3(-0.075,1.03,0.845),
   new THREE.Vector3(0,0.975,0.865),
@@ -299,23 +299,23 @@ var smile=new THREE.Mesh(
 );
 bodyGroup.add(smile);
 /* 腕: 型紙B、付け根は体の脇の中ほど、先は丸く */
-var armL=ball(0.16,0.42,0.16,0xe2cda9,-0.82,0.58,0.08);
-var armR=ball(0.16,0.42,0.16,0xe2cda9, 0.82,0.58,0.08);
+var armL=ball(0.16,0.42,0.16,0xe2cda9,-0.80,0.58,0.22);
+var armR=ball(0.16,0.42,0.16,0xe2cda9, 0.80,0.58,0.22);
 armL.rotation.z=0.14;armR.rotation.z=-0.14;
-ball(0.155,0.17,0.155,0xe2cda9,-0.88,0.21,0.10);
-ball(0.155,0.17,0.155,0xe2cda9, 0.88,0.21,0.10);
+ball(0.155,0.17,0.155,0xe2cda9,-0.86,0.21,0.24);
+ball(0.155,0.17,0.155,0xe2cda9, 0.86,0.21,0.24);
 /* 足: 型紙C、底に短く丸く */
 function foot(x){
   var leg=new THREE.Mesh(
-    new THREE.CylinderGeometry(0.20,0.23,0.30,28),
+    new THREE.CylinderGeometry(0.20,0.23,0.38,28),
     new THREE.MeshStandardMaterial({color:0xe2cda9,roughness:1})
   );
-  leg.position.set(x,0.15,0.42);bodyGroup.add(leg);
-  ball(0.23,0.13,0.28,0xe2cda9,x,0.07,0.50);
+  leg.position.set(x,0.19,0.42);bodyGroup.add(leg);
+  ball(0.23,0.16,0.28,0xe2cda9,x,0.08,0.50);
 }
 foot(-0.36);foot(0.36);
 /* しっぽ: 型紙E、後ろに丸く */
-ball(0.23,0.23,0.23,0xe9d7b9,0,0.42,-0.72);
+ball(0.28,0.28,0.28,0xe9d7b9,0,0.45,-0.78);
 
 /* よんだとき・音楽のときに、小さなハートがふわっと出る */
 var hearts=[];
@@ -529,7 +529,7 @@ function animate(now){
 
   frames++;
   if(now-fpsAt>=1000){
-    verEl.textContent='マスコット試作 v10 ・ '+frames+' fps';
+    verEl.textContent='マスコット試作 v11 ・ '+frames+' fps';
     frames=0;fpsAt=now;
   }
 }
