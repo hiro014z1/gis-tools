@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>箱庭マスコット試作 v39</title>
+<title>箱庭マスコット試作 v40</title>
 <style>
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
   html,body{margin:0;height:100%;overflow:hidden}
@@ -75,7 +75,7 @@
   <div id="hint">なぞって回す ・ マスコットをタップ ・ 2本指で拡大</div>
 </nav>
 <div id="credit" style="position:fixed;right:10px;bottom:8px;font-size:10px;color:#8a7f72;z-index:5">モデル: MadDog2125 / CC BY-NC-SA 4.0</div>
-<div id="ver">マスコット試作 v39</div>
+<div id="ver">マスコット試作 v40</div>
 
 <script>/**
  * @license
@@ -523,7 +523,7 @@ for(var pb=0;pb<phaseBtns.length;pb++){
   phaseBtns[pb].addEventListener('click',function(){setPhase(this.dataset.phase);});
 }
 
-var hopT=-1, danceUntil=0, teaUntil=0, readUntil=0, waterUntil=0;
+var hopT=-1, danceUntil=0, teaUntil=0, readUntil=0, waterUntil=0, windowUntil=0;
 var lines=[
   'こんにちは。ここが、わたしの部屋になる場所です。',
   '家具が来るのが楽しみです。',
@@ -558,7 +558,7 @@ document.getElementById('music').addEventListener('click',function(){
 });
 
 document.getElementById('read').addEventListener('click',function(){
-  readUntil=performance.now()+4200;
+  readUntil=performance.now()+6500;
   spawnHearts(2);say('この本、続きが気になります。','本を読んでいます');
 });
 document.getElementById('water').addEventListener('click',function(){
@@ -566,7 +566,7 @@ document.getElementById('water').addEventListener('click',function(){
   spawnHearts(3);say('お水、どうぞ。元気に育ってね。','植物に水をあげています');
 });
 document.getElementById('windowBtn').addEventListener('click',function(){
-  targetRotY=-0.45;hop();
+  windowUntil=performance.now()+4200;hop();
   say('窓の外、今日はどんな空でしょう。','窓の外を眺めています');
 });
 
@@ -684,15 +684,18 @@ function animate(now){
     jollyGroup.position.y=hopY;
     jollyGroup.scale.set(1.12/Math.sqrt(squash),1.12*breathe*squash,1.12/Math.sqrt(squash));
     jollyGroup.rotation.z=sway;
+    var winTarget=performance.now()<windowUntil?0.75:0;
+    jollyGroup.rotation.y+=(winTarget-jollyGroup.rotation.y)*0.06;
     if(window.__teaCup)window.__teaCup.visible=tea;
     var reading=performance.now()<readUntil, watering=performance.now()<waterUntil;
     if(window.__book)window.__book.visible=reading;
     if(window.__can)window.__can.visible=watering;
+    if(window.__drops){window.__drops.visible=watering;window.__drops.position.y=-((t*0.7)%0.16);}
     if(dancing){window.__bend.uArmL.value=Math.sin(t*7)*0.30;window.__bend.uArmR.value=-Math.sin(t*7)*0.30;
       window.__bend.uLegL.value=Math.sin(t*7)*0.22;window.__bend.uLegR.value=-Math.sin(t*7)*0.22;}
     else if(tea){window.__bend.uArmL.value=0.1;window.__bend.uArmR.value=-0.32+Math.sin(t*2.2)*0.05;
       window.__bend.uLegL.value=0;window.__bend.uLegR.value=0;}
-    else if(reading){window.__bend.uArmL.value=0.42;window.__bend.uArmR.value=-0.42;
+    else if(reading){window.__bend.uArmL.value=0.58;window.__bend.uArmR.value=-0.58;
       window.__bend.uLegL.value=0;window.__bend.uLegR.value=0;}
     else if(watering){window.__bend.uArmL.value=0.08;window.__bend.uArmR.value=-0.45+Math.sin(t*3)*0.07;
       window.__bend.uLegL.value=0;window.__bend.uLegR.value=0;}
@@ -723,7 +726,7 @@ function animate(now){
 
   frames++;
   if(now-fpsAt>=1000){
-    verEl.textContent='マスコット試作 v39 ・ '+frames+' fps';
+    verEl.textContent='マスコット試作 v40 ・ '+frames+' fps';
     frames=0;fpsAt=now;
   }
 }
@@ -813,12 +816,15 @@ var jollyGroup=new THREE.Group();jollyGroup.scale.set(1.12,1.12,1.12);mascot.add
   cup.position.set(0.46,0.58,0.34);cup.visible=false;jollyGroup.add(cup);
   window.__teaCup=cup;
   var book=new THREE.Group();
-  var cover=new THREE.Mesh(new THREE.BoxGeometry(0.42,0.05,0.3),
-    new THREE.MeshStandardMaterial({color:0xc96f5a,roughness:0.9}));
-  var pages=new THREE.Mesh(new THREE.BoxGeometry(0.39,0.035,0.27),
-    new THREE.MeshStandardMaterial({color:0xfff6e6,roughness:1}));
-  pages.position.y=0.012;book.add(cover);book.add(pages);
-  book.position.set(0,0.62,0.52);book.rotation.x=-0.5;book.visible=false;
+  [-1,1].forEach(function(sd){
+    var cover=new THREE.Mesh(new THREE.BoxGeometry(0.3,0.42,0.03),
+      new THREE.MeshStandardMaterial({color:0xc96f5a,roughness:0.9}));
+    cover.position.set(sd*0.145,0,0);cover.rotation.y=sd*-0.38;book.add(cover);
+    var page=new THREE.Mesh(new THREE.BoxGeometry(0.27,0.39,0.012),
+      new THREE.MeshStandardMaterial({color:0xfff6e6,roughness:1}));
+    page.position.set(sd*0.14,0,0.022);page.rotation.y=sd*-0.38;book.add(page);
+  });
+  book.position.set(0,0.72,0.5);book.rotation.x=-0.18;book.visible=false;
   jollyGroup.add(book);window.__book=book;
   var can=new THREE.Group();
   var canBody=new THREE.Mesh(new THREE.CylinderGeometry(0.11,0.13,0.2,18),
@@ -829,6 +835,14 @@ var jollyGroup=new THREE.Group();jollyGroup.scale.set(1.12,1.12,1.12);mascot.add
   can.add(canBody);can.add(spout);
   can.position.set(0.5,0.66,0.35);can.rotation.z=-0.35;can.visible=false;
   jollyGroup.add(can);window.__can=can;
+  var drops=new THREE.Group();
+  for(var di=0;di<14;di++){
+    var drop=new THREE.Mesh(new THREE.SphereGeometry(0.018,8,6),
+      new THREE.MeshBasicMaterial({color:0x7fc4e8,transparent:true,opacity:0.85}));
+    drop.position.set(0.72+(di%4)*0.05,0.55-Math.floor(di/4)*0.16,0.35+((di*7)%3-1)*0.04);
+    drops.add(drop);
+  }
+  drops.visible=false;jollyGroup.add(drops);window.__drops=drops;
   var notes=new THREE.Group();
   [-0.45,0,0.45].forEach(function(x,i){
     var cv=document.createElement('canvas');cv.width=cv.height=128;
