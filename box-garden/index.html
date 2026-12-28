@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>箱庭マスコット試作 v52</title>
+<title>箱庭マスコット試作 v53</title>
 <style>
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
   html,body{margin:0;height:100%;overflow:hidden}
@@ -78,7 +78,7 @@
   <div id="hint">なぞって回す ・ マスコットをタップ ・ 2本指で拡大</div>
 </nav>
 <div id="credit" style="position:fixed;right:10px;bottom:8px;font-size:10px;color:#8a7f72;z-index:5">モデル: MadDog2125 / CC BY-NC-SA 4.0</div>
-<div id="ver">マスコット試作 v52</div>
+<div id="ver">マスコット試作 v53</div>
 
 <script>/**
  * @license
@@ -728,8 +728,8 @@ function animate(now){
       window.__bend.uLegL.value=Math.sin(t*6)*0.4;window.__bend.uLegR.value=-Math.sin(t*6)*0.4;}
     else if(raising){var ra=Math.min(1,(4500-(raiseUntil-performance.now()))/600);
       ra=ra*ra*(3-2*ra);
-      window.__bend.uArmL.value=ra*1.95+Math.sin(t*5)*0.06*ra;
-      window.__bend.uArmR.value=-ra*1.95-Math.sin(t*5+1)*0.06*ra;
+      window.__bend.uArmL.value=ra*1.25+Math.sin(t*5)*0.06*ra;
+      window.__bend.uArmR.value=-ra*1.25-Math.sin(t*5+1)*0.06*ra;
       window.__bend.uLegL.value=0;window.__bend.uLegR.value=0;}
     else{window.__bend.uArmL.value=Math.sin(t*1.7)*0.08;window.__bend.uArmR.value=-Math.sin(t*1.7+0.4)*0.08;
       window.__bend.uLegL.value=0;window.__bend.uLegR.value=0;}
@@ -758,7 +758,7 @@ function animate(now){
 
   frames++;
   if(now-fpsAt>=1000){
-    verEl.textContent='マスコット試作 v52 ・ '+frames+' fps';
+    verEl.textContent='マスコット試作 v53 ・ '+frames+' fps';
     frames=0;fpsAt=now;
   }
 }
@@ -775,7 +775,7 @@ function bendShader(shader){
   'vec3 bendPart(vec3 p,vec2 pivot,float ang,float w){float c=cos(ang*w),sn=sin(ang*w);vec2 d=p.xy-pivot;p.xy=pivot+vec2(d.x*c-d.y*sn,d.x*sn+d.y*c);return p;}\n'+
   shader.vertexShader.replace('#include <begin_vertex>',
   ['#include <begin_vertex>',
-   'vec2 armA=vec2(0.36,0.84),armB=vec2(0.58,0.34);vec2 armP=vec2(abs(position.x),position.y);float armT=clamp(dot(armP-armA,armB-armA)/dot(armB-armA,armB-armA),0.0,1.0);float armD=length(armP-(armA+(armB-armA)*armT));float armW=smoothstep(0.21,0.11,armD)*smoothstep(0.30,0.14,abs(position.z));',
+   'vec2 armA=vec2(0.36,0.84),armB=vec2(0.58,0.34);vec2 armP=vec2(abs(position.x),position.y);float armT=clamp(dot(armP-armA,armB-armA)/dot(armB-armA,armB-armA),0.0,1.0);float armD=length(armP-(armA+(armB-armA)*armT));float armW=smoothstep(0.18,0.09,armD)*smoothstep(0.38,0.48,abs(position.x))*smoothstep(0.30,0.14,abs(position.z));',
    'float legW=smoothstep(0.34,0.16,position.y)*smoothstep(0.05,0.14,abs(position.x))*smoothstep(0.40,0.30,abs(position.x))*smoothstep(0.34,0.18,position.z);',
    'if(position.x<0.0){transformed=bendPart(transformed,vec2(-0.30,0.90),uArmL,armW);transformed=bendPart(transformed,vec2(-0.18,0.21),uLegL,legW);}',
    'else{transformed=bendPart(transformed,vec2(0.30,0.90),uArmR,armW);transformed=bendPart(transformed,vec2(0.18,0.21),uLegR,legW);}'].join('\n'));
@@ -804,7 +804,7 @@ var jollyGroup=new THREE.Group();jollyGroup.scale.set(1.12,1.12,1.12);mascot.add
         'float face=smoothstep(1.0,0.55,pow(position.x/0.37,2.0)+pow((position.y-1.12)/0.26,2.0))*step(0.15,position.z);',
         'float len=mix(0.026,0.004,face);',
         'vec3 p=position+normal*len*uLayer;',
-        'vec2 armA=vec2(0.36,0.84),armB=vec2(0.58,0.34);vec2 armP=vec2(abs(position.x),position.y);float armT=clamp(dot(armP-armA,armB-armA)/dot(armB-armA,armB-armA),0.0,1.0);float armD=length(armP-(armA+(armB-armA)*armT));float armW=smoothstep(0.21,0.11,armD)*smoothstep(0.30,0.14,abs(position.z));',
+        'vec2 armA=vec2(0.36,0.84),armB=vec2(0.58,0.34);vec2 armP=vec2(abs(position.x),position.y);float armT=clamp(dot(armP-armA,armB-armA)/dot(armB-armA,armB-armA),0.0,1.0);float armD=length(armP-(armA+(armB-armA)*armT));float armW=smoothstep(0.18,0.09,armD)*smoothstep(0.38,0.48,abs(position.x))*smoothstep(0.30,0.14,abs(position.z));',
         'float legW=smoothstep(0.34,0.16,position.y)*smoothstep(0.05,0.14,abs(position.x))*smoothstep(0.40,0.30,abs(position.x))*smoothstep(0.34,0.18,position.z);',
         'if(position.x<0.0){p=bendPart(p,vec2(-0.30,0.90),uArmL,armW);p=bendPart(p,vec2(-0.18,0.21),uLegL,legW);}',
         'else{p=bendPart(p,vec2(0.30,0.90),uArmR,armW);p=bendPart(p,vec2(0.18,0.21),uLegR,legW);}',
