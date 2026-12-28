@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>箱庭マスコット試作 v4</title>
+<title>箱庭マスコット試作 v5</title>
 <style>
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
   html,body{margin:0;height:100%;overflow:hidden}
@@ -71,7 +71,7 @@
   </div>
   <div id="hint">なぞって回す ・ マスコットをタップ ・ 2本指で拡大</div>
 </nav>
-<div id="ver">マスコット試作 v4</div>
+<div id="ver">マスコット試作 v5</div>
 
 <script>/**
  * @license
@@ -95,8 +95,8 @@ var MASCOT={
   shadeColor:0xd9c3a2,
   cheekColor:0xf4afa0,
   eyeColor:0x3a3129,
-  height:1.72,      /* 少し低く、丸く */
-  width:1.50,
+  height:1.58,      /* 少し低く、丸く */
+  width:1.58,
   fluffLayers:5     /* Android 10向けに薄い層は5枚まで */
 };
 
@@ -201,7 +201,7 @@ function fluffMaterial(isShell,layer){
       uLightDir:{value:new THREE.Vector3(0.5,0.75,0.6).normalize()},
       uLightColor:{value:new THREE.Color(0xfff4e0)},
       uRimColor:{value:new THREE.Color(0xffffff)},
-      uAmbient:{value:0.74},
+      uAmbient:{value:0.66},
       uLayer:{value:layer||0},
       uShell:{value:isShell?1:0}
     },
@@ -274,31 +274,35 @@ function ball(rx,ry,rz,color,x,y,z,opacity){
   m.scale.set(rx,ry,rz);m.position.set(x,y,z);
   bodyGroup.add(m);return m;
 }
-/* 本物に寄せる: 大きな淡い顔パネルを、フードの中に */
-ball(0.47,0.39,0.24,0xfff2df,0,1.13,0.40);
-var eyeL=ball(0.046,0.056,0.030,0x1d1712,-0.19,1.16,0.625);
-var eyeR=ball(0.046,0.056,0.030,0x1d1712, 0.19,1.16,0.625);
-ball(0.015,0.019,0.01,0xffffff,-0.175,1.185,0.653);
-ball(0.015,0.019,0.01,0xffffff, 0.205,1.185,0.653);
-ball(0.095,0.058,0.02,0xf3a9a0,-0.31,1.01,0.585,0.78);
-ball(0.095,0.058,0.02,0xf3a9a0, 0.31,1.01,0.585,0.78);
-/* 口: 小さな笑顔の弧 */
+/* 本物に寄せる: 大きな淡い顔パネルを、フードの縁で囲む */
+ball(0.48,0.40,0.20,0xfff0da,0,1.04,0.52);
+var hoodRim=new THREE.Mesh(
+  new THREE.TorusGeometry(0.475,0.095,18,48),
+  new THREE.MeshStandardMaterial({color:0xf1e2c8,roughness:1})
+);
+hoodRim.position.set(0,1.04,0.56);hoodRim.scale.set(1,0.86,0.7);
+bodyGroup.add(hoodRim);
+var eyeL=ball(0.060,0.070,0.034,0x17110d,-0.20,1.08,0.705);
+var eyeR=ball(0.060,0.070,0.034,0x17110d, 0.20,1.08,0.705);
+ball(0.016,0.020,0.01,0xffffff,-0.185,1.105,0.738);
+ball(0.016,0.020,0.01,0xffffff, 0.215,1.105,0.738);
+ball(0.115,0.072,0.022,0xf09a92,-0.32,0.93,0.675,0.88);
+ball(0.115,0.072,0.022,0xf09a92, 0.32,0.93,0.675,0.88);
 var smileCurve=new THREE.CatmullRomCurve3([
-  new THREE.Vector3(-0.065,1.045,0.645),
-  new THREE.Vector3(0,0.995,0.665),
-  new THREE.Vector3(0.065,1.045,0.645)
+  new THREE.Vector3(-0.075,0.985,0.725),
+  new THREE.Vector3(0,0.925,0.745),
+  new THREE.Vector3(0.075,0.985,0.725)
 ]);
 var smile=new THREE.Mesh(
-  new THREE.TubeGeometry(smileCurve,20,0.012,8,false),
-  new THREE.MeshStandardMaterial({color:0x1d1712,roughness:0.9})
+  new THREE.TubeGeometry(smileCurve,20,0.014,8,false),
+  new THREE.MeshStandardMaterial({color:0x17110d,roughness:0.9})
 );
 bodyGroup.add(smile);
-/* 手は体の脇に小さく、足は裾から少しだけ */
-var armL=ball(0.13,0.21,0.13,MASCOT.bodyColor,-0.74,0.58,0.16);
-var armR=ball(0.13,0.21,0.13,MASCOT.bodyColor, 0.74,0.58,0.16);
+var armL=ball(0.13,0.21,0.13,0xe9d7b9,-0.78,0.54,0.16);
+var armR=ball(0.13,0.21,0.13,0xe9d7b9, 0.78,0.54,0.16);
 armL.rotation.z=0.38;armR.rotation.z=-0.38;
-ball(0.17,0.07,0.24,0xe9d6b8,-0.27,0.045,0.60);
-ball(0.17,0.07,0.24,0xe9d6b8, 0.27,0.045,0.60);
+ball(0.17,0.07,0.24,0xe9d6b8,-0.27,0.045,0.62);
+ball(0.17,0.07,0.24,0xe9d6b8, 0.27,0.045,0.62);
 
 /* よんだとき・音楽のときに、小さなハートがふわっと出る */
 var hearts=[];
@@ -496,8 +500,8 @@ function animate(now){
   /* まばたき */
   var blink=(t%3.7);
   var eyeScale=(blink>3.55)?0.12:1;
-  eyeL.scale.y=0.056*eyeScale;
-  eyeR.scale.y=0.056*eyeScale;
+  eyeL.scale.y=0.070*eyeScale;
+  eyeR.scale.y=0.070*eyeScale;
 
   for(var hi=hearts.length-1;hi>=0;hi--){
     var h=hearts[hi],age=(now-h.userData.born)/h.userData.life;
@@ -512,7 +516,7 @@ function animate(now){
 
   frames++;
   if(now-fpsAt>=1000){
-    verEl.textContent='マスコット試作 v4 ・ '+frames+' fps';
+    verEl.textContent='マスコット試作 v5 ・ '+frames+' fps';
     frames=0;fpsAt=now;
   }
 }
