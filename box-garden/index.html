@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>箱庭マスコット試作 v41</title>
+<title>箱庭マスコット試作 v42</title>
 <style>
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
   html,body{margin:0;height:100%;overflow:hidden}
@@ -71,11 +71,12 @@
     <button id="read">読書</button>
     <button id="water">水やり</button>
     <button id="windowBtn">窓</button>
+    <button id="skel">骨格</button>
   </div>
   <div id="hint">なぞって回す ・ マスコットをタップ ・ 2本指で拡大</div>
 </nav>
 <div id="credit" style="position:fixed;right:10px;bottom:8px;font-size:10px;color:#8a7f72;z-index:5">モデル: MadDog2125 / CC BY-NC-SA 4.0</div>
-<div id="ver">マスコット試作 v41</div>
+<div id="ver">マスコット試作 v42</div>
 
 <script>/**
  * @license
@@ -557,6 +558,11 @@ document.getElementById('music').addEventListener('click',function(){
   spawnHearts(7);say('音楽に合わせて、ゆらゆらします。','音楽に合わせて踊っています');
 });
 
+document.getElementById('skel').addEventListener('click',function(){
+  if(window.__skel){window.__skel.visible=!window.__skel.visible;
+    say(window.__skel.visible?'骨格を表示しています。丸が関節の中心です。':'骨格を隠しました。',
+        window.__skel.visible?'骨格表示中':'');}
+});
 document.getElementById('read').addEventListener('click',function(){
   readUntil=performance.now()+6500;teaUntil=0;waterUntil=0;windowUntil=0;danceUntil=0;
   spawnHearts(2);say('この本、続きが気になります。','本を読んでいます');
@@ -726,7 +732,7 @@ function animate(now){
 
   frames++;
   if(now-fpsAt>=1000){
-    verEl.textContent='マスコット試作 v41 ・ '+frames+' fps';
+    verEl.textContent='マスコット試作 v42 ・ '+frames+' fps';
     frames=0;fpsAt=now;
   }
 }
@@ -843,6 +849,28 @@ var jollyGroup=new THREE.Group();jollyGroup.scale.set(1.12,1.12,1.12);mascot.add
     drops.add(drop);
   }
   drops.visible=false;jollyGroup.add(drops);window.__drops=drops;
+  var skel=new THREE.Group();
+  var joints={head:[0,1.28,0.1],neck:[0,0.98,0.05],hipC:[0,0.42,0],
+    shL:[-0.30,0.90,0],elL:[-0.46,0.66,0],haL:[-0.54,0.42,0.02],
+    shR:[0.30,0.90,0],elR:[0.46,0.66,0],haR:[0.54,0.42,0.02],
+    hipL:[-0.18,0.30,0],ftL:[-0.20,0.05,0.08],
+    hipR:[0.18,0.30,0],ftR:[0.20,0.05,0.08]};
+  var bones=[['head','neck'],['neck','hipC'],['neck','shL'],['shL','elL'],['elL','haL'],
+    ['neck','shR'],['shR','elR'],['elR','haR'],['hipC','hipL'],['hipL','ftL'],
+    ['hipC','hipR'],['hipR','ftR']];
+  var lineMat=new THREE.LineBasicMaterial({color:0xff3355,depthTest:false,transparent:true,opacity:0.95});
+  bones.forEach(function(b){
+    var g=new THREE.BufferGeometry().setFromPoints([
+      new THREE.Vector3(joints[b[0]][0],joints[b[0]][1],joints[b[0]][2]),
+      new THREE.Vector3(joints[b[1]][0],joints[b[1]][1],joints[b[1]][2])]);
+    var line=new THREE.Line(g,lineMat);line.renderOrder=99;skel.add(line);
+  });
+  Object.keys(joints).forEach(function(k){
+    var j=new THREE.Mesh(new THREE.SphereGeometry(0.035,12,10),
+      new THREE.MeshBasicMaterial({color:0xffcc00,depthTest:false}));
+    j.position.set(joints[k][0],joints[k][1],joints[k][2]);j.renderOrder=100;skel.add(j);
+  });
+  skel.visible=false;jollyGroup.add(skel);window.__skel=skel;
   var notes=new THREE.Group();
   [-0.45,0,0.45].forEach(function(x,i){
     var cv=document.createElement('canvas');cv.width=cv.height=128;
