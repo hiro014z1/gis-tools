@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>箱庭マスコット試作 v37</title>
+<title>箱庭マスコット試作 v38</title>
 <style>
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
   html,body{margin:0;height:100%;overflow:hidden}
@@ -72,7 +72,7 @@
   <div id="hint">なぞって回す ・ マスコットをタップ ・ 2本指で拡大</div>
 </nav>
 <div id="credit" style="position:fixed;right:10px;bottom:8px;font-size:10px;color:#8a7f72;z-index:5">モデル: MadDog2125 / CC BY-NC-SA 4.0</div>
-<div id="ver">マスコット試作 v37</div>
+<div id="ver">マスコット試作 v38</div>
 
 <script>/**
  * @license
@@ -336,6 +336,50 @@ var roomGroup=new THREE.Group();mascot.add(roomGroup);
   var tableLeg=new THREE.Mesh(new THREE.CylinderGeometry(0.045,0.045,0.5,12),
     new THREE.MeshStandardMaterial({color:0x8a6844,roughness:0.8}));
   tableLeg.position.set(-1.15,0.26,-0.55);roomGroup.add(tableLeg);
+  /* 本棚（奥壁・左寄り） */
+  var shelf=new THREE.Group();shelf.position.set(-1.55,0,-2.42);roomGroup.add(shelf);
+  function bbox(w,h,d,color,x,y,z,parent){
+    var m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),
+      new THREE.MeshStandardMaterial({color:color,roughness:0.9}));
+    m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;(parent||roomGroup).add(m);return m;
+  }
+  bbox(0.08,2.0,0.34,0xa87f52,-0.55,1.0,0,shelf);
+  bbox(0.08,2.0,0.34,0xa87f52,0.55,1.0,0,shelf);
+  bbox(1.18,0.08,0.34,0xa87f52,0,2.0,0,shelf);
+  bbox(1.18,0.08,0.34,0xa87f52,0,0.06,0,shelf);
+  var bookColors=[0xc96f5a,0x7a9cc6,0x8fb573,0xe3c878,0xb58ac6,0xe8a7b4,0x6fa8a0];
+  [0.55,1.05,1.55].forEach(function(sy,si){
+    bbox(1.02,0.06,0.3,0xb98d5f,0,sy,0,shelf);
+    var bx=-0.46;
+    for(var bi=0;bi<9;bi++){
+      var bw=0.07+((bi*37+si*13)%3)*0.02,bh=0.3+((bi*29+si*7)%3)*0.06;
+      bbox(bw,bh,0.22,bookColors[(bi+si*3)%7],bx+bw/2,sy+0.03+bh/2,0,shelf);
+      bx+=bw+0.015;
+    }
+  });
+  /* 観葉植物（右手前） */
+  var pot=new THREE.Mesh(new THREE.CylinderGeometry(0.22,0.17,0.34,20),
+    new THREE.MeshStandardMaterial({color:0xc98a6b,roughness:1}));
+  pot.position.set(2.15,0.17,0.75);pot.castShadow=true;roomGroup.add(pot);
+  for(var li=0;li<9;li++){
+    var leaf=new THREE.Mesh(new THREE.SphereGeometry(0.16,10,8),
+      new THREE.MeshStandardMaterial({color:li%2?0x7fae74:0x93bf85,roughness:1}));
+    var la=li/9*Math.PI*2;
+    leaf.position.set(2.15+Math.cos(la)*0.17,0.62+(li%3)*0.14,0.75+Math.sin(la)*0.17);
+    leaf.scale.set(1,1.5,0.55);leaf.rotation.z=Math.cos(la)*0.5;leaf.castShadow=true;roomGroup.add(leaf);
+  }
+  /* フロアランプ（右奥） */
+  var lampPole=new THREE.Mesh(new THREE.CylinderGeometry(0.03,0.03,1.5,10),
+    new THREE.MeshStandardMaterial({color:0x8a6844,roughness:0.7}));
+  lampPole.position.set(2.35,0.75,-1.9);roomGroup.add(lampPole);
+  var shadeMat=new THREE.MeshStandardMaterial({color:0xf6e3c2,roughness:1,emissive:0x000000});
+  window.__shadeMat=shadeMat;
+  var shade=new THREE.Mesh(new THREE.CylinderGeometry(0.24,0.32,0.42,24,1,true),shadeMat);
+  shade.position.set(2.35,1.62,-1.9);roomGroup.add(shade);
+  var lampLight=new THREE.PointLight(0xffd9a0,0,4.5);
+  lampLight.position.set(2.35,1.55,-1.9);roomGroup.add(lampLight);
+  window.__lampLight=lampLight;
+
 
 })();
 
@@ -463,6 +507,8 @@ function setPhase(key){
     mats[i].uniforms.uRimColor.value.setHex(p.rim);
     mats[i].uniforms.uAmbient.value=(key==='night'?0.34:0.62);
   }
+  if(window.__lampLight)window.__lampLight.intensity=(key==='night'?0.9:key==='evening'?0.45:0);
+  if(window.__shadeMat)window.__shadeMat.emissive.set(key==='night'?0xffb864:key==='evening'?0xcc8438:0x000000);
   if(window.__skyMat)window.__skyMat.color.set(
     key==='morning'?0xffe3b8:key==='noon'?0xbfe0f2:key==='evening'?0xffb27a:0x2c3a63);
   var btns=document.querySelectorAll('#phases button');
@@ -654,7 +700,7 @@ function animate(now){
 
   frames++;
   if(now-fpsAt>=1000){
-    verEl.textContent='マスコット試作 v37 ・ '+frames+' fps';
+    verEl.textContent='マスコット試作 v38 ・ '+frames+' fps';
     frames=0;fpsAt=now;
   }
 }
