@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>箱庭マスコット試作 v11</title>
+<title>箱庭マスコット試作 v12</title>
 <style>
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
   html,body{margin:0;height:100%;overflow:hidden}
@@ -71,7 +71,7 @@
   </div>
   <div id="hint">なぞって回す ・ マスコットをタップ ・ 2本指で拡大</div>
 </nav>
-<div id="ver">マスコット試作 v11</div>
+<div id="ver">マスコット試作 v12</div>
 
 <script>/**
  * @license
@@ -252,7 +252,7 @@ var geo=bodyGeometry();
 var bodyMat=fluffMaterial(false,0);
 var body=new THREE.Mesh(geo,bodyMat);
 body.castShadow=true;
-bodyGroup.add(body);
+body.scale.set(1,1,0.84);bodyGroup.add(body);
 
 var shellMats=[];
 for(var li=1;li<=MASCOT.fluffLayers;li++){
@@ -260,7 +260,7 @@ for(var li=1;li<=MASCOT.fluffLayers;li++){
   shellMats.push(sm);
   var shell=new THREE.Mesh(geo,sm);
   var s=1+li*0.014;
-  shell.scale.set(s,1+li*0.007,s);
+  shell.scale.set(s,1+li*0.007,s*0.84);
   shell.renderOrder=li;
   bodyGroup.add(shell);
 }
@@ -275,23 +275,23 @@ function ball(rx,ry,rz,color,x,y,z,opacity){
   bodyGroup.add(m);return m;
 }
 /* 型紙「まあるい白い子」の比率: 顔は体の約6割、腕は脇、足は底、後ろにしっぽ */
-ball(0.53,0.37,0.17,0xf3d9b8,0,1.08,0.66);
+ball(0.53,0.37,0.11,0xf3d9b8,0,1.08,0.54);
 var hoodRim=new THREE.Mesh(
   new THREE.TorusGeometry(0.53,0.045,18,56),
   new THREE.MeshStandardMaterial({color:0xecd9ba,roughness:1})
 );
-hoodRim.position.set(0,1.08,0.70);hoodRim.scale.set(1,0.70,0.6);
+hoodRim.position.set(0,1.08,0.56);hoodRim.scale.set(1,0.70,0.6);
 bodyGroup.add(hoodRim);
-var eyeL=ball(0.058,0.068,0.034,0x17110d,-0.24,1.10,0.825);
-var eyeR=ball(0.058,0.068,0.034,0x17110d, 0.24,1.10,0.825);
-ball(0.015,0.019,0.01,0xffffff,-0.225,1.125,0.855);
-ball(0.015,0.019,0.01,0xffffff, 0.255,1.125,0.855);
-ball(0.14,0.09,0.022,0xefa198,-0.35,0.97,0.78,0.70);
-ball(0.14,0.09,0.022,0xefa198, 0.35,0.97,0.78,0.70);
+var eyeL=ball(0.058,0.068,0.034,0x17110d,-0.24,1.10,0.66);
+var eyeR=ball(0.058,0.068,0.034,0x17110d, 0.24,1.10,0.66);
+ball(0.015,0.019,0.01,0xffffff,-0.225,1.125,0.69);
+ball(0.015,0.019,0.01,0xffffff, 0.255,1.125,0.69);
+ball(0.14,0.09,0.022,0xefa198,-0.35,0.97,0.62,0.70);
+ball(0.14,0.09,0.022,0xefa198, 0.35,0.97,0.62,0.70);
 var smileCurve=new THREE.CatmullRomCurve3([
-  new THREE.Vector3(-0.075,1.03,0.845),
-  new THREE.Vector3(0,0.975,0.865),
-  new THREE.Vector3(0.075,1.03,0.845)
+  new THREE.Vector3(-0.075,1.03,0.675),
+  new THREE.Vector3(0,0.975,0.695),
+  new THREE.Vector3(0.075,1.03,0.675)
 ]);
 var smile=new THREE.Mesh(
   new THREE.TubeGeometry(smileCurve,20,0.014,8,false),
@@ -310,12 +310,12 @@ function foot(x){
     new THREE.CylinderGeometry(0.20,0.23,0.38,28),
     new THREE.MeshStandardMaterial({color:0xe2cda9,roughness:1})
   );
-  leg.position.set(x,0.19,0.42);bodyGroup.add(leg);
-  ball(0.23,0.16,0.28,0xe2cda9,x,0.08,0.50);
+  leg.position.set(x,0.19,0.36);bodyGroup.add(leg);
+  ball(0.23,0.16,0.28,0xe2cda9,x,0.08,0.44);
 }
 foot(-0.36);foot(0.36);
 /* しっぽ: 型紙E、後ろに丸く */
-ball(0.28,0.28,0.28,0xe9d7b9,0,0.45,-0.78);
+ball(0.28,0.28,0.28,0xe9d7b9,0,0.45,-0.68);
 
 /* よんだとき・音楽のときに、小さなハートがふわっと出る */
 var hearts=[];
@@ -529,7 +529,7 @@ function animate(now){
 
   frames++;
   if(now-fpsAt>=1000){
-    verEl.textContent='マスコット試作 v11 ・ '+frames+' fps';
+    verEl.textContent='マスコット試作 v12 ・ '+frames+' fps';
     frames=0;fpsAt=now;
   }
 }
