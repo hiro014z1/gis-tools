@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>箱庭マスコット試作 v28</title>
+<title>箱庭マスコット試作 v29</title>
 <style>
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
   html,body{margin:0;height:100%;overflow:hidden}
@@ -72,7 +72,7 @@
   <div id="hint">なぞって回す ・ マスコットをタップ ・ 2本指で拡大</div>
 </nav>
 <div id="credit" style="position:fixed;right:10px;bottom:8px;font-size:10px;color:#8a7f72;z-index:5">モデル: MadDog2125 / CC BY-NC-SA 4.0</div>
-<div id="ver">マスコット試作 v28</div>
+<div id="ver">マスコット試作 v29</div>
 
 <script>/**
  * @license
@@ -402,6 +402,18 @@ document.getElementById('tea').addEventListener('click',function(){
   spawnHearts(3);say('ありがとうございます。ほっとしますね。','お茶を飲んでいます');
 });
 document.getElementById('music').addEventListener('click',function(){
+  try{
+    var AC=window.AudioContext||window.webkitAudioContext;
+    if(AC){var ac=window.__ac||(window.__ac=new AC());
+      [523,659,784,659,880,784,659,523].forEach(function(f,i){
+        var o=ac.createOscillator(),gn=ac.createGain();
+        o.type='sine';o.frequency.value=f;
+        gn.gain.setValueAtTime(0.12,ac.currentTime+i*0.32);
+        gn.gain.exponentialRampToValueAtTime(0.001,ac.currentTime+i*0.32+0.3);
+        o.connect(gn);gn.connect(ac.destination);
+        o.start(ac.currentTime+i*0.32);o.stop(ac.currentTime+i*0.32+0.32);
+      });}
+  }catch(e){}
   danceUntil=performance.now()+5200;
   spawnHearts(7);say('音楽に合わせて、ゆらゆらします。','音楽に合わせて踊っています');
 });
@@ -516,6 +528,14 @@ function animate(now){
     armR.rotation.z=-0.22-Math.sin(t*1.7+0.4)*0.05;
   }
   bodyGroup.position.y=hopY;
+  if(typeof jollyGroup!=='undefined'){
+    jollyGroup.position.y=hopY;
+    jollyGroup.scale.set(1.12/Math.sqrt(squash),1.12*breathe*squash,1.12/Math.sqrt(squash));
+    jollyGroup.rotation.z=sway;
+    if(window.__teaCup)window.__teaCup.visible=tea;
+    if(window.__notes){window.__notes.visible=dancing;
+      window.__notes.children.forEach(function(n,i){n.position.y=1.55+Math.abs(Math.sin(t*7+i))*0.18;});}
+  }
   bodyGroup.scale.set(2-squash>1.08?1.04:1/Math.sqrt(squash),breathe*squash,1/Math.sqrt(squash));
   bodyGroup.rotation.z=sway;
 
@@ -538,7 +558,7 @@ function animate(now){
 
   frames++;
   if(now-fpsAt>=1000){
-    verEl.textContent='マスコット試作 v28 ・ '+frames+' fps';
+    verEl.textContent='マスコット試作 v29 ・ '+frames+' fps';
     frames=0;fpsAt=now;
   }
 }
@@ -598,6 +618,24 @@ var jollyGroup=new THREE.Group();jollyGroup.scale.set(1.12,1.12,1.12);mascot.add
   var lips=new THREE.Mesh(new THREE.TubeGeometry(lipCurve,16,0.006,8,false),
     new THREE.MeshStandardMaterial({color:0x17110d,roughness:0.85}));
   jollyGroup.add(lips);
+  var cup=new THREE.Group();
+  var cupBody=new THREE.Mesh(new THREE.CylinderGeometry(0.09,0.065,0.09,24,1,true),
+    new THREE.MeshStandardMaterial({color:0xf6c9d4,roughness:0.5,side:THREE.DoubleSide}));
+  var teaTop=new THREE.Mesh(new THREE.CircleGeometry(0.082,24),
+    new THREE.MeshStandardMaterial({color:0xb5763a,roughness:0.35}));
+  teaTop.rotation.x=-Math.PI/2;teaTop.position.y=0.04;
+  cup.add(cupBody);cup.add(teaTop);
+  cup.position.set(0.34,0.72,0.38);cup.visible=false;jollyGroup.add(cup);
+  window.__teaCup=cup;
+  var notes=new THREE.Group();
+  [-0.45,0,0.45].forEach(function(x,i){
+    var cv=document.createElement('canvas');cv.width=cv.height=128;
+    var cx=cv.getContext('2d');cx.font='96px sans-serif';cx.fillStyle='#e58aa5';
+    cx.textAlign='center';cx.fillText('♪',64,96);
+    var sp=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(cv),transparent:true}));
+    sp.scale.set(0.28,0.28,1);sp.position.set(x,1.55,0.25);notes.add(sp);
+  });
+  notes.visible=false;jollyGroup.add(notes);window.__notes=notes;
 })();
 requestAnimationFrame(animate);
 })();
