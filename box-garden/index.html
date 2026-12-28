@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>箱庭マスコット試作 v48</title>
+<title>箱庭マスコット試作 v49</title>
 <style>
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
   html,body{margin:0;height:100%;overflow:hidden}
@@ -77,7 +77,7 @@
   <div id="hint">なぞって回す ・ マスコットをタップ ・ 2本指で拡大</div>
 </nav>
 <div id="credit" style="position:fixed;right:10px;bottom:8px;font-size:10px;color:#8a7f72;z-index:5">モデル: MadDog2125 / CC BY-NC-SA 4.0</div>
-<div id="ver">マスコット試作 v48</div>
+<div id="ver">マスコット試作 v49</div>
 
 <script>/**
  * @license
@@ -710,7 +710,7 @@ function animate(now){
     if(window.__book)window.__book.visible=reading;
     if(window.__can)window.__can.visible=watering;
     if(window.__drops){window.__drops.visible=watering;window.__drops.position.y=-((t*0.7)%0.16);}
-    if(dancing){window.__bend.uArmL.value=Math.sin(t*7)*0.30;window.__bend.uArmR.value=-Math.sin(t*7)*0.30;
+    if(dancing){window.__bend.uArmL.value=0.22+Math.sin(t*7)*0.20;window.__bend.uArmR.value=-0.22-Math.sin(t*7)*0.20;
       window.__bend.uLegL.value=Math.sin(t*7)*0.22;window.__bend.uLegR.value=-Math.sin(t*7)*0.22;}
     else if(tea){window.__bend.uArmL.value=0.1;window.__bend.uArmR.value=-0.32+Math.sin(t*2.2)*0.05;
       window.__bend.uLegL.value=0;window.__bend.uLegR.value=0;}
@@ -718,7 +718,7 @@ function animate(now){
       window.__bend.uLegL.value=0;window.__bend.uLegR.value=0;}
     else if(watering){window.__bend.uArmL.value=0.08;window.__bend.uArmR.value=-0.45+Math.sin(t*3)*0.07;
       window.__bend.uLegL.value=0;window.__bend.uLegR.value=0;}
-    else if(walking){window.__bend.uArmL.value=Math.sin(t*6)*0.35;window.__bend.uArmR.value=-Math.sin(t*6)*0.35;
+    else if(walking){window.__bend.uArmL.value=0.14+Math.sin(t*6)*0.24;window.__bend.uArmR.value=-0.14-Math.sin(t*6)*0.24;
       window.__bend.uLegL.value=Math.sin(t*6)*0.4;window.__bend.uLegR.value=-Math.sin(t*6)*0.4;}
     else{window.__bend.uArmL.value=Math.sin(t*1.7)*0.08;window.__bend.uArmR.value=-Math.sin(t*1.7+0.4)*0.08;
       window.__bend.uLegL.value=0;window.__bend.uLegR.value=0;}
@@ -747,7 +747,7 @@ function animate(now){
 
   frames++;
   if(now-fpsAt>=1000){
-    verEl.textContent='マスコット試作 v48 ・ '+frames+' fps';
+    verEl.textContent='マスコット試作 v49 ・ '+frames+' fps';
     frames=0;fpsAt=now;
   }
 }
