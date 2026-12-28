@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>箱庭マスコット試作 v8</title>
+<title>箱庭マスコット試作 v9</title>
 <style>
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
   html,body{margin:0;height:100%;overflow:hidden}
@@ -71,7 +71,7 @@
   </div>
   <div id="hint">なぞって回す ・ マスコットをタップ ・ 2本指で拡大</div>
 </nav>
-<div id="ver">マスコット試作 v8</div>
+<div id="ver">マスコット試作 v9</div>
 
 <script>/**
  * @license
@@ -129,7 +129,7 @@ stage.appendChild(renderer.domElement);
 
 var scene=new THREE.Scene();
 var camera=new THREE.PerspectiveCamera(34,window.innerWidth/window.innerHeight,0.1,50);
-var camDist=6.7;
+var camDist=7.4;
 camera.position.set(0,2.5,camDist);
 
 var hemi=new THREE.HemisphereLight(0xffffff,0xe3d2b8,0.95);
@@ -274,47 +274,42 @@ function ball(rx,ry,rz,color,x,y,z,opacity){
   m.scale.set(rx,ry,rz);m.position.set(x,y,z);
   bodyGroup.add(m);return m;
 }
-/* 顔は体の曲面に沿う帯状パネルにして、体に埋もれないようにする */
-var facePanel=new THREE.Mesh(
-  new THREE.CylinderGeometry(0.70,0.80,0.82,48,1,true,-0.88,1.76),
-  new THREE.MeshStandardMaterial({color:0xf7e3c6,roughness:1,side:THREE.DoubleSide})
-);
-facePanel.position.set(0,1.06,0.02);
-bodyGroup.add(facePanel);
+/* 顔は丸い楕円パネルを体より前に出し、中央が埋もれないようにする */
+ball(0.62,0.43,0.18,0xf6dfc2,0,1.04,0.68);
 var hoodRim=new THREE.Mesh(
-  new THREE.TorusGeometry(0.60,0.070,18,56),
-  new THREE.MeshStandardMaterial({color:0xf1e2c8,roughness:1})
+  new THREE.TorusGeometry(0.62,0.050,18,56),
+  new THREE.MeshStandardMaterial({color:0xecd9ba,roughness:1})
 );
-hoodRim.position.set(0,1.06,0.58);hoodRim.scale.set(1,0.72,0.65);
+hoodRim.position.set(0,1.04,0.72);hoodRim.scale.set(1,0.70,0.6);
 bodyGroup.add(hoodRim);
-var eyeL=ball(0.055,0.065,0.032,0x17110d,-0.27,1.08,0.72);
-var eyeR=ball(0.055,0.065,0.032,0x17110d, 0.27,1.08,0.72);
-ball(0.014,0.018,0.01,0xffffff,-0.255,1.105,0.75);
-ball(0.014,0.018,0.01,0xffffff, 0.285,1.105,0.75);
-ball(0.14,0.088,0.022,0xf2a49c,-0.42,0.93,0.65,0.62);
-ball(0.14,0.088,0.022,0xf2a49c, 0.42,0.93,0.65,0.62);
+var eyeL=ball(0.055,0.065,0.032,0x17110d,-0.27,1.07,0.855);
+var eyeR=ball(0.055,0.065,0.032,0x17110d, 0.27,1.07,0.855);
+ball(0.014,0.018,0.01,0xffffff,-0.255,1.095,0.885);
+ball(0.014,0.018,0.01,0xffffff, 0.285,1.095,0.885);
+ball(0.16,0.10,0.022,0xf0a198,-0.42,0.93,0.80,0.55);
+ball(0.16,0.10,0.022,0xf0a198, 0.42,0.93,0.80,0.55);
 var smileCurve=new THREE.CatmullRomCurve3([
-  new THREE.Vector3(-0.070,1.00,0.775),
-  new THREE.Vector3(0,0.945,0.795),
-  new THREE.Vector3(0.070,1.00,0.775)
+  new THREE.Vector3(-0.070,1.00,0.875),
+  new THREE.Vector3(0,0.945,0.895),
+  new THREE.Vector3(0.070,1.00,0.875)
 ]);
 var smile=new THREE.Mesh(
   new THREE.TubeGeometry(smileCurve,20,0.013,8,false),
   new THREE.MeshStandardMaterial({color:0x17110d,roughness:0.9})
 );
 bodyGroup.add(smile);
-var armL=ball(0.155,0.40,0.155,0xe9d7b9,-0.84,0.56,0.10);
-var armR=ball(0.155,0.40,0.155,0xe9d7b9, 0.84,0.56,0.10);
+var armL=ball(0.155,0.40,0.155,0xe2cda9,-0.84,0.56,0.10);
+var armR=ball(0.155,0.40,0.155,0xe2cda9, 0.84,0.56,0.10);
 armL.rotation.z=0.16;armR.rotation.z=-0.16;
-ball(0.15,0.16,0.15,0xe9d7b9,-0.90,0.20,0.12);
-ball(0.15,0.16,0.15,0xe9d7b9, 0.90,0.20,0.12);
+ball(0.15,0.16,0.15,0xe2cda9,-0.90,0.20,0.12);
+ball(0.15,0.16,0.15,0xe2cda9, 0.90,0.20,0.12);
 function foot(x){
   var leg=new THREE.Mesh(
     new THREE.CylinderGeometry(0.20,0.22,0.30,28),
-    new THREE.MeshStandardMaterial({color:0xe9d7b9,roughness:1})
+    new THREE.MeshStandardMaterial({color:0xe2cda9,roughness:1})
   );
-  leg.position.set(x,0.15,0.34);bodyGroup.add(leg);
-  ball(0.22,0.13,0.27,0xe9d7b9,x,0.07,0.42);
+  leg.position.set(x,0.15,0.44);bodyGroup.add(leg);
+  ball(0.22,0.13,0.27,0xe2cda9,x,0.07,0.52);
 }
 foot(-0.34);foot(0.34);
 
@@ -525,12 +520,12 @@ function animate(now){
     h.material.opacity=0.9*(1-age);
   }
   camera.position.set(0,2.5,camDist);
-  camera.lookAt(0,0.92,0);
+  camera.lookAt(0,0.84,0);
   renderer.render(scene,camera);
 
   frames++;
   if(now-fpsAt>=1000){
-    verEl.textContent='マスコット試作 v8 ・ '+frames+' fps';
+    verEl.textContent='マスコット試作 v9 ・ '+frames+' fps';
     frames=0;fpsAt=now;
   }
 }
