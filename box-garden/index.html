@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>箱庭マスコット試作 v45</title>
+<title>箱庭マスコット試作 v46</title>
 <style>
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
   html,body{margin:0;height:100%;overflow:hidden}
@@ -76,7 +76,7 @@
   <div id="hint">なぞって回す ・ マスコットをタップ ・ 2本指で拡大</div>
 </nav>
 <div id="credit" style="position:fixed;right:10px;bottom:8px;font-size:10px;color:#8a7f72;z-index:5">モデル: MadDog2125 / CC BY-NC-SA 4.0</div>
-<div id="ver">マスコット試作 v45</div>
+<div id="ver">マスコット試作 v46</div>
 
 <script>/**
  * @license
@@ -732,7 +732,7 @@ function animate(now){
 
   frames++;
   if(now-fpsAt>=1000){
-    verEl.textContent='マスコット試作 v45 ・ '+frames+' fps';
+    verEl.textContent='マスコット試作 v46 ・ '+frames+' fps';
     frames=0;fpsAt=now;
   }
 }
@@ -850,13 +850,13 @@ var jollyGroup=new THREE.Group();jollyGroup.scale.set(1.12,1.12,1.12);mascot.add
   }
   drops.visible=false;jollyGroup.add(drops);window.__drops=drops;
   var skel=new THREE.Group();
-  var joints={head:[0,1.28,0.1],neck:[0,0.98,0.05],hipC:[0,0.33,0],
+  var joints={head:[0,1.28,0.1],neck:[0,0.98,0.05],chest:[0,0.84,0.03],hipC:[0,0.33,0],
     shL:[-0.36,0.84,0],elL:[-0.50,0.60,0],haL:[-0.58,0.34,0.04],
     shR:[0.36,0.84,0],elR:[0.50,0.60,0],haR:[0.58,0.34,0.04],
     hipL:[-0.18,0.21,0],ftL:[-0.22,0.04,0.16],
     hipR:[0.18,0.21,0],ftR:[0.22,0.04,0.16]};
-  var bones=[['head','neck'],['neck','hipC'],['neck','shL'],['shL','elL'],['elL','haL'],
-    ['neck','shR'],['shR','elR'],['elR','haR'],['hipC','hipL'],['hipL','ftL'],
+  var bones=[['head','neck'],['neck','chest'],['chest','hipC'],['chest','shL'],['shL','elL'],['elL','haL'],
+    ['chest','shR'],['shR','elR'],['elR','haR'],['hipC','hipL'],['hipL','ftL'],
     ['hipC','hipR'],['hipR','ftR']];
   var boneMat=new THREE.MeshBasicMaterial({color:0xff2244,depthTest:false,transparent:true,opacity:0.95});
   bones.forEach(function(b){
@@ -866,12 +866,12 @@ var jollyGroup=new THREE.Group();jollyGroup.scale.set(1.12,1.12,1.12);mascot.add
     var bone=new THREE.Mesh(new THREE.CylinderGeometry(0.014,0.014,len,8),boneMat);
     bone.position.copy(a).add(c).multiplyScalar(0.5);
     bone.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),dir.normalize());
-    bone.renderOrder=99;skel.add(bone);
+    bone.renderOrder=199;skel.add(bone);
   });
   Object.keys(joints).forEach(function(k){
     var j=new THREE.Mesh(new THREE.SphereGeometry(0.05,14,12),
-      new THREE.MeshBasicMaterial({color:0xffcc00,depthTest:false}));
-    j.position.set(joints[k][0],joints[k][1],joints[k][2]);j.renderOrder=100;skel.add(j);
+      new THREE.MeshBasicMaterial({color:0xffcc00,depthTest:false,transparent:true,opacity:1}));
+    j.position.set(joints[k][0],joints[k][1],joints[k][2]);j.renderOrder=200;skel.add(j);
   });
   skel.visible=true;jollyGroup.add(skel);window.__skel=skel;
   var notes=new THREE.Group();
