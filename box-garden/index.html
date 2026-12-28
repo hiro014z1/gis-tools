@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>箱庭マスコット試作 v40</title>
+<title>箱庭マスコット試作 v41</title>
 <style>
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
   html,body{margin:0;height:100%;overflow:hidden}
@@ -75,7 +75,7 @@
   <div id="hint">なぞって回す ・ マスコットをタップ ・ 2本指で拡大</div>
 </nav>
 <div id="credit" style="position:fixed;right:10px;bottom:8px;font-size:10px;color:#8a7f72;z-index:5">モデル: MadDog2125 / CC BY-NC-SA 4.0</div>
-<div id="ver">マスコット試作 v40</div>
+<div id="ver">マスコット試作 v41</div>
 
 <script>/**
  * @license
@@ -537,7 +537,7 @@ document.getElementById('call').addEventListener('click',function(){
   hop();spawnHearts(5);say('はい、ここにいます。','よばれて、ふりむきました');
 });
 document.getElementById('tea').addEventListener('click',function(){
-  teaUntil=performance.now()+2600;
+  teaUntil=performance.now()+2600;readUntil=0;waterUntil=0;windowUntil=0;danceUntil=0;
   spawnHearts(3);say('ありがとうございます。ほっとしますね。','お茶を飲んでいます');
 });
 document.getElementById('music').addEventListener('click',function(){
@@ -553,20 +553,20 @@ document.getElementById('music').addEventListener('click',function(){
         o.start(ac.currentTime+i*0.32);o.stop(ac.currentTime+i*0.32+0.32);
       });}
   }catch(e){}
-  danceUntil=performance.now()+5200;
+  danceUntil=performance.now()+5200;readUntil=0;waterUntil=0;windowUntil=0;teaUntil=0;
   spawnHearts(7);say('音楽に合わせて、ゆらゆらします。','音楽に合わせて踊っています');
 });
 
 document.getElementById('read').addEventListener('click',function(){
-  readUntil=performance.now()+6500;
+  readUntil=performance.now()+6500;teaUntil=0;waterUntil=0;windowUntil=0;danceUntil=0;
   spawnHearts(2);say('この本、続きが気になります。','本を読んでいます');
 });
 document.getElementById('water').addEventListener('click',function(){
-  waterUntil=performance.now()+3200;
+  waterUntil=performance.now()+4200;teaUntil=0;readUntil=0;windowUntil=0;danceUntil=0;
   spawnHearts(3);say('お水、どうぞ。元気に育ってね。','植物に水をあげています');
 });
 document.getElementById('windowBtn').addEventListener('click',function(){
-  windowUntil=performance.now()+4200;hop();
+  windowUntil=performance.now()+4200;teaUntil=0;readUntil=0;waterUntil=0;danceUntil=0;hop();
   say('窓の外、今日はどんな空でしょう。','窓の外を眺めています');
 });
 
@@ -684,7 +684,7 @@ function animate(now){
     jollyGroup.position.y=hopY;
     jollyGroup.scale.set(1.12/Math.sqrt(squash),1.12*breathe*squash,1.12/Math.sqrt(squash));
     jollyGroup.rotation.z=sway;
-    var winTarget=performance.now()<windowUntil?0.75:0;
+    var winTarget=performance.now()<windowUntil?0.75:(performance.now()<waterUntil?0.95:0);
     jollyGroup.rotation.y+=(winTarget-jollyGroup.rotation.y)*0.06;
     if(window.__teaCup)window.__teaCup.visible=tea;
     var reading=performance.now()<readUntil, watering=performance.now()<waterUntil;
@@ -726,7 +726,7 @@ function animate(now){
 
   frames++;
   if(now-fpsAt>=1000){
-    verEl.textContent='マスコット試作 v40 ・ '+frames+' fps';
+    verEl.textContent='マスコット試作 v41 ・ '+frames+' fps';
     frames=0;fpsAt=now;
   }
 }
@@ -839,7 +839,7 @@ var jollyGroup=new THREE.Group();jollyGroup.scale.set(1.12,1.12,1.12);mascot.add
   for(var di=0;di<14;di++){
     var drop=new THREE.Mesh(new THREE.SphereGeometry(0.018,8,6),
       new THREE.MeshBasicMaterial({color:0x7fc4e8,transparent:true,opacity:0.85}));
-    drop.position.set(0.72+(di%4)*0.05,0.55-Math.floor(di/4)*0.16,0.35+((di*7)%3-1)*0.04);
+    drop.position.set(0.78+(di%4)*0.09,0.6-Math.floor(di/4)*0.17,0.35+((di*7)%3-1)*0.05);
     drops.add(drop);
   }
   drops.visible=false;jollyGroup.add(drops);window.__drops=drops;
