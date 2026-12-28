@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>箱庭マスコット試作 v38</title>
+<title>箱庭マスコット試作 v39</title>
 <style>
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
   html,body{margin:0;height:100%;overflow:hidden}
@@ -68,11 +68,14 @@
     <button id="call">よぶ</button>
     <button id="tea">お茶</button>
     <button id="music">音楽</button>
+    <button id="read">読書</button>
+    <button id="water">水やり</button>
+    <button id="windowBtn">窓</button>
   </div>
   <div id="hint">なぞって回す ・ マスコットをタップ ・ 2本指で拡大</div>
 </nav>
 <div id="credit" style="position:fixed;right:10px;bottom:8px;font-size:10px;color:#8a7f72;z-index:5">モデル: MadDog2125 / CC BY-NC-SA 4.0</div>
-<div id="ver">マスコット試作 v38</div>
+<div id="ver">マスコット試作 v39</div>
 
 <script>/**
  * @license
@@ -360,13 +363,13 @@ var roomGroup=new THREE.Group();mascot.add(roomGroup);
   /* 観葉植物（右手前） */
   var pot=new THREE.Mesh(new THREE.CylinderGeometry(0.22,0.17,0.34,20),
     new THREE.MeshStandardMaterial({color:0xc98a6b,roughness:1}));
-  pot.position.set(2.15,0.17,0.75);pot.castShadow=true;roomGroup.add(pot);
+  pot.position.set(2.25,0.17,0.35);pot.castShadow=true;roomGroup.add(pot);
   for(var li=0;li<9;li++){
-    var leaf=new THREE.Mesh(new THREE.SphereGeometry(0.16,10,8),
+    var leaf=new THREE.Mesh(new THREE.SphereGeometry(0.13,10,8),
       new THREE.MeshStandardMaterial({color:li%2?0x7fae74:0x93bf85,roughness:1}));
     var la=li/9*Math.PI*2;
-    leaf.position.set(2.15+Math.cos(la)*0.17,0.62+(li%3)*0.14,0.75+Math.sin(la)*0.17);
-    leaf.scale.set(1,1.5,0.55);leaf.rotation.z=Math.cos(la)*0.5;leaf.castShadow=true;roomGroup.add(leaf);
+    leaf.position.set(2.25+Math.cos(la)*0.13,0.58+(li%3)*0.13,0.35+Math.sin(la)*0.13);
+    leaf.scale.set(0.55,1.9,0.28);leaf.rotation.z=Math.cos(la)*0.5;leaf.castShadow=true;roomGroup.add(leaf);
   }
   /* フロアランプ（右奥） */
   var lampPole=new THREE.Mesh(new THREE.CylinderGeometry(0.03,0.03,1.5,10),
@@ -520,7 +523,7 @@ for(var pb=0;pb<phaseBtns.length;pb++){
   phaseBtns[pb].addEventListener('click',function(){setPhase(this.dataset.phase);});
 }
 
-var hopT=-1, danceUntil=0, teaUntil=0;
+var hopT=-1, danceUntil=0, teaUntil=0, readUntil=0, waterUntil=0;
 var lines=[
   'こんにちは。ここが、わたしの部屋になる場所です。',
   '家具が来るのが楽しみです。',
@@ -552,6 +555,19 @@ document.getElementById('music').addEventListener('click',function(){
   }catch(e){}
   danceUntil=performance.now()+5200;
   spawnHearts(7);say('音楽に合わせて、ゆらゆらします。','音楽に合わせて踊っています');
+});
+
+document.getElementById('read').addEventListener('click',function(){
+  readUntil=performance.now()+4200;
+  spawnHearts(2);say('この本、続きが気になります。','本を読んでいます');
+});
+document.getElementById('water').addEventListener('click',function(){
+  waterUntil=performance.now()+3200;
+  spawnHearts(3);say('お水、どうぞ。元気に育ってね。','植物に水をあげています');
+});
+document.getElementById('windowBtn').addEventListener('click',function(){
+  targetRotY=-0.45;hop();
+  say('窓の外、今日はどんな空でしょう。','窓の外を眺めています');
 });
 
 /* ドラッグで回す（慣性つき）／タップで跳ねる／ピンチ・ホイールで拡大 */
@@ -669,9 +685,16 @@ function animate(now){
     jollyGroup.scale.set(1.12/Math.sqrt(squash),1.12*breathe*squash,1.12/Math.sqrt(squash));
     jollyGroup.rotation.z=sway;
     if(window.__teaCup)window.__teaCup.visible=tea;
+    var reading=performance.now()<readUntil, watering=performance.now()<waterUntil;
+    if(window.__book)window.__book.visible=reading;
+    if(window.__can)window.__can.visible=watering;
     if(dancing){window.__bend.uArmL.value=Math.sin(t*7)*0.30;window.__bend.uArmR.value=-Math.sin(t*7)*0.30;
       window.__bend.uLegL.value=Math.sin(t*7)*0.22;window.__bend.uLegR.value=-Math.sin(t*7)*0.22;}
     else if(tea){window.__bend.uArmL.value=0.1;window.__bend.uArmR.value=-0.32+Math.sin(t*2.2)*0.05;
+      window.__bend.uLegL.value=0;window.__bend.uLegR.value=0;}
+    else if(reading){window.__bend.uArmL.value=0.42;window.__bend.uArmR.value=-0.42;
+      window.__bend.uLegL.value=0;window.__bend.uLegR.value=0;}
+    else if(watering){window.__bend.uArmL.value=0.08;window.__bend.uArmR.value=-0.45+Math.sin(t*3)*0.07;
       window.__bend.uLegL.value=0;window.__bend.uLegR.value=0;}
     else{window.__bend.uArmL.value=Math.sin(t*1.7)*0.08;window.__bend.uArmR.value=-Math.sin(t*1.7+0.4)*0.08;
       window.__bend.uLegL.value=0;window.__bend.uLegR.value=0;}
@@ -700,7 +723,7 @@ function animate(now){
 
   frames++;
   if(now-fpsAt>=1000){
-    verEl.textContent='マスコット試作 v38 ・ '+frames+' fps';
+    verEl.textContent='マスコット試作 v39 ・ '+frames+' fps';
     frames=0;fpsAt=now;
   }
 }
@@ -789,6 +812,23 @@ var jollyGroup=new THREE.Group();jollyGroup.scale.set(1.12,1.12,1.12);mascot.add
   cup.add(cupBody);cup.add(teaTop);
   cup.position.set(0.46,0.58,0.34);cup.visible=false;jollyGroup.add(cup);
   window.__teaCup=cup;
+  var book=new THREE.Group();
+  var cover=new THREE.Mesh(new THREE.BoxGeometry(0.42,0.05,0.3),
+    new THREE.MeshStandardMaterial({color:0xc96f5a,roughness:0.9}));
+  var pages=new THREE.Mesh(new THREE.BoxGeometry(0.39,0.035,0.27),
+    new THREE.MeshStandardMaterial({color:0xfff6e6,roughness:1}));
+  pages.position.y=0.012;book.add(cover);book.add(pages);
+  book.position.set(0,0.62,0.52);book.rotation.x=-0.5;book.visible=false;
+  jollyGroup.add(book);window.__book=book;
+  var can=new THREE.Group();
+  var canBody=new THREE.Mesh(new THREE.CylinderGeometry(0.11,0.13,0.2,18),
+    new THREE.MeshStandardMaterial({color:0x7a9cc6,roughness:0.6}));
+  var spout=new THREE.Mesh(new THREE.CylinderGeometry(0.025,0.04,0.3,10),
+    new THREE.MeshStandardMaterial({color:0x7a9cc6,roughness:0.6}));
+  spout.position.set(0.17,0.05,0);spout.rotation.z=-1.0;
+  can.add(canBody);can.add(spout);
+  can.position.set(0.5,0.66,0.35);can.rotation.z=-0.35;can.visible=false;
+  jollyGroup.add(can);window.__can=can;
   var notes=new THREE.Group();
   [-0.45,0,0.45].forEach(function(x,i){
     var cv=document.createElement('canvas');cv.width=cv.height=128;
