@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>箱庭マスコット試作 v44</title>
+<title>箱庭マスコット試作 v45</title>
 <style>
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
   html,body{margin:0;height:100%;overflow:hidden}
@@ -76,7 +76,7 @@
   <div id="hint">なぞって回す ・ マスコットをタップ ・ 2本指で拡大</div>
 </nav>
 <div id="credit" style="position:fixed;right:10px;bottom:8px;font-size:10px;color:#8a7f72;z-index:5">モデル: MadDog2125 / CC BY-NC-SA 4.0</div>
-<div id="ver">マスコット試作 v44</div>
+<div id="ver">マスコット試作 v45</div>
 
 <script>/**
  * @license
@@ -732,7 +732,7 @@ function animate(now){
 
   frames++;
   if(now-fpsAt>=1000){
-    verEl.textContent='マスコット試作 v44 ・ '+frames+' fps';
+    verEl.textContent='マスコット試作 v45 ・ '+frames+' fps';
     frames=0;fpsAt=now;
   }
 }
@@ -751,8 +751,8 @@ function bendShader(shader){
   ['#include <begin_vertex>',
    'float armW=max(smoothstep(0.26,0.50,abs(position.x))*smoothstep(1.04,0.86,position.y),smoothstep(0.30,0.46,abs(position.x))*smoothstep(0.58,0.40,position.y));',
    'float legW=smoothstep(0.42,0.18,position.y)*smoothstep(0.02,0.12,abs(position.x));',
-   'if(position.x<0.0){transformed=bendPart(transformed,vec2(-0.30,0.90),uArmL,armW);transformed=bendPart(transformed,vec2(-0.18,0.30),uLegL,legW);}',
-   'else{transformed=bendPart(transformed,vec2(0.30,0.90),uArmR,armW);transformed=bendPart(transformed,vec2(0.18,0.30),uLegR,legW);}'].join('\n'));
+   'if(position.x<0.0){transformed=bendPart(transformed,vec2(-0.30,0.90),uArmL,armW);transformed=bendPart(transformed,vec2(-0.18,0.21),uLegL,legW);}',
+   'else{transformed=bendPart(transformed,vec2(0.30,0.90),uArmR,armW);transformed=bendPart(transformed,vec2(0.18,0.21),uLegR,legW);}'].join('\n'));
 }
 var jollyGroup=new THREE.Group();jollyGroup.scale.set(1.12,1.12,1.12);mascot.add(jollyGroup);
 (function(){
@@ -780,8 +780,8 @@ var jollyGroup=new THREE.Group();jollyGroup.scale.set(1.12,1.12,1.12);mascot.add
         'vec3 p=position+normal*len*uLayer;',
         'float armW=max(smoothstep(0.26,0.50,abs(position.x))*smoothstep(1.04,0.86,position.y),smoothstep(0.30,0.46,abs(position.x))*smoothstep(0.58,0.40,position.y));',
         'float legW=smoothstep(0.42,0.18,position.y)*smoothstep(0.02,0.12,abs(position.x));',
-        'if(position.x<0.0){p=bendPart(p,vec2(-0.30,0.90),uArmL,armW);p=bendPart(p,vec2(-0.18,0.30),uLegL,legW);}',
-        'else{p=bendPart(p,vec2(0.30,0.90),uArmR,armW);p=bendPart(p,vec2(0.18,0.30),uLegR,legW);}',
+        'if(position.x<0.0){p=bendPart(p,vec2(-0.30,0.90),uArmL,armW);p=bendPart(p,vec2(-0.18,0.21),uLegL,legW);}',
+        'else{p=bendPart(p,vec2(0.30,0.90),uArmR,armW);p=bendPart(p,vec2(0.18,0.21),uLegR,legW);}',
         'p.y-=0.006*uLayer*uLayer;',
         'vPos=position;',
         'gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.0);}'].join('\n'),
@@ -850,11 +850,11 @@ var jollyGroup=new THREE.Group();jollyGroup.scale.set(1.12,1.12,1.12);mascot.add
   }
   drops.visible=false;jollyGroup.add(drops);window.__drops=drops;
   var skel=new THREE.Group();
-  var joints={head:[0,1.28,0.1],neck:[0,0.98,0.05],hipC:[0,0.42,0],
+  var joints={head:[0,1.28,0.1],neck:[0,0.98,0.05],hipC:[0,0.33,0],
     shL:[-0.36,0.84,0],elL:[-0.50,0.60,0],haL:[-0.58,0.34,0.04],
     shR:[0.36,0.84,0],elR:[0.50,0.60,0],haR:[0.58,0.34,0.04],
-    hipL:[-0.18,0.30,0],ftL:[-0.22,0.04,0.16],
-    hipR:[0.18,0.30,0],ftR:[0.22,0.04,0.16]};
+    hipL:[-0.18,0.21,0],ftL:[-0.22,0.04,0.16],
+    hipR:[0.18,0.21,0],ftR:[0.22,0.04,0.16]};
   var bones=[['head','neck'],['neck','hipC'],['neck','shL'],['shL','elL'],['elL','haL'],
     ['neck','shR'],['shR','elR'],['elR','haR'],['hipC','hipL'],['hipL','ftL'],
     ['hipC','hipR'],['hipR','ftR']];
