@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>箱庭マスコット試作 v2</title>
+<title>箱庭マスコット試作 v3</title>
 <style>
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
   html,body{margin:0;height:100%;overflow:hidden}
@@ -23,15 +23,15 @@
   #clock{font-size:clamp(44px,9vw,72px);font-weight:600;line-height:1;letter-spacing:.02em;text-align:center}
   #phaseLabel{font-size:17px;padding-top:14px;min-width:92px;text-align:right}
   #bubble{
-    position:fixed;left:50%;top:19%;transform:translate(-50%,0);z-index:6;
+    position:fixed;left:50%;top:16%;transform:translate(-50%,0);z-index:6;
     background:rgba(255,253,248,.96);color:#4a3f35;border-radius:20px;
     padding:12px 18px;font-size:17px;box-shadow:0 8px 24px rgba(90,60,30,.16);
     max-width:min(84vw,420px);text-align:center;transition:opacity .4s ease;
   }
   #bubble:after{content:"";position:absolute;left:50%;bottom:-9px;transform:translateX(-50%);
     border:10px solid transparent;border-top-color:rgba(255,253,248,.96);border-bottom:0}
-  #log{position:fixed;left:0;right:0;bottom:118px;text-align:center;font-size:16px;z-index:5;pointer-events:none;text-shadow:0 1px 0 rgba(255,255,255,.35)}
-  body.night #log{text-shadow:none}
+  #log{position:fixed;left:50%;transform:translateX(-50%);bottom:142px;max-width:92vw;text-align:center;font-size:15px;z-index:5;pointer-events:none;background:rgba(255,253,248,.72);border-radius:999px;padding:5px 14px;white-space:nowrap}
+  body.night #log{background:rgba(30,32,58,.55);color:#f2ecdf}
   nav{position:fixed;left:0;right:0;bottom:0;padding:14px 14px calc(16px + env(safe-area-inset-bottom));z-index:7;
     display:flex;flex-direction:column;gap:10px;align-items:center}
   .row{display:flex;gap:9px;flex-wrap:wrap;justify-content:center}
@@ -71,7 +71,7 @@
   </div>
   <div id="hint">なぞって回す ・ マスコットをタップ ・ 2本指で拡大</div>
 </nav>
-<div id="ver">マスコット試作 v2</div>
+<div id="ver">マスコット試作 v3</div>
 
 <script>/**
  * @license
@@ -91,22 +91,22 @@ window.addEventListener('error',function(e){showErr('エラー: '+(e.message||'�
 var MASCOT={
   id:'muse',
   name:'Muse',
-  bodyColor:0xfff8ee,
-  shadeColor:0xecdcc8,
+  bodyColor:0xffffff,
+  shadeColor:0xe7dfd2,
   cheekColor:0xf4afa0,
   eyeColor:0x3a3129,
-  height:1.94,      /* 少し低く、丸く */
-  width:1.36,
+  height:1.72,      /* 少し低く、丸く */
+  width:1.50,
   fluffLayers:5     /* Android 10向けに薄い層は5枚まで */
 };
 
 var PHASES={
   morning:{label:'朝', hemiSky:0xfff2dd,hemiGround:0xd9c3a5,hemi:0.85,
-    sun:0xffdfae,sunI:0.95,sunPos:[-4,3.2,3], rim:0xffe9c4, bubble:'おはようございます。朝の光、気持ちいいですね。'},
+    sun:0xffecc9,sunI:0.95,sunPos:[-4,3.2,3], rim:0xffe9c4, bubble:'おはようございます。朝の光、気持ちいいですね。'},
   noon:{label:'昼', hemiSky:0xffffff,hemiGround:0xe3d2b8,hemi:0.95,
     sun:0xfff4e0,sunI:1.05,sunPos:[3.5,5,3.5], rim:0xffffff, bubble:'昼の光だと、白さがよく見えますね。'},
   evening:{label:'夕方', hemiSky:0xffd9b0,hemiGround:0xb98a68,hemi:0.7,
-    sun:0xffab66,sunI:1.0,sunPos:[-4.5,1.8,2.5], rim:0xffc890, bubble:'夕方の光は、少しあたたかく見えます。'},
+    sun:0xffbe82,sunI:1.0,sunPos:[-4.5,1.8,2.5], rim:0xffc890, bubble:'夕方の光は、少しあたたかく見えます。'},
   night:{label:'夜', hemiSky:0x8fa0c8,hemiGround:0x4a4258,hemi:0.45,
     sun:0xffd9a0,sunI:0.55,sunPos:[2.5,3,3], rim:0xaFC4ff, bubble:'夜は、ランプの明かりでほっとしますね。'}
 };
@@ -149,14 +149,19 @@ scene.add(rim);
 /* ===== ラグと柔らかい影 ===== */
 var rug=new THREE.Mesh(
   new THREE.CylinderGeometry(1.65,1.65,0.05,48),
-  new THREE.MeshStandardMaterial({color:0xf3e9d7,roughness:1})
+  new THREE.MeshStandardMaterial({color:0xe9dcc4,roughness:1})
 );
 rug.position.y=0.025;rug.receiveShadow=true;scene.add(rug);
 var rugRing=new THREE.Mesh(
   new THREE.TorusGeometry(1.42,0.022,10,64),
-  new THREE.MeshStandardMaterial({color:0xd9c3a5,roughness:1})
+  new THREE.MeshStandardMaterial({color:0xc7ab84,roughness:1})
 );
 rugRing.rotation.x=Math.PI/2;rugRing.position.y=0.055;scene.add(rugRing);
+var contact=new THREE.Mesh(
+  new THREE.CircleGeometry(0.85,40),
+  new THREE.MeshBasicMaterial({color:0x8a6f4d,transparent:true,opacity:0.20,depthWrite:false})
+);
+contact.rotation.x=-Math.PI/2;contact.position.y=0.058;contact.scale.set(1,0.62,1);scene.add(contact);
 
 /* ===== 体: 卵形プロファイルを少しだけ不規則にして、輪郭を柔らかく ===== */
 function bodyGeometry(){
@@ -196,7 +201,7 @@ function fluffMaterial(isShell,layer){
       uLightDir:{value:new THREE.Vector3(0.5,0.75,0.6).normalize()},
       uLightColor:{value:new THREE.Color(0xfff4e0)},
       uRimColor:{value:new THREE.Color(0xffffff)},
-      uAmbient:{value:0.62},
+      uAmbient:{value:0.74},
       uLayer:{value:layer||0},
       uShell:{value:isShell?1:0}
     },
@@ -221,7 +226,8 @@ function fluffMaterial(isShell,layer){
       '  float wrap=clamp((dot(N,uLightDir)+0.65)/1.65,0.0,1.0);',
       '  float fres=pow(1.0-abs(dot(N,V)),2.4);',
       '  vec3 base=mix(uShade,uColor,0.35+0.65*wrap);',
-      '  vec3 col=base*(uAmbient+0.55*wrap)*uLightColor;',
+      '  vec3 tint=mix(vec3(1.0),uLightColor,0.42);',
+      '  vec3 col=base*(uAmbient+0.48*wrap)*tint;',
       '  col+=uRimColor*fres*0.38;',
       '  float alpha=1.0;',
       '  if(uShell>0.5){',
@@ -269,18 +275,18 @@ function ball(rx,ry,rz,color,x,y,z,opacity){
   bodyGroup.add(m);return m;
 }
 /* 顔は少し低く、小さく。ほっぺでかわいらしさを足す */
-var eyeL=ball(0.042,0.058,0.028,MASCOT.eyeColor,-0.16,1.24,0.585);
-var eyeR=ball(0.042,0.058,0.028,MASCOT.eyeColor, 0.16,1.24,0.585);
-ball(0.014,0.018,0.01,0xffffff,-0.145,1.265,0.612);
-ball(0.014,0.018,0.01,0xffffff, 0.175,1.265,0.612);
-ball(0.115,0.065,0.02,MASCOT.cheekColor,-0.36,1.10,0.52,0.62);
-ball(0.115,0.065,0.02,MASCOT.cheekColor, 0.36,1.10,0.52,0.62);
+var eyeL=ball(0.045,0.062,0.030,MASCOT.eyeColor,-0.17,1.08,0.635);
+var eyeR=ball(0.045,0.062,0.030,MASCOT.eyeColor, 0.17,1.08,0.635);
+ball(0.015,0.019,0.01,0xffffff,-0.155,1.105,0.663);
+ball(0.015,0.019,0.01,0xffffff, 0.185,1.105,0.663);
+ball(0.125,0.070,0.02,MASCOT.cheekColor,-0.40,0.95,0.56,0.66);
+ball(0.125,0.070,0.02,MASCOT.cheekColor, 0.40,0.95,0.56,0.66);
 /* 口: 小さなω */
 function mouthArc(cx){
   var curve=new THREE.CatmullRomCurve3([
-    new THREE.Vector3(cx-0.045,1.13,0.615),
-    new THREE.Vector3(cx,1.085,0.635),
-    new THREE.Vector3(cx+0.045,1.13,0.615)
+    new THREE.Vector3(cx-0.045,0.98,0.665),
+    new THREE.Vector3(cx,0.935,0.685),
+    new THREE.Vector3(cx+0.045,0.98,0.665)
   ]);
   var m=new THREE.Mesh(
     new THREE.TubeGeometry(curve,16,0.010,8,false),
@@ -290,15 +296,15 @@ function mouthArc(cx){
 }
 mouthArc(-0.045);mouthArc(0.045);
 /* 短く丸い手と、ちょこんと出る足 */
-var armL=ball(0.13,0.19,0.13,MASCOT.bodyColor,-0.68,0.70,0.12);
-var armR=ball(0.13,0.19,0.13,MASCOT.bodyColor, 0.68,0.70,0.12);
+var armL=ball(0.14,0.20,0.14,MASCOT.bodyColor,-0.78,0.62,0.14);
+var armR=ball(0.14,0.20,0.14,MASCOT.bodyColor, 0.78,0.62,0.14);
 armL.rotation.z=0.45;armR.rotation.z=-0.45;
-ball(0.17,0.075,0.24,0xf3e2c8,-0.26,0.045,0.48);
-ball(0.17,0.075,0.24,0xf3e2c8, 0.26,0.045,0.48);
+ball(0.18,0.08,0.26,0xead9bd,-0.28,0.05,0.56);
+ball(0.18,0.08,0.26,0xead9bd, 0.28,0.05,0.56);
 /* 頭の毛束は3つの丸で、寝ぐせっぽく */
-ball(0.10,0.15,0.10,MASCOT.bodyColor,-0.08,1.95,0);
-ball(0.11,0.18,0.11,MASCOT.bodyColor,0.04,1.99,0);
-ball(0.09,0.13,0.09,MASCOT.bodyColor,0.16,1.93,0.02);
+ball(0.12,0.17,0.12,MASCOT.bodyColor,-0.10,1.74,0);
+ball(0.13,0.20,0.13,MASCOT.bodyColor,0.04,1.79,0);
+ball(0.11,0.15,0.11,MASCOT.bodyColor,0.18,1.72,0.02);
 
 /* よんだとき・音楽のときに、小さなハートがふわっと出る */
 var hearts=[];
@@ -496,8 +502,8 @@ function animate(now){
   /* まばたき */
   var blink=(t%3.7);
   var eyeScale=(blink>3.55)?0.12:1;
-  eyeL.scale.y=0.058*eyeScale;
-  eyeR.scale.y=0.058*eyeScale;
+  eyeL.scale.y=0.062*eyeScale;
+  eyeR.scale.y=0.062*eyeScale;
 
   for(var hi=hearts.length-1;hi>=0;hi--){
     var h=hearts[hi],age=(now-h.userData.born)/h.userData.life;
@@ -507,12 +513,12 @@ function animate(now){
     h.material.opacity=0.9*(1-age);
   }
   camera.position.set(0,2.5,camDist);
-  camera.lookAt(0,1.00,0);
+  camera.lookAt(0,0.92,0);
   renderer.render(scene,camera);
 
   frames++;
   if(now-fpsAt>=1000){
-    verEl.textContent='マスコット試作 v2 ・ '+frames+' fps';
+    verEl.textContent='マスコット試作 v3 ・ '+frames+' fps';
     frames=0;fpsAt=now;
   }
 }
