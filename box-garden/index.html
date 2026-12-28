@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>箱庭マスコット試作 v35</title>
+<title>箱庭マスコット試作 v36</title>
 <style>
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
   html,body{margin:0;height:100%;overflow:hidden}
@@ -72,7 +72,7 @@
   <div id="hint">なぞって回す ・ マスコットをタップ ・ 2本指で拡大</div>
 </nav>
 <div id="credit" style="position:fixed;right:10px;bottom:8px;font-size:10px;color:#8a7f72;z-index:5">モデル: MadDog2125 / CC BY-NC-SA 4.0</div>
-<div id="ver">マスコット試作 v35</div>
+<div id="ver">マスコット試作 v36</div>
 
 <script>/**
  * @license
@@ -149,15 +149,15 @@ scene.add(rim);
 
 /* ===== ラグと柔らかい影 ===== */
 var rug=new THREE.Mesh(
-  new THREE.CylinderGeometry(1.65,1.65,0.05,48),
+  new THREE.CylinderGeometry(1.25,1.25,0.05,48),
   new THREE.MeshStandardMaterial({color:0xe9dcc4,roughness:1})
 );
-rug.position.y=0.025;rug.receiveShadow=true;scene.add(rug);
+rug.position.set(0,0.025,-0.35);rug.receiveShadow=true;scene.add(rug);
 var rugRing=new THREE.Mesh(
-  new THREE.TorusGeometry(1.42,0.022,10,64),
+  new THREE.TorusGeometry(1.05,0.022,10,64),
   new THREE.MeshStandardMaterial({color:0xc7ab84,roughness:1})
 );
-rugRing.rotation.x=Math.PI/2;rugRing.position.y=0.055;scene.add(rugRing);
+rugRing.rotation.x=Math.PI/2;rugRing.position.set(0,0.055,-0.35);scene.add(rugRing);
 var contact=new THREE.Mesh(
   new THREE.CircleGeometry(0.85,40),
   new THREE.MeshBasicMaterial({color:0x8a6f4d,transparent:true,opacity:0.20,depthWrite:false})
@@ -261,15 +261,15 @@ var roomGroup=new THREE.Group();mascot.add(roomGroup);
   }
   /* ヘリンボーン床 */
   var cv=document.createElement('canvas');cv.width=cv.height=512;
-  var cx=cv.getContext('2d');cx.fillStyle='#c99f6d';cx.fillRect(0,0,512,512);
-  var tones=['#d3ab77','#c69a63','#dbb47f','#bd925c'];
+  var cx=cv.getContext('2d');cx.fillStyle='#d9ba8d';cx.fillRect(0,0,512,512);
+  var tones=['#e0c096','#d6b384','#e6c9a2','#d0ab7a'];
   for(var i=0;i<16;i++)for(var j=0;j<16;j++){
     cx.save();cx.translate(i*32+16,j*32+16);cx.rotate((i+j)%2?Math.PI/4:-Math.PI/4);
     cx.fillStyle=tones[(i*3+j)%4];cx.fillRect(-22,-7,44,14);
     cx.strokeStyle='rgba(120,82,45,.35)';cx.strokeRect(-22,-7,44,14);cx.restore();
   }
   var floorTex=new THREE.CanvasTexture(cv);
-  floorTex.wrapS=floorTex.wrapT=THREE.RepeatWrapping;floorTex.repeat.set(2,2);
+  floorTex.wrapS=floorTex.wrapT=THREE.RepeatWrapping;floorTex.repeat.set(3,3);
   floorTex.encoding=THREE.sRGBEncoding;
   var floor=new THREE.Mesh(new THREE.BoxGeometry(5.4,0.18,4.8),
     [new THREE.MeshStandardMaterial({color:0xa87f52,roughness:0.9}),
@@ -280,8 +280,8 @@ var roomGroup=new THREE.Group();mascot.add(roomGroup);
      new THREE.MeshStandardMaterial({color:0xa87f52,roughness:0.9})]);
   floor.position.set(0,-0.09,-0.3);floor.receiveShadow=true;roomGroup.add(floor);
   /* 壁2枚 */
-  box(5.4,3.6,0.14,0xf3e9d7,0,1.8,-2.7);
-  box(0.14,3.6,4.8,0xece0cb,-2.7,1.8,-0.3);
+  box(5.4,3.6,0.14,0xe8dcc4,0,1.8,-2.7);
+  box(0.14,3.6,4.8,0xdfd0b2,-2.7,1.8,-0.3);
   /* 巾木 */
   box(5.4,0.14,0.05,0xd8c3a2,0,0.07,-2.6);
   box(0.05,0.14,4.8,0xd8c3a2,-2.6,0.07,-0.3);
@@ -297,12 +297,18 @@ var roomGroup=new THREE.Group();mascot.add(roomGroup);
   box(0.05,1.7,0.05,0xffffff,1.45,2.05,-2.6);
   box(1.5,0.05,0.05,0xffffff,1.45,2.05,-2.6);
   /* カーテン */
-  box(0.34,2.0,0.08,0xf6d9de,0.52,2.0,-2.52);
-  box(0.34,2.0,0.08,0xf6d9de,2.38,2.0,-2.52);
+  box(0.34,2.0,0.08,0xe8a7b4,0.52,2.0,-2.52);
+  box(0.34,2.0,0.08,0xe8a7b4,2.38,2.0,-2.52);
   /* 左壁の絵 */
   box(0.06,0.85,1.05,0xb98d5f,-2.6,2.1,-0.9);
+  var acv=document.createElement('canvas');acv.width=256;acv.height=200;
+  var ax=acv.getContext('2d');ax.fillStyle='#cfe4ef';ax.fillRect(0,0,256,200);
+  ax.fillStyle='#f6d98a';ax.beginPath();ax.arc(196,48,26,0,7);ax.fill();
+  ax.fillStyle='#9dbf8e';ax.beginPath();ax.moveTo(0,200);ax.lineTo(70,96);ax.lineTo(150,200);ax.fill();
+  ax.fillStyle='#7fae74';ax.beginPath();ax.moveTo(90,200);ax.lineTo(180,110);ax.lineTo(256,200);ax.fill();
+  var artTex=new THREE.CanvasTexture(acv);artTex.encoding=THREE.sRGBEncoding;
   var art=new THREE.Mesh(new THREE.PlaneGeometry(0.9,0.7),
-    new THREE.MeshStandardMaterial({color:0xa8c6a2,roughness:1}));
+    new THREE.MeshStandardMaterial({map:artTex,roughness:1}));
   art.rotation.y=Math.PI/2;art.position.set(-2.56,2.1,-0.9);roomGroup.add(art);
 })();
 
@@ -504,7 +510,7 @@ el.addEventListener('pointermove',function(e){
   var dx=e.clientX-lastX,dy=e.clientY-lastY;
   lastX=e.clientX;lastY=e.clientY;
   moved+=Math.abs(dx)+Math.abs(dy);
-  targetRotY+=dx*0.008;
+  targetRotY=Math.max(-0.62,Math.min(0.62,targetRotY+dx*0.006));
   velY=dx*0.008;
   rotX=Math.max(-0.12,Math.min(0.22,rotX+dy*0.002));
 });
@@ -551,7 +557,7 @@ function animate(now){
   var t=(now-start)/1000;
 
   if(!dragging&&Math.abs(velY)>0.0004){
-    targetRotY+=velY;velY*=0.94;
+    targetRotY=Math.max(-0.62,Math.min(0.62,targetRotY+velY));velY*=0.94;
   }
   rotY+=(targetRotY-rotY)*0.12;
   mascot.rotation.y=rotY;
@@ -621,7 +627,7 @@ function animate(now){
 
   frames++;
   if(now-fpsAt>=1000){
-    verEl.textContent='マスコット試作 v35 ・ '+frames+' fps';
+    verEl.textContent='マスコット試作 v36 ・ '+frames+' fps';
     frames=0;fpsAt=now;
   }
 }
