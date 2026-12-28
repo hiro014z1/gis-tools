@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>箱庭マスコット試作 v42</title>
+<title>箱庭マスコット試作 v43</title>
 <style>
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
   html,body{margin:0;height:100%;overflow:hidden}
@@ -71,12 +71,12 @@
     <button id="read">読書</button>
     <button id="water">水やり</button>
     <button id="windowBtn">窓</button>
-    <button id="skel">骨格</button>
+    <button id="skel" style="background:#ff3355;color:#fff">骨格</button>
   </div>
   <div id="hint">なぞって回す ・ マスコットをタップ ・ 2本指で拡大</div>
 </nav>
 <div id="credit" style="position:fixed;right:10px;bottom:8px;font-size:10px;color:#8a7f72;z-index:5">モデル: MadDog2125 / CC BY-NC-SA 4.0</div>
-<div id="ver">マスコット試作 v42</div>
+<div id="ver">マスコット試作 v43</div>
 
 <script>/**
  * @license
@@ -732,7 +732,7 @@ function animate(now){
 
   frames++;
   if(now-fpsAt>=1000){
-    verEl.textContent='マスコット試作 v42 ・ '+frames+' fps';
+    verEl.textContent='マスコット試作 v43 ・ '+frames+' fps';
     frames=0;fpsAt=now;
   }
 }
@@ -870,7 +870,7 @@ var jollyGroup=new THREE.Group();jollyGroup.scale.set(1.12,1.12,1.12);mascot.add
       new THREE.MeshBasicMaterial({color:0xffcc00,depthTest:false}));
     j.position.set(joints[k][0],joints[k][1],joints[k][2]);j.renderOrder=100;skel.add(j);
   });
-  skel.visible=false;jollyGroup.add(skel);window.__skel=skel;
+  skel.visible=true;jollyGroup.add(skel);window.__skel=skel;
   var notes=new THREE.Group();
   [-0.45,0,0.45].forEach(function(x,i){
     var cv=document.createElement('canvas');cv.width=cv.height=128;
