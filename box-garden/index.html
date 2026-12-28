@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>箱庭マスコット試作 v5</title>
+<title>箱庭マスコット試作 v6</title>
 <style>
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
   html,body{margin:0;height:100%;overflow:hidden}
@@ -71,7 +71,7 @@
   </div>
   <div id="hint">なぞって回す ・ マスコットをタップ ・ 2本指で拡大</div>
 </nav>
-<div id="ver">マスコット試作 v5</div>
+<div id="ver">マスコット試作 v6</div>
 
 <script>/**
  * @license
@@ -274,27 +274,27 @@ function ball(rx,ry,rz,color,x,y,z,opacity){
   m.scale.set(rx,ry,rz);m.position.set(x,y,z);
   bodyGroup.add(m);return m;
 }
-/* 本物に寄せる: 大きな淡い顔パネルを、フードの縁で囲む */
-ball(0.48,0.40,0.20,0xfff0da,0,1.04,0.52);
+/* 本物の顔比率: 横に広い顔、薄いフードの縁、離れた目 */
+ball(0.62,0.43,0.18,0xfff0da,0,1.02,0.50);
 var hoodRim=new THREE.Mesh(
-  new THREE.TorusGeometry(0.475,0.095,18,48),
+  new THREE.TorusGeometry(0.60,0.065,18,56),
   new THREE.MeshStandardMaterial({color:0xf1e2c8,roughness:1})
 );
-hoodRim.position.set(0,1.04,0.56);hoodRim.scale.set(1,0.86,0.7);
+hoodRim.position.set(0,1.02,0.54);hoodRim.scale.set(1,0.74,0.65);
 bodyGroup.add(hoodRim);
-var eyeL=ball(0.060,0.070,0.034,0x17110d,-0.20,1.08,0.705);
-var eyeR=ball(0.060,0.070,0.034,0x17110d, 0.20,1.08,0.705);
-ball(0.016,0.020,0.01,0xffffff,-0.185,1.105,0.738);
-ball(0.016,0.020,0.01,0xffffff, 0.215,1.105,0.738);
-ball(0.115,0.072,0.022,0xf09a92,-0.32,0.93,0.675,0.88);
-ball(0.115,0.072,0.022,0xf09a92, 0.32,0.93,0.675,0.88);
+var eyeL=ball(0.055,0.065,0.032,0x17110d,-0.27,1.04,0.67);
+var eyeR=ball(0.055,0.065,0.032,0x17110d, 0.27,1.04,0.67);
+ball(0.014,0.018,0.01,0xffffff,-0.255,1.065,0.700);
+ball(0.014,0.018,0.01,0xffffff, 0.285,1.065,0.700);
+ball(0.13,0.082,0.022,0xf2a49c,-0.42,0.90,0.62,0.68);
+ball(0.13,0.082,0.022,0xf2a49c, 0.42,0.90,0.62,0.68);
 var smileCurve=new THREE.CatmullRomCurve3([
-  new THREE.Vector3(-0.075,0.985,0.725),
-  new THREE.Vector3(0,0.925,0.745),
-  new THREE.Vector3(0.075,0.985,0.725)
+  new THREE.Vector3(-0.070,0.975,0.685),
+  new THREE.Vector3(0,0.920,0.705),
+  new THREE.Vector3(0.070,0.975,0.685)
 ]);
 var smile=new THREE.Mesh(
-  new THREE.TubeGeometry(smileCurve,20,0.014,8,false),
+  new THREE.TubeGeometry(smileCurve,20,0.013,8,false),
   new THREE.MeshStandardMaterial({color:0x17110d,roughness:0.9})
 );
 bodyGroup.add(smile);
@@ -500,8 +500,8 @@ function animate(now){
   /* まばたき */
   var blink=(t%3.7);
   var eyeScale=(blink>3.55)?0.12:1;
-  eyeL.scale.y=0.070*eyeScale;
-  eyeR.scale.y=0.070*eyeScale;
+  eyeL.scale.y=0.065*eyeScale;
+  eyeR.scale.y=0.065*eyeScale;
 
   for(var hi=hearts.length-1;hi>=0;hi--){
     var h=hearts[hi],age=(now-h.userData.born)/h.userData.life;
@@ -516,7 +516,7 @@ function animate(now){
 
   frames++;
   if(now-fpsAt>=1000){
-    verEl.textContent='マスコット試作 v5 ・ '+frames+' fps';
+    verEl.textContent='マスコット試作 v6 ・ '+frames+' fps';
     frames=0;fpsAt=now;
   }
 }
