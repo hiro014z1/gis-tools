@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>箱庭マスコット試作 v34</title>
+<title>箱庭マスコット試作 v35</title>
 <style>
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
   html,body{margin:0;height:100%;overflow:hidden}
@@ -72,7 +72,7 @@
   <div id="hint">なぞって回す ・ マスコットをタップ ・ 2本指で拡大</div>
 </nav>
 <div id="credit" style="position:fixed;right:10px;bottom:8px;font-size:10px;color:#8a7f72;z-index:5">モデル: MadDog2125 / CC BY-NC-SA 4.0</div>
-<div id="ver">マスコット試作 v34</div>
+<div id="ver">マスコット試作 v35</div>
 
 <script>/**
  * @license
@@ -130,8 +130,8 @@ stage.appendChild(renderer.domElement);
 
 var scene=new THREE.Scene();
 var camera=new THREE.PerspectiveCamera(34,window.innerWidth/window.innerHeight,0.1,50);
-var camDist=7.4;
-camera.position.set(0,2.5,camDist);
+var camDist=8.8;
+camera.position.set(0,3.4,camDist);
 
 var hemi=new THREE.HemisphereLight(0xffffff,0xe3d2b8,0.95);
 scene.add(hemi);
@@ -251,6 +251,61 @@ var mascot=new THREE.Group();      /* 回転・移動用 */
 var bodyGroup=new THREE.Group();   /* 呼吸・跳ね用 */
 mascot.add(bodyGroup);
 scene.add(mascot);
+/* ===== 箱庭の部屋: 床スラブと2枚壁、窓 ===== */
+var roomGroup=new THREE.Group();mascot.add(roomGroup);
+(function(){
+  function box(w,h,d,color,x,y,z,rough){
+    var m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),
+      new THREE.MeshStandardMaterial({color:color,roughness:rough===undefined?0.95:rough}));
+    m.position.set(x,y,z);m.receiveShadow=true;m.castShadow=true;roomGroup.add(m);return m;
+  }
+  /* ヘリンボーン床 */
+  var cv=document.createElement('canvas');cv.width=cv.height=512;
+  var cx=cv.getContext('2d');cx.fillStyle='#c99f6d';cx.fillRect(0,0,512,512);
+  var tones=['#d3ab77','#c69a63','#dbb47f','#bd925c'];
+  for(var i=0;i<16;i++)for(var j=0;j<16;j++){
+    cx.save();cx.translate(i*32+16,j*32+16);cx.rotate((i+j)%2?Math.PI/4:-Math.PI/4);
+    cx.fillStyle=tones[(i*3+j)%4];cx.fillRect(-22,-7,44,14);
+    cx.strokeStyle='rgba(120,82,45,.35)';cx.strokeRect(-22,-7,44,14);cx.restore();
+  }
+  var floorTex=new THREE.CanvasTexture(cv);
+  floorTex.wrapS=floorTex.wrapT=THREE.RepeatWrapping;floorTex.repeat.set(2,2);
+  floorTex.encoding=THREE.sRGBEncoding;
+  var floor=new THREE.Mesh(new THREE.BoxGeometry(5.4,0.18,4.8),
+    [new THREE.MeshStandardMaterial({color:0xa87f52,roughness:0.9}),
+     new THREE.MeshStandardMaterial({color:0xa87f52,roughness:0.9}),
+     new THREE.MeshStandardMaterial({map:floorTex,roughness:0.85}),
+     new THREE.MeshStandardMaterial({color:0x8a6844,roughness:0.9}),
+     new THREE.MeshStandardMaterial({color:0xa87f52,roughness:0.9}),
+     new THREE.MeshStandardMaterial({color:0xa87f52,roughness:0.9})]);
+  floor.position.set(0,-0.09,-0.3);floor.receiveShadow=true;roomGroup.add(floor);
+  /* 壁2枚 */
+  box(5.4,3.6,0.14,0xf3e9d7,0,1.8,-2.7);
+  box(0.14,3.6,4.8,0xece0cb,-2.7,1.8,-0.3);
+  /* 巾木 */
+  box(5.4,0.14,0.05,0xd8c3a2,0,0.07,-2.6);
+  box(0.05,0.14,4.8,0xd8c3a2,-2.6,0.07,-0.3);
+  /* 窓（奥壁・右） */
+  var skyMat=new THREE.MeshBasicMaterial({color:0xbfe0f2});
+  window.__skyMat=skyMat;
+  var sky=new THREE.Mesh(new THREE.PlaneGeometry(1.5,1.7),skyMat);
+  sky.position.set(1.45,2.05,-2.62);roomGroup.add(sky);
+  box(1.66,0.09,0.09,0xffffff,1.45,2.94,-2.6);
+  box(1.66,0.09,0.12,0xffffff,1.45,1.16,-2.58);
+  box(0.09,1.86,0.09,0xffffff,0.66,2.05,-2.6);
+  box(0.09,1.86,0.09,0xffffff,2.24,2.05,-2.6);
+  box(0.05,1.7,0.05,0xffffff,1.45,2.05,-2.6);
+  box(1.5,0.05,0.05,0xffffff,1.45,2.05,-2.6);
+  /* カーテン */
+  box(0.34,2.0,0.08,0xf6d9de,0.52,2.0,-2.52);
+  box(0.34,2.0,0.08,0xf6d9de,2.38,2.0,-2.52);
+  /* 左壁の絵 */
+  box(0.06,0.85,1.05,0xb98d5f,-2.6,2.1,-0.9);
+  var art=new THREE.Mesh(new THREE.PlaneGeometry(0.9,0.7),
+    new THREE.MeshStandardMaterial({color:0xa8c6a2,roughness:1}));
+  art.rotation.y=Math.PI/2;art.position.set(-2.56,2.1,-0.9);roomGroup.add(art);
+})();
+
 
 var geo=bodyGeometry();
 var bodyMat=fluffMaterial(false,0);
@@ -375,6 +430,8 @@ function setPhase(key){
     mats[i].uniforms.uRimColor.value.setHex(p.rim);
     mats[i].uniforms.uAmbient.value=(key==='night'?0.34:0.62);
   }
+  if(window.__skyMat)window.__skyMat.color.set(
+    key==='morning'?0xffe3b8:key==='noon'?0xbfe0f2:key==='evening'?0xffb27a:0x2c3a63);
   var btns=document.querySelectorAll('#phases button');
   for(var b=0;b<btns.length;b++)btns[b].classList.toggle('on',btns[b].dataset.phase===key);
   say(p.bubble,'');
@@ -558,13 +615,13 @@ function animate(now){
     h.position.x+=h.userData.drift*0.004+Math.sin(t*3+hi)*0.0015;
     h.material.opacity=0.9*(1-age);
   }
-  camera.position.set(0,2.5,camDist);
-  camera.lookAt(0,0.84,0);
+  camera.position.set(0,3.4,camDist);
+  camera.lookAt(0,1.0,0);
   renderer.render(scene,camera);
 
   frames++;
   if(now-fpsAt>=1000){
-    verEl.textContent='マスコット試作 v34 ・ '+frames+' fps';
+    verEl.textContent='マスコット試作 v35 ・ '+frames+' fps';
     frames=0;fpsAt=now;
   }
 }
