@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>箱庭マスコット試作 v47</title>
+<title>箱庭マスコット試作 v48</title>
 <style>
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
   html,body{margin:0;height:100%;overflow:hidden}
@@ -77,7 +77,7 @@
   <div id="hint">なぞって回す ・ マスコットをタップ ・ 2本指で拡大</div>
 </nav>
 <div id="credit" style="position:fixed;right:10px;bottom:8px;font-size:10px;color:#8a7f72;z-index:5">モデル: MadDog2125 / CC BY-NC-SA 4.0</div>
-<div id="ver">マスコット試作 v47</div>
+<div id="ver">マスコット試作 v48</div>
 
 <script>/**
  * @license
@@ -747,7 +747,7 @@ function animate(now){
 
   frames++;
   if(now-fpsAt>=1000){
-    verEl.textContent='マスコット試作 v47 ・ '+frames+' fps';
+    verEl.textContent='マスコット試作 v48 ・ '+frames+' fps';
     frames=0;fpsAt=now;
   }
 }
@@ -764,8 +764,8 @@ function bendShader(shader){
   'vec3 bendPart(vec3 p,vec2 pivot,float ang,float w){float c=cos(ang*w),sn=sin(ang*w);vec2 d=p.xy-pivot;p.xy=pivot+vec2(d.x*c-d.y*sn,d.x*sn+d.y*c);return p;}\n'+
   shader.vertexShader.replace('#include <begin_vertex>',
   ['#include <begin_vertex>',
-   'float armW=max(smoothstep(0.26,0.50,abs(position.x))*smoothstep(1.04,0.86,position.y),smoothstep(0.30,0.46,abs(position.x))*smoothstep(0.58,0.40,position.y));',
-   'float legW=smoothstep(0.42,0.18,position.y)*smoothstep(0.02,0.12,abs(position.x));',
+   'float armW=max(smoothstep(0.34,0.52,abs(position.x))*smoothstep(1.04,0.86,position.y),smoothstep(0.40,0.52,abs(position.x))*smoothstep(0.58,0.40,position.y))*smoothstep(0.30,0.14,abs(position.z));',
+   'float legW=smoothstep(0.34,0.16,position.y)*smoothstep(0.05,0.14,abs(position.x))*smoothstep(0.40,0.30,abs(position.x))*smoothstep(0.34,0.18,position.z);',
    'if(position.x<0.0){transformed=bendPart(transformed,vec2(-0.30,0.90),uArmL,armW);transformed=bendPart(transformed,vec2(-0.18,0.21),uLegL,legW);}',
    'else{transformed=bendPart(transformed,vec2(0.30,0.90),uArmR,armW);transformed=bendPart(transformed,vec2(0.18,0.21),uLegR,legW);}'].join('\n'));
 }
@@ -793,8 +793,8 @@ var jollyGroup=new THREE.Group();jollyGroup.scale.set(1.12,1.12,1.12);mascot.add
         'float face=smoothstep(1.0,0.55,pow(position.x/0.37,2.0)+pow((position.y-1.12)/0.26,2.0))*step(0.15,position.z);',
         'float len=mix(0.026,0.004,face);',
         'vec3 p=position+normal*len*uLayer;',
-        'float armW=max(smoothstep(0.26,0.50,abs(position.x))*smoothstep(1.04,0.86,position.y),smoothstep(0.30,0.46,abs(position.x))*smoothstep(0.58,0.40,position.y));',
-        'float legW=smoothstep(0.42,0.18,position.y)*smoothstep(0.02,0.12,abs(position.x));',
+        'float armW=max(smoothstep(0.34,0.52,abs(position.x))*smoothstep(1.04,0.86,position.y),smoothstep(0.40,0.52,abs(position.x))*smoothstep(0.58,0.40,position.y))*smoothstep(0.30,0.14,abs(position.z));',
+        'float legW=smoothstep(0.34,0.16,position.y)*smoothstep(0.05,0.14,abs(position.x))*smoothstep(0.40,0.30,abs(position.x))*smoothstep(0.34,0.18,position.z);',
         'if(position.x<0.0){p=bendPart(p,vec2(-0.30,0.90),uArmL,armW);p=bendPart(p,vec2(-0.18,0.21),uLegL,legW);}',
         'else{p=bendPart(p,vec2(0.30,0.90),uArmR,armW);p=bendPart(p,vec2(0.18,0.21),uLegR,legW);}',
         'p.y-=0.006*uLayer*uLayer;',
