@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>箱庭マスコット試作 v86</title>
+<title>箱庭マスコット試作 v87</title>
 <style>
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
   html,body{margin:0;height:100%;overflow:hidden}
@@ -78,7 +78,7 @@
   <div id="hint">なぞって回す ・ マスコットをタップ ・ 2本指で拡大</div>
 </nav>
 <div id="credit" style="position:fixed;right:10px;bottom:8px;font-size:10px;color:#8a7f72;z-index:5">モデル: MadDog2125 / CC BY-NC-SA 4.0</div>
-<div id="ver">マスコット試作 v86</div>
+<div id="ver">マスコット試作 v87</div>
 
 <script>/**
  * @license
@@ -722,7 +722,7 @@ function animate(now){
     }
     if(window.__skeleton)window.__skeleton.update();
     if(window.__happy){window.__happy.visible=false;if(window.__faceNormal)window.__faceNormal.forEach(function(m){m.visible=false;});if(window.__lips)window.__lips.visible=false;}
-    if(window.__sprite){var sp=window.__sprite;sp.faceH.visible=dancing;sp.faceN.visible=false;var actName=dancing?'dance':(reading?'working':(watering?'milestone':(tea?'making':(walking?'waking':(raising?'milestone':'idle')))));if(actName==='dance'){sp.body.material.map=window.__danceTex;sp.body.scale.set(1.05,1.05,1);var fr=Math.floor(t*10)%50;window.__danceTex.offset.set((fr%10)/10,1-(Math.floor(fr/10)+1)/5);}else{var tx=window.__actTex[actName];sp.body.material.map=tx;sp.body.scale.set(1.05,1.05,1);var fr2=Math.floor(t*10)%50;tx.offset.set((fr2%10)/10,1-(Math.floor(fr2/10)+1)/5);}sp.body.material.needsUpdate=true;var ds2=Math.sin(t*7),ws2=Math.sin(t*6);sp.grp.rotation.y=-rotY-jollyGroup.rotation.y;sp.grp.rotation.z=dancing?ds2*0.07:Math.sin(t*1.7)*0.015;sp.grp.position.y=dancing?Math.abs(Math.sin(t*7))*0.07:(walking?Math.abs(Math.sin(t*6))*0.04:Math.sin(t*1.7)*0.012);if(dancing){sp.armL.rotation.z=-2.2+ds2*0.55;sp.armR.rotation.z=2.2+ds2*0.55;}else if(raising){sp.armL.rotation.z=-2.75+Math.sin(t*5)*0.12;sp.armR.rotation.z=2.75+Math.sin(t*5+1)*0.12;}else if(walking){sp.armL.rotation.z=ws2*0.5;sp.armR.rotation.z=-ws2*0.5;}else if(reading){sp.armL.rotation.z=0.85;sp.armR.rotation.z=-0.85;}else if(tea||watering){sp.armL.rotation.z=0.12;sp.armR.rotation.z=-1.05+Math.sin(t*3)*0.08;}else{sp.armL.rotation.z=-0.14+Math.sin(t*1.7)*0.06;sp.armR.rotation.z=0.14-Math.sin(t*1.7+0.4)*0.06;}}
+    if(window.__sprite){var sp=window.__sprite;sp.faceH.visible=false;sp.faceN.visible=false;var actName=dancing?'dance':(reading?'working':(watering?'milestone':(tea?'making':(walking?'waking':(raising?'milestone':'idle')))));if(actName==='dance'){sp.body.material.map=window.__danceTex;sp.body.scale.set(1.05,1.05,1);var fr=Math.floor(t*10)%50;window.__danceTex.offset.set((fr%10)/10,1-(Math.floor(fr/10)+1)/5);}else{var tx=window.__actTex[actName];sp.body.material.map=tx;sp.body.scale.set(1.05,1.05,1);var fr2=Math.floor(t*10)%50;tx.offset.set((fr2%10)/10,1-(Math.floor(fr2/10)+1)/5);}sp.body.material.needsUpdate=true;var ds2=Math.sin(t*7),ws2=Math.sin(t*6);sp.grp.rotation.y=-rotY-jollyGroup.rotation.y;sp.grp.rotation.z=dancing?ds2*0.07:Math.sin(t*1.7)*0.015;sp.grp.position.y=dancing?Math.abs(Math.sin(t*7))*0.07:(walking?Math.abs(Math.sin(t*6))*0.04:Math.sin(t*1.7)*0.012);if(dancing){sp.armL.rotation.z=-2.2+ds2*0.55;sp.armR.rotation.z=2.2+ds2*0.55;}else if(raising){sp.armL.rotation.z=-2.75+Math.sin(t*5)*0.12;sp.armR.rotation.z=2.75+Math.sin(t*5+1)*0.12;}else if(walking){sp.armL.rotation.z=ws2*0.5;sp.armR.rotation.z=-ws2*0.5;}else if(reading){sp.armL.rotation.z=0.85;sp.armR.rotation.z=-0.85;}else if(tea||watering){sp.armL.rotation.z=0.12;sp.armR.rotation.z=-1.05+Math.sin(t*3)*0.08;}else{sp.armL.rotation.z=-0.14+Math.sin(t*1.7)*0.06;sp.armR.rotation.z=0.14-Math.sin(t*1.7+0.4)*0.06;}}
     if(window.__notes){window.__notes.visible=dancing;
       window.__notes.children.forEach(function(n,i){n.position.y=1.55+Math.abs(Math.sin(t*7+i))*0.18;});}
   }
@@ -748,7 +748,7 @@ function animate(now){
 
   frames++;
   if(now-fpsAt>=1000){
-    verEl.textContent='マスコット試作 v86 ・ '+frames+' fps';
+    verEl.textContent='マスコット試作 v87 ・ '+frames+' fps';
     frames=0;fpsAt=now;
   }
 }
