@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>箱庭マスコット試作 v87</title>
+<title>箱庭マスコット試作 v88</title>
 <style>
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
   html,body{margin:0;height:100%;overflow:hidden}
@@ -78,7 +78,7 @@
   <div id="hint">なぞって回す ・ マスコットをタップ ・ 2本指で拡大</div>
 </nav>
 <div id="credit" style="position:fixed;right:10px;bottom:8px;font-size:10px;color:#8a7f72;z-index:5">モデル: MadDog2125 / CC BY-NC-SA 4.0</div>
-<div id="ver">マスコット試作 v87</div>
+<div id="ver">マスコット試作 v88</div>
 
 <script>/**
  * @license
@@ -748,7 +748,7 @@ function animate(now){
 
   frames++;
   if(now-fpsAt>=1000){
-    verEl.textContent='マスコット試作 v87 ・ '+frames+' fps';
+    verEl.textContent='マスコット試作 v88 ・ '+frames+' fps';
     frames=0;fpsAt=now;
   }
 }
@@ -900,7 +900,7 @@ var jollyGroup=new THREE.Group();jollyGroup.scale.set(1.12,1.12,1.12);mascot.add
       g.addColorStop(0,'#f7e8d0');g.addColorStop(1,'#e2c69e');
       fluffy(x,80,160,58,140,g);
     });
-    var grp=new THREE.Group();grp.scale.set(0.70,0.70,1);grp.position.set(0,0.22,0.18);jollyGroup.add(grp);
+    var grp=new THREE.Group();grp.scale.set(0.70,0.70,1);grp.position.set(0,0.48,0.45);jollyGroup.add(grp);
     function plane(tex,w,h,x,y,z){
       var m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),
         new THREE.MeshBasicMaterial({map:tex,transparent:true,depthWrite:false}));
