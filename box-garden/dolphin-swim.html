@@ -18,7 +18,7 @@ var mat=new THREE.MeshStandardMaterial({vertexColors:true,roughness:0.55});
 mat.onBeforeCompile=function(sh){
  sh.uniforms.uT={value:0};sh.uniforms.uAmp={value:0.08};sh.uniforms.uSpd={value:4};mat.userData.sh=sh;
  sh.vertexShader='uniform float uT;uniform float uAmp;uniform float uSpd;\n'+sh.vertexShader.replace('#include <begin_vertex>',
- '#include <begin_vertex>\n float w=1.0-smoothstep(-0.65,-0.05,position.z); transformed.y+=sin(position.z*6.0-uT*uSpd)*uAmp*w;');
+ '#include <begin_vertex>\n float w=1.0-smoothstep(-0.66,0.10,position.y); transformed.z+=sin(position.y*6.0-uT*uSpd)*uAmp*w;');
 };
 var mesh=new THREE.Mesh(g,mat);scene.add(mesh);
 var t0=performance.now();
