@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>箱庭マスコット試作 v98</title>
+<title>箱庭マスコット試作 v99</title>
 <style>
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
   html,body{margin:0;height:100%;overflow:hidden}
@@ -78,7 +78,7 @@
   <div id="hint">なぞって回す ・ マスコットをタップ ・ 2本指で拡大</div>
 </nav>
 <div id="credit" style="position:fixed;right:10px;bottom:8px;font-size:10px;color:#8a7f72;z-index:5">モデル: MadDog2125 / CC BY-NC-SA 4.0</div>
-<div id="ver">マスコット試作 v98</div>
+<div id="ver">マスコット試作 v99</div>
 
 <script>/**
  * @license
@@ -745,7 +745,7 @@ function animate(now){
     }
     if(window.__skeleton)window.__skeleton.update();
     if(window.__happy){window.__happy.visible=false;if(window.__faceNormal)window.__faceNormal.forEach(function(m){m.visible=false;});if(window.__lips)window.__lips.visible=false;}
-    if(window.__sprite){var sp=window.__sprite;sp.faceH.visible=false;sp.faceN.visible=false;var actName=dancing?'dance':(reading?'working':(watering?'milestone':(tea?'making':((walking||window.__roaming)?'waking':(raising?'milestone':'idle')))));if(actName==='dance'){sp.body.material.map=window.__danceTex;sp.body.scale.set(1.05*((window.__motionCfg&&window.__motionCfg[actName])?window.__motionCfg[actName].scale:1),1.05*((window.__motionCfg&&window.__motionCfg[actName])?window.__motionCfg[actName].scale:1),1);var fr=Math.floor(t*20*((window.__motionCfg&&window.__motionCfg.dance)?window.__motionCfg.dance.speed:1))%100;window.__danceTex.offset.set((fr%10)/10,1-(Math.floor(fr/10)+1)/10);}else{var tx=window.__actTex[actName];sp.body.material.map=tx;sp.body.scale.set(1.05*((window.__motionCfg&&window.__motionCfg[actName])?window.__motionCfg[actName].scale:1),1.05*((window.__motionCfg&&window.__motionCfg[actName])?window.__motionCfg[actName].scale:1),1);var fr2=Math.floor(t*20*((window.__motionCfg&&window.__motionCfg[actName])?window.__motionCfg[actName].speed:1))%100;tx.offset.set((fr2%10)/10,1-(Math.floor(fr2/10)+1)/10);}sp.body.material.needsUpdate=true;var ds2=Math.sin(t*7),ws2=Math.sin(t*6);sp.grp.rotation.y=-rotY-jollyGroup.rotation.y;sp.grp.position.x=(window.__motionCfg&&window.__motionCfg[actName])?(window.__motionCfg[actName].x||0):0;sp.grp.position.z=0.45+((window.__motionCfg&&window.__motionCfg[actName])?(window.__motionCfg[actName].z||0):0);sp.grp.rotation.z=dancing?0:Math.sin(t*1.7)*0.015;sp.grp.position.y=0.55+(window.__motionCfg&&window.__motionCfg[actName]?window.__motionCfg[actName].y:0)+(dancing?Math.abs(Math.sin(t*7))*0.07:(walking?Math.abs(Math.sin(t*6))*0.04:Math.sin(t*1.7)*0.012));if(dancing){sp.armL.rotation.z=-2.2+ds2*0.55;sp.armR.rotation.z=2.2+ds2*0.55;}else if(raising){sp.armL.rotation.z=-2.75+Math.sin(t*5)*0.12;sp.armR.rotation.z=2.75+Math.sin(t*5+1)*0.12;}else if(walking){sp.armL.rotation.z=ws2*0.5;sp.armR.rotation.z=-ws2*0.5;}else if(reading){sp.armL.rotation.z=0.85;sp.armR.rotation.z=-0.85;}else if(tea||watering){sp.armL.rotation.z=0.12;sp.armR.rotation.z=-1.05+Math.sin(t*3)*0.08;}else{sp.armL.rotation.z=-0.14+Math.sin(t*1.7)*0.06;sp.armR.rotation.z=0.14-Math.sin(t*1.7+0.4)*0.06;}}
+    if(window.__sprite){var sp=window.__sprite;sp.faceH.visible=false;sp.faceN.visible=false;var actName=dancing?'dance':(reading?'working':(watering?'milestone':(tea?'making':((walking||window.__roaming)?'waking':(raising?'milestone':'idle')))));if(actName==='dance'){sp.body.material.map=window.__danceTex;sp.body.scale.set(1.05*((window.__motionCfg&&window.__motionCfg[actName])?window.__motionCfg[actName].scale:1),1.05*((window.__motionCfg&&window.__motionCfg[actName])?window.__motionCfg[actName].scale:1),1);var fr=Math.floor(t*20*((window.__motionCfg&&window.__motionCfg.dance)?window.__motionCfg.dance.speed:1))%100;window.__danceTex.offset.set((fr%10)/10,1-(Math.floor(fr/10)+1)/10);}else{var tx=window.__actTex[actName];sp.body.material.map=tx;sp.body.scale.set(1.05*((window.__motionCfg&&window.__motionCfg[actName])?window.__motionCfg[actName].scale:1),1.05*((window.__motionCfg&&window.__motionCfg[actName])?window.__motionCfg[actName].scale:1),1);var fr2=Math.floor(t*20*((window.__motionCfg&&window.__motionCfg[actName])?window.__motionCfg[actName].speed:1))%100;tx.offset.set((fr2%10)/10,1-(Math.floor(fr2/10)+1)/10);}sp.body.material.needsUpdate=true;var ds2=Math.sin(t*7),ws2=Math.sin(t*6);sp.grp.rotation.y=-rotY-jollyGroup.rotation.y;sp.grp.position.x=(window.__motionCfg&&window.__motionCfg[actName])?(window.__motionCfg[actName].x||0):0;sp.grp.position.z=0.45+((window.__motionCfg&&window.__motionCfg[actName])?(window.__motionCfg[actName].z||0):0);sp.grp.rotation.z=dancing?0:Math.sin(t*1.7)*0.015;sp.grp.position.y=(window.__groundY||0.02)+(window.__motionCfg&&window.__motionCfg[actName]?window.__motionCfg[actName].y:0)+(dancing?Math.abs(Math.sin(t*7))*0.07:(walking?Math.abs(Math.sin(t*6))*0.04:Math.sin(t*1.7)*0.012));if(dancing){sp.armL.rotation.z=-2.2+ds2*0.55;sp.armR.rotation.z=2.2+ds2*0.55;}else if(raising){sp.armL.rotation.z=-2.75+Math.sin(t*5)*0.12;sp.armR.rotation.z=2.75+Math.sin(t*5+1)*0.12;}else if(walking){sp.armL.rotation.z=ws2*0.5;sp.armR.rotation.z=-ws2*0.5;}else if(reading){sp.armL.rotation.z=0.85;sp.armR.rotation.z=-0.85;}else if(tea||watering){sp.armL.rotation.z=0.12;sp.armR.rotation.z=-1.05+Math.sin(t*3)*0.08;}else{sp.armL.rotation.z=-0.14+Math.sin(t*1.7)*0.06;sp.armR.rotation.z=0.14-Math.sin(t*1.7+0.4)*0.06;}}
     if(window.__notes){window.__notes.visible=dancing;
       window.__notes.children.forEach(function(n,i){n.position.y=1.55+Math.abs(Math.sin(t*7+i))*0.18;});}
   }
@@ -771,7 +771,7 @@ function animate(now){
 
   frames++;
   if(now-fpsAt>=1000){
-    verEl.textContent='マスコット試作 v98 ・ '+frames+' fps';
+    verEl.textContent='マスコット試作 v99 ・ '+frames+' fps';
     frames=0;fpsAt=now;
   }
 }
@@ -1076,5 +1076,10 @@ document.getElementById('motionAdd').onclick=function(){var k='custom'+Date.now(
 document.getElementById('motionReset').onclick=function(){cfg={};defs.forEach(function(d){cfg[d[0]]={name:d[1],speed:1,scale:1,y:0,hidden:false}});window.__motionCfg=cfg;save();render()};
 })();
 </script>
-<script>document.getElementById('read').addEventListener('click',function(){window.__roam={tx:1.55,tz:-1.55,until:performance.now()+8000,label:'机で作業しています'};var lg=document.getElementById('log');if(lg)lg.textContent='いま：机で作業しています'});</script><script>(function(){var panel=document.getElementById('motionPanel');var head=panel.firstElementChild;head.style.cursor='move';head.textContent+='（ドラッグで移動）';var drag=null;head.addEventListener('pointerdown',function(e){var r=panel.getBoundingClientRect();drag={dx:e.clientX-r.left,dy:e.clientY-r.top};panel.style.left=r.left+'px';panel.style.top=r.top+'px';panel.style.right='auto'});window.addEventListener('pointermove',function(e){if(drag){panel.style.left=(e.clientX-drag.dx)+'px';panel.style.top=(e.clientY-drag.dy)+'px'}});window.addEventListener('pointerup',function(){drag=null});})();</script><script>(function(){function sync(){var cfg=window.__motionCfg||{};var map={idle:'windowBtn',making:'tea',working:'read',milestone:'water',waking:'walk',dance:'music'};Object.keys(map).forEach(function(k){var b=document.getElementById(map[k]);if(b&&cfg[k]){b.textContent=cfg[k].name;b.style.display=cfg[k].hidden?'none':''}})}sync();setInterval(sync,800);})();</script></body>
+<script>document.getElementById('read').addEventListener('click',function(){window.__roam={tx:1.55,tz:-1.55,until:performance.now()+8000,label:'机で作業しています'};var lg=document.getElementById('log');if(lg)lg.textContent='いま：机で作業しています'});</script><script>(function(){var panel=document.getElementById('motionPanel');var head=panel.firstElementChild;head.style.cursor='move';head.textContent+='（ドラッグで移動）';var drag=null;head.addEventListener('pointerdown',function(e){var r=panel.getBoundingClientRect();drag={dx:e.clientX-r.left,dy:e.clientY-r.top};panel.style.left=r.left+'px';panel.style.top=r.top+'px';panel.style.right='auto'});window.addEventListener('pointermove',function(e){if(drag){panel.style.left=(e.clientX-drag.dx)+'px';panel.style.top=(e.clientY-drag.dy)+'px'}});window.addEventListener('pointerup',function(){drag=null});})();</script><script>(function(){function sync(){var cfg=window.__motionCfg||{};var map={idle:'windowBtn',making:'tea',working:'read',milestone:'water',waking:'walk',dance:'music'};Object.keys(map).forEach(function(k){var b=document.getElementById(map[k]);if(b&&cfg[k]){b.textContent=cfg[k].name;b.style.display=cfg[k].hidden?'none':''}})}sync();setInterval(sync,800);})();</script><div id="groundPanel" style="position:fixed;left:10px;top:48px;z-index:50;background:rgba(255,255,255,.96);border:1px solid #ccc;border-radius:12px;padding:10px;font-size:13px">
+<div style="font-weight:bold">地面設定</div>
+<label>基準 <select id="groundSel"><option value="0.02">カーペット</option><option value="0">床</option><option value="0.72">机の上</option><option value="0.52">テーブルの上</option></select></label>
+<label>高さ <input id="groundY" type="number" step="0.01" value="0.02" style="width:64px"></label>
+</div>
+<script>(function(){var y=parseFloat(localStorage.getItem('boxGardenGroundY')||'0.02');window.__groundY=y;var inp=document.getElementById('groundY');inp.value=y;inp.onchange=function(){window.__groundY=parseFloat(inp.value)||0;localStorage.setItem('boxGardenGroundY',window.__groundY)};document.getElementById('groundSel').onchange=function(e){inp.value=e.target.value;inp.onchange()};})();</script></body>
 </html>
