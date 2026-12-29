@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>箱庭マスコット試作 v96</title>
+<title>箱庭マスコット試作 v97</title>
 <style>
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
   html,body{margin:0;height:100%;overflow:hidden}
@@ -78,7 +78,7 @@
   <div id="hint">なぞって回す ・ マスコットをタップ ・ 2本指で拡大</div>
 </nav>
 <div id="credit" style="position:fixed;right:10px;bottom:8px;font-size:10px;color:#8a7f72;z-index:5">モデル: MadDog2125 / CC BY-NC-SA 4.0</div>
-<div id="ver">マスコット試作 v96</div>
+<div id="ver">マスコット試作 v97</div>
 
 <script>/**
  * @license
@@ -771,7 +771,7 @@ function animate(now){
 
   frames++;
   if(now-fpsAt>=1000){
-    verEl.textContent='マスコット試作 v96 ・ '+frames+' fps';
+    verEl.textContent='マスコット試作 v97 ・ '+frames+' fps';
     frames=0;fpsAt=now;
   }
 }
@@ -1076,5 +1076,5 @@ document.getElementById('motionAdd').onclick=function(){var k='custom'+Date.now(
 document.getElementById('motionReset').onclick=function(){cfg={};defs.forEach(function(d){cfg[d[0]]={name:d[1],speed:1,scale:1,y:0,hidden:false}});window.__motionCfg=cfg;save();render()};
 })();
 </script>
-<script>document.getElementById('read').addEventListener('click',function(){window.__roam={tx:1.55,tz:-1.55,until:performance.now()+8000,label:'机で作業しています'};var lg=document.getElementById('log');if(lg)lg.textContent='いま：机で作業しています'});</script></body>
+<script>document.getElementById('read').addEventListener('click',function(){window.__roam={tx:1.55,tz:-1.55,until:performance.now()+8000,label:'机で作業しています'};var lg=document.getElementById('log');if(lg)lg.textContent='いま：机で作業しています'});</script><script>(function(){var panel=document.getElementById('motionPanel');var head=panel.firstElementChild;head.style.cursor='move';head.textContent+='（ドラッグで移動）';var drag=null;head.addEventListener('pointerdown',function(e){var r=panel.getBoundingClientRect();drag={dx:e.clientX-r.left,dy:e.clientY-r.top};panel.style.left=r.left+'px';panel.style.top=r.top+'px';panel.style.right='auto'});window.addEventListener('pointermove',function(e){if(drag){panel.style.left=(e.clientX-drag.dx)+'px';panel.style.top=(e.clientY-drag.dy)+'px'}});window.addEventListener('pointerup',function(){drag=null});})();</script></body>
 </html>
