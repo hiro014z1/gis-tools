@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>箱庭マスコット試作 v93</title>
+<title>箱庭マスコット試作 v94</title>
 <style>
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
   html,body{margin:0;height:100%;overflow:hidden}
@@ -78,7 +78,7 @@
   <div id="hint">なぞって回す ・ マスコットをタップ ・ 2本指で拡大</div>
 </nav>
 <div id="credit" style="position:fixed;right:10px;bottom:8px;font-size:10px;color:#8a7f72;z-index:5">モデル: MadDog2125 / CC BY-NC-SA 4.0</div>
-<div id="ver">マスコット試作 v93</div>
+<div id="ver">マスコット試作 v94</div>
 
 <script>/**
  * @license
@@ -768,7 +768,7 @@ function animate(now){
 
   frames++;
   if(now-fpsAt>=1000){
-    verEl.textContent='マスコット試作 v93 ・ '+frames+' fps';
+    verEl.textContent='マスコット試作 v94 ・ '+frames+' fps';
     frames=0;fpsAt=now;
   }
 }
@@ -935,7 +935,7 @@ var jollyGroup=new THREE.Group();jollyGroup.scale.set(1.12,1.12,1.12);mascot.add
         new THREE.MeshBasicMaterial({map:armTex,transparent:true,depthWrite:false}));
       m.position.set(side*0.06,-0.26,0);pivot.add(m);return pivot;
     }
-    var aL=arm(-1),aR=arm(1);aL.visible=false;aR.visible=false;window.__sprite=sp;(function(){var sh=new THREE.Mesh(new THREE.CircleGeometry(0.42,32),new THREE.MeshBasicMaterial({color:0x000000,transparent:true,opacity:0.22,depthWrite:false}));sh.rotation.x=-Math.PI/2;sh.position.set(0,0.02,0.45);sh.scale.set(1,0.45,1);jollyGroup.add(sh);window.__contactShadow=sh;})();
+    var aL=arm(-1),aR=arm(1);aL.visible=false;aR.visible=false;window.__sprite={grp:grp,body:body,faceN:faceN,faceH:faceH,armL:aL,armR:aR};(function(){var sh=new THREE.Mesh(new THREE.CircleGeometry(0.42,32),new THREE.MeshBasicMaterial({color:0x000000,transparent:true,opacity:0.22,depthWrite:false}));sh.rotation.x=-Math.PI/2;sh.position.set(0,0.02,0.45);sh.scale.set(1,0.45,1);jollyGroup.add(sh);window.__contactShadow=sh;})();
   })();
   function part(rx,ry,rz,color,x,y,z){
     var m=new THREE.Mesh(new THREE.SphereGeometry(1,20,14),new THREE.MeshStandardMaterial({color:color,roughness:0.85}));
