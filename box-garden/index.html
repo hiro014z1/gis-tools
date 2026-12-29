@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>箱庭マスコット試作 v103</title>
+<title>箱庭マスコット試作 v104</title>
 <style>
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
   html,body{margin:0;height:100%;overflow:hidden}
@@ -78,7 +78,7 @@
   <div id="hint">なぞって回す ・ マスコットをタップ ・ 2本指で拡大</div>
 </nav>
 <div id="credit" style="position:fixed;right:10px;bottom:8px;font-size:10px;color:#8a7f72;z-index:5">モデル: MadDog2125 / CC BY-NC-SA 4.0</div>
-<div id="ver">マスコット試作 v103</div>
+<div id="ver">マスコット試作 v104</div>
 
 <script>/**
  * @license
@@ -771,7 +771,7 @@ function animate(now){
 
   frames++;
   if(now-fpsAt>=1000){
-    verEl.textContent='マスコット試作 v103 ・ '+frames+' fps';
+    verEl.textContent='マスコット試作 v104 ・ '+frames+' fps';
     frames=0;fpsAt=now;
   }
 }
@@ -938,7 +938,7 @@ var jollyGroup=new THREE.Group();jollyGroup.scale.set(1.12,1.12,1.12);mascot.add
         new THREE.MeshBasicMaterial({map:armTex,transparent:true,depthWrite:false}));
       m.position.set(side*0.06,-0.26,0);pivot.add(m);return pivot;
     }
-    var aL=arm(-1),aR=arm(1);aL.visible=false;aR.visible=false;window.__sprite={grp:grp,body:body,faceN:faceN,faceH:faceH,armL:aL,armR:aR};(function(){function foot(x){var m=new THREE.Mesh(new THREE.SphereGeometry(0.11,20,14),new THREE.MeshStandardMaterial({color:0xe9dcc8,roughness:1}));m.scale.set(0.9,0.5,1.2);m.position.set(x,0.05,0.06);grp.add(m);return m}window.__footL=foot(-0.17);window.__footR=foot(0.17);})();(function(){var sh=new THREE.Mesh(new THREE.CircleGeometry(0.42,32),new THREE.MeshBasicMaterial({color:0x000000,transparent:true,opacity:0.22,depthWrite:false}));sh.rotation.x=-Math.PI/2;sh.position.set(0,0.02,0.18);sh.scale.set(1,0.45,1);jollyGroup.add(sh);window.__contactShadow=sh;})();
+    var aL=arm(-1),aR=arm(1);aL.visible=false;aR.visible=false;window.__sprite={grp:grp,body:body,faceN:faceN,faceH:faceH,armL:aL,armR:aR};(function(){function foot(x){var m=new THREE.Mesh(new THREE.SphereGeometry(0.11,20,14),new THREE.MeshStandardMaterial({color:0xe9dcc8,roughness:1}));m.scale.set(0.9,0.5,1.2);m.position.set(x,0.05,0.06);grp.add(m);return m}window.__footL=foot(-0.17);window.__footR=foot(0.17);})();(function(){var t=new THREE.TextureLoader().load('data:image/png;base64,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');var m=new THREE.Mesh(new THREE.PlaneGeometry(0.72,0.33),new THREE.MeshBasicMaterial({map:t,transparent:true,depthWrite:false}));m.position.set(0,0.10,0.02);grp.add(m);window.__feetStrip=m;if(window.__footL){window.__footL.visible=false;window.__footR.visible=false;}})();(function(){var sh=new THREE.Mesh(new THREE.CircleGeometry(0.42,32),new THREE.MeshBasicMaterial({color:0x000000,transparent:true,opacity:0.22,depthWrite:false}));sh.rotation.x=-Math.PI/2;sh.position.set(0,0.02,0.18);sh.scale.set(1,0.45,1);jollyGroup.add(sh);window.__contactShadow=sh;})();
   })();
   function part(rx,ry,rz,color,x,y,z){
     var m=new THREE.Mesh(new THREE.SphereGeometry(1,20,14),new THREE.MeshStandardMaterial({color:color,roughness:0.85}));
