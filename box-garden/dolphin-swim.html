@@ -25,7 +25,8 @@ var mesh=new THREE.Mesh(g,mat);scene.add(mesh);
 var t0=performance.now();
 function loop(){requestAnimationFrame(loop);var t=(performance.now()-t0)/1000;
  if(mat.userData.sh){mat.userData.sh.uniforms.uT.value=t;mat.userData.sh.uniforms.uAmp.value=parseFloat(document.getElementById('amp').value)||0;mat.userData.sh.uniforms.uSpd.value=parseFloat(document.getElementById('spd').value)||4;}
- mesh.position.y=Math.sin(t*2)*0.03;mesh.rotation.y=Math.sin(t*0.5)*0.25;
+ mesh.position.y=Math.sin(t*2)*0.03;mesh.rotation.y=window.__ry||0;mesh.rotation.x=window.__rx||0;
  ren.render(scene,cam);}
+var drag=null;addEventListener('pointerdown',function(e){drag={x:e.clientX,y:e.clientY,ry:window.__ry||0,rx:window.__rx||0}});addEventListener('pointermove',function(e){if(drag){window.__ry=drag.ry+(e.clientX-drag.x)*0.01;window.__rx=drag.rx+(e.clientY-drag.y)*0.01}});addEventListener('pointerup',function(){drag=null});
 loop();
 </script></body></html>
