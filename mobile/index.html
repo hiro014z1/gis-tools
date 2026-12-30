@@ -83,7 +83,7 @@ button:active{background:#e8f2fb}
 #alignMenu{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom));z-index:95;background:#fff;border:1px solid #cfe3ee;border-radius:16px;box-shadow:0 8px 30px rgba(0,0,0,.2);padding:10px;display:none;gap:6px;align-items:center}
 #alignMenu button{flex:none;padding:10px 12px;font-size:14px;border-radius:12px}
 </style></head><body>
-<div id="ver" style="position:absolute;left:8px;bottom:calc(128px + env(safe-area-inset-bottom));font-size:10px;color:#89a;z-index:11;padding:8px;user-select:none;-webkit-user-select:none">v190</div>
+<div id="ver" style="position:absolute;left:8px;bottom:calc(128px + env(safe-area-inset-bottom));font-size:10px;color:#89a;z-index:11;padding:8px;user-select:none;-webkit-user-select:none">v191</div>
 <div id="mapfallback" style="position:absolute;inset:0;opacity:.45;background-repeat:no-repeat;background-position:center;background-size:cover;"></div>
 <div id="mapbg"></div>
 <div id="rainbg" style="position:absolute;inset:0;opacity:.65;pointer-events:none"></div>
@@ -1153,7 +1153,7 @@ function setPrecipVisible(on){
 
 // ---- railway layer (schematic train marks, not real-time positions) ----
 var railOn=false,railWays=[],railFetchKey='',railTimer=null,railAnim=null,railScreen=[];
-var RAIL_COLORS=[['京浜東北','#00b2e5'],['根岸','#00b2e5'],['山手','#80c241'],['高崎','#f68b1e'],['宇都宮','#f68b1e'],['東北本線','#f68b1e'],['湘南新宿','#e21f26'],['上野東京','#a05eb5'],['常磐','#00b261'],['総武','#f9c700'],['中央','#f15a22'],['京葉','#c9242f'],['武蔵野','#f15a22'],['埼京','#00ac9a'],['川越','#00ac9a'],['横須賀','#007ac0'],['東海道','#f68b1e'],['横浜線','#9acd32'],['南武','#ffd400'],['鶴見','#00b2e5'],['日比谷','#b5b5ac'],['銀座','#f39700'],['丸ノ内','#e60012'],['東西','#00a7db'],['千代田','#009944'],['有楽町','#d7c447'],['半蔵門','#9b7cb6'],['南北','#00ada9'],['副都心','#bb641d'],['都営浅草','#e85298'],['浅草線','#e85298'],['都営三田','#0079c2'],['三田線','#0079c2'],['都営新宿','#6cbb5a'],['新宿線','#6cbb5a'],['大江戸','#b6007a'],['東武','#0f6cc6'],['西武','#00a0e9'],['京成','#005aaa'],['京王','#dd0077'],['小田急','#2a7fff'],['東急','#e60012'],['京急','#00a0de'],['相鉄','#1d2088'],['りんかい','#00418e'],['つくば','#9e1f63'],['埼玉高速','#8fc31f'],['みなとみらい','#09357f'],['新幹線','#0072ba'],['ゆりかもめ','#00418e'],['多摩モノレール','#ffc20e'],['日暮里','#ff6b9d'],['舎人','#ff6b9d']];
+var RAIL_COLORS=[['京浜東北','#00b2e5'],['根岸','#00b2e5'],['山手','#80c241'],['高崎','#f68b1e'],['宇都宮','#f68b1e'],['東北本線','#f68b1e'],['東北線','#f68b1e'],['湘南新宿','#e21f26'],['上野東京','#a05eb5'],['常磐','#00b261'],['総武','#f9c700'],['中央','#f15a22'],['京葉','#c9242f'],['武蔵野','#f15a22'],['埼京','#00ac9a'],['川越','#00ac9a'],['横須賀','#007ac0'],['東海道','#f68b1e'],['横浜線','#9acd32'],['南武','#ffd400'],['鶴見','#00b2e5'],['日比谷','#b5b5ac'],['銀座','#f39700'],['丸ノ内','#e60012'],['東西','#00a7db'],['千代田','#009944'],['有楽町','#d7c447'],['半蔵門','#9b7cb6'],['南北','#00ada9'],['副都心','#bb641d'],['都営浅草','#e85298'],['浅草線','#e85298'],['都営三田','#0079c2'],['三田線','#0079c2'],['都営新宿','#6cbb5a'],['新宿線','#6cbb5a'],['大江戸','#b6007a'],['東武','#0f6cc6'],['西武','#00a0e9'],['京成','#005aaa'],['京王','#dd0077'],['小田急','#2a7fff'],['東急','#e60012'],['京急','#00a0de'],['相鉄','#1d2088'],['りんかい','#00418e'],['つくば','#9e1f63'],['埼玉高速','#8fc31f'],['みなとみらい','#09357f'],['新幹線','#0072ba'],['ゆりかもめ','#00418e'],['多摩モノレール','#ffc20e'],['日暮里','#ff6b9d'],['舎人','#ff6b9d']];
 function railColor(name){for(var i=0;i<RAIL_COLORS.length;i++){if(name&&name.indexOf(RAIL_COLORS[i][0])>=0)return RAIL_COLORS[i][1];}
  var h=0,s=name||'鉄道';for(var j=0;j<s.length;j++)h=(h*31+s.charCodeAt(j))%360;return 'hsl('+h+',70%,45%)';}
 function viewBBox(){
@@ -1173,7 +1173,7 @@ function parseRailWays(list){
   if(!w.pts||w.pts.length<2)return;
   var name=(w.name||'').replace(/^JR/,'')||'鉄道';
   if(name==='東北線'||name==='東北本線')name='宇都宮線・高崎線';
-  railWays.push({name:name,color:railColor(w.name||''),pts:w.pts});
+  railWays.push({name:name,color:railColor(name),pts:w.pts});
  });}
 var n02Lines=null,n02LinesLoading=false;
 function fetchRail(){
