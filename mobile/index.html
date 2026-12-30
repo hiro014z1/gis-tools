@@ -83,7 +83,7 @@ button:active{background:#e8f2fb}
 #alignMenu{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom));z-index:95;background:#fff;border:1px solid #cfe3ee;border-radius:16px;box-shadow:0 8px 30px rgba(0,0,0,.2);padding:10px;display:none;gap:6px;align-items:center}
 #alignMenu button{flex:none;padding:10px 12px;font-size:14px;border-radius:12px}
 </style></head><body>
-<div id="ver" style="position:absolute;left:8px;bottom:calc(128px + env(safe-area-inset-bottom));font-size:10px;color:#89a;z-index:11;padding:8px;user-select:none;-webkit-user-select:none">v196</div>
+<div id="ver" style="position:absolute;left:8px;bottom:calc(128px + env(safe-area-inset-bottom));font-size:10px;color:#89a;z-index:11;padding:8px;user-select:none;-webkit-user-select:none">v197</div>
 <div id="mapfallback" style="position:absolute;inset:0;opacity:.45;background-repeat:no-repeat;background-position:center;background-size:cover;"></div>
 <div id="mapbg"></div>
 <div id="rainbg" style="position:absolute;inset:0;opacity:.65;pointer-events:none"></div>
@@ -98,7 +98,7 @@ button:active{background:#e8f2fb}
 <div id="bubble">何かお手伝いしましょうか？</div>
 <div id="info"><div class="pill" id="clock">--:--</div><div class="pill" id="weather">天気…</div></div>
 <img id="char" alt="">
-<div id="settings">
+<div id="settings"><label>路線の表示・非表示（画面内の路線）</label><div id="railLineToggles" style="max-height:180px;overflow:auto;border:1px solid #ccc;border-radius:8px;padding:6px"></div>
 <div style="position:sticky;top:-16px;background:#fff;padding:10px 0 6px;display:flex;align-items:center;justify-content:space-between;z-index:1"><span style="font-weight:700">設定</span><button type="button" onclick="document.getElementById('settings').style.display='none'" style="flex:none;width:44px;padding:8px 0" title="閉じる">✕</button></div>
 <label>キャラクター</label>
 <select id="selChar"><option value="dolphin">イルカ</option><option value="muse">Muse</option><option value="cat">猫</option><option value="shoebill">ハシビロコウ折り紙</option></select>
@@ -1167,14 +1167,29 @@ function viewBBox(){
  if(e-w2>maxLon*2){w2=clon-maxLon;e=clon+maxLon;}
  return[s,w2,nn,e];}
 function railBubble(msg){var b=document.getElementById('bubble');if(b){b.style.display='';b.textContent=msg;}}
+var hiddenRailLines={};try{hiddenRailLines=JSON.parse(localStorage.getItem('hiddenRailLines')||'{}');}catch(e){}
+function renderRailToggles(names){
+ var box=document.getElementById('railLineToggles');if(!box)return;
+ box.innerHTML=names.map(function(nm){
+  return '<label style="display:block;font-weight:400"><input type="checkbox" data-rail="'+nm.replace(/"/g,'&quot;')+'"'+(hiddenRailLines[nm]?'':' checked')+'> '+nm+'</label>';
+ }).join('')||'鉄道を表示すると路線が出ます';
+ box.querySelectorAll('input[data-rail]').forEach(function(cb){
+  cb.onchange=function(){
+   if(cb.checked)delete hiddenRailLines[cb.dataset.rail];else hiddenRailLines[cb.dataset.rail]=1;
+   try{localStorage.setItem('hiddenRailLines',JSON.stringify(hiddenRailLines));}catch(e){}
+   railFetchKey='';fetchRail();
+  };
+ });
+}
 function parseRailWays(list){
- railWays=[];
+ railWays=[];var seenNames={};
  list.forEach(function(w){
   if(!w.pts||w.pts.length<2)return;
   var name=(w.name||'').replace(/^JR/,'')||'鉄道';
   if(name==='東北線'||name==='東北本線')name='宇都宮線・高崎線';
+  seenNames[name]=1;if(hiddenRailLines[name])return;
   railWays.push({name:name,color:railColor(name),pts:w.pts});
- });}
+ });renderRailToggles(Object.keys(seenNames).sort());}
 var n02Lines=null,n02LinesLoading=false;
 function fetchRail(){
  if(!railOn||!center)return;
@@ -1553,7 +1568,7 @@ var btnRail=document.getElementById('btnRail');
 if(btnRail)btnRail.onclick=function(){
  railOn=!railOn;
  this.classList.toggle('on',railOn);this.textContent=railOn?'🚃 鉄道を消す':'🚃 鉄道表示';
- if(railOn){fetchRail();fetchRealTrains();if(!railAnim)railAnim=setInterval(railTick,120);if(!realTimer)realTimer=setInterval(fetchRealTrains,30000);}
+ if(railOn){fetchRail();}
  else{railWays=[];realTrains=[];railFetchKey='';if(realTimer){clearInterval(realTimer);realTimer=null;}draw();}
 };
 // refetch after moving the map to a new area
