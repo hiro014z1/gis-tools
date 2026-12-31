@@ -83,7 +83,7 @@ button:active{background:#e8f2fb}
 #alignMenu{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom));z-index:95;background:#fff;border:1px solid #cfe3ee;border-radius:16px;box-shadow:0 8px 30px rgba(0,0,0,.2);padding:10px;display:none;gap:6px;align-items:center}
 #alignMenu button{flex:none;padding:10px 12px;font-size:14px;border-radius:12px}
 </style></head><body>
-<div id="ver" style="position:absolute;left:8px;bottom:calc(128px + env(safe-area-inset-bottom));font-size:10px;color:#89a;z-index:11;padding:8px;user-select:none;-webkit-user-select:none">v232</div>
+<div id="ver" style="position:absolute;left:8px;bottom:calc(128px + env(safe-area-inset-bottom));font-size:10px;color:#89a;z-index:11;padding:8px;user-select:none;-webkit-user-select:none">v233</div>
 <div id="mapfallback" style="position:absolute;inset:0;opacity:.45;background-repeat:no-repeat;background-position:center;background-size:cover;"></div>
 <div id="mapbg"></div>
 <div id="rainbg" style="position:absolute;inset:0;opacity:.65;pointer-events:none"></div>
@@ -1353,6 +1353,13 @@ function drawRail(cx,cy,W,H){railDrawParams=[cx,cy,W,H];
   trainCount++;
   html+='<g transform="translate('+q[0].toFixed(1)+','+q[1].toFixed(1)+')"><circle r="13" fill="'+w.color+'" stroke="#ffffff" stroke-width="2.5"/><text y="5" font-size="14" text-anchor="middle">🚃</text></g>';
  });
+ if(trainLabel&&trainLabel.tr){
+  var _pos=realTrainPos(trainLabel.tr),_q=snapToRail(xyToScreen(_pos[0],_pos[1],cx,cy,W,H));
+  var _t=trainLabel.text.replace(/&/g,'&amp;').replace(/</g,'&lt;');
+  var _w=Math.min(W-16,_t.length*13+24),_x=Math.max(8,Math.min(W-_w-8,_q[0]-_w/2)),_y=Math.max(8,_q[1]-58);
+  html+='<g><rect x="'+_x.toFixed(0)+'" y="'+_y.toFixed(0)+'" width="'+_w.toFixed(0)+'" height="34" rx="17" fill="#ffffff" stroke="'+trainLabel.tr.color+'" stroke-width="2.5"/>'
+   +'<text x="'+(_x+_w/2).toFixed(0)+'" y="'+(_y+22).toFixed(0)+'" font-size="13" font-weight="700" fill="#263238" text-anchor="middle">'+_t+'</text></g>';
+ }
  html+=busHtml(cx,cy,W,H);
  svg.innerHTML=html;
 }
@@ -1585,7 +1592,7 @@ document.body.addEventListener('pointerup',function(){
 
 
 // ---- real train positions (ODPT): Toei keyless, Tokyo Metro with user's key ----
-var realTrains=[],stationCoords={},stationNames={},stationsLoaded={},realTimer=null,segStart={},visibleReal=[],realByOp={},ttCache={};
+var trainLabel=null;var realTrains=[],stationCoords={},stationNames={},stationsLoaded={},realTimer=null,segStart={},visibleReal=[],realByOp={},ttCache={};
 var RAILWAY_INFO={'Toei.Asakusa':['都営浅草線','#e85298'],'Toei.Mita':['都営三田線','#0079c2'],'Toei.Shinjuku':['都営新宿線','#6cbb5a'],'Toei.Oedo':['都営大江戸線','#b6007a'],
 'TokyoMetro.Ginza':['銀座線','#f39700'],'TokyoMetro.Marunouchi':['丸ノ内線','#e60012'],'TokyoMetro.Hibiya':['日比谷線','#b5b5ac'],'TokyoMetro.Tozai':['東西線','#00a7db'],'TokyoMetro.Chiyoda':['千代田線','#009944'],'TokyoMetro.Yurakucho':['有楽町線','#d7c447'],'TokyoMetro.Hanzomon':['半蔵門線','#9b7cb6'],'TokyoMetro.Namboku':['南北線','#00ada9'],'TokyoMetro.Fukutoshin':['副都心線','#bb641d'],
 'JR-East.KeihinTohokuNegishi':['京浜東北線','#00b2e5'],'JR-East.Takasaki':['高崎線','#f68b1e'],
@@ -1647,8 +1654,8 @@ function addDelay(hm,delaySec){var p=hm.split(':');var m=(+p[0])*60+(+p[1])+Math
  return ('0'+Math.floor(m/60)).slice(-2)+':'+('0'+(m%60)).slice(-2);}
 function showTrainInfo(tr){
  var delayTxt=tr.delay>0?'（約'+Math.round(tr.delay/60)+'分遅れ）':'（遅れなし）';
- if(!tr.num){railBubble(tr.name+'：次の駅は'+stationName(tr.toId||tr.fromId)+'です'+delayTxt);return;}
- railBubble(tr.name+'の時刻表を確認しています…');
+ if(!tr.num){var _m=tr.name+'：次の駅は'+stationName(tr.toId||tr.fromId)+'です'+delayTxt;trainLabel={tr:tr,text:_m};railBubble(_m);draw();return;}
+ trainLabel={tr:tr,text:tr.name+'：次の駅 '+stationName(tr.toId||tr.fromId)+'（確認中…）'};railBubble(tr.name+'の時刻表を確認しています…');draw();
  var key=tr.op+'|'+tr.num;
  var got=(ttCache[key]&&ttCache[key].length)?Promise.resolve(ttCache[key]):
   odptFetch((tr.op==='Toei'?'https://api-public.odpt.org':'https://api.odpt.org')+'/api/v4/odpt:TrainTimetable?odpt:operator=odpt.Operator:'+tr.op+'&odpt:trainNumber='+encodeURIComponent(tr.num)+(tr.op==='Toei'?'':'&acl:consumerKey='+encodeURIComponent(odptKey())))
@@ -1675,7 +1682,7 @@ function showTrainInfo(tr){
     var nx=objs[j+1];
     msg=tr.name+'：現在 '+stationName(tr.fromId)+'駅'+(objs[j]['odpt:departureTime']?' '+addDelay(objs[j]['odpt:departureTime'],tr.delay)+'発':'')+(nx?'、次は'+stationName(nx['odpt:arrivalStation']||nx['odpt:departureStation'])+'駅'+(nx['odpt:arrivalTime']?' '+addDelay(nx['odpt:arrivalTime'],tr.delay)+'着':''):'')+delayTxt;break;}}
   }
-  railBubble(msg||(tr.name+'：次の駅は'+stationName(tr.toId||tr.fromId)+'です'+delayTxt+'（時刻表'+((list||[]).length?(list.length+'件あるが駅一致なし'):'0件')+'・列車番号'+tr.num+'）'));
+  var _fm=msg||(tr.name+'：次の駅は'+stationName(tr.toId||tr.fromId)+'です'+delayTxt+'（時刻表'+((list||[]).length?(list.length+'件あるが駅一致なし'):'0件')+'・列車番号'+tr.num+'）');trainLabel={tr:tr,text:_fm};railBubble(_fm);draw();
  });
 }
 function showStationInfo(stationId){
