@@ -83,7 +83,7 @@ button:active{background:#e8f2fb}
 #alignMenu{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom));z-index:95;background:#fff;border:1px solid #cfe3ee;border-radius:16px;box-shadow:0 8px 30px rgba(0,0,0,.2);padding:10px;display:none;gap:6px;align-items:center}
 #alignMenu button{flex:none;padding:10px 12px;font-size:14px;border-radius:12px}
 </style></head><body>
-<div id="ver" style="position:absolute;left:8px;bottom:calc(128px + env(safe-area-inset-bottom));font-size:10px;color:#89a;z-index:11;padding:8px;user-select:none;-webkit-user-select:none">v234</div>
+<div id="ver" style="position:absolute;left:8px;bottom:calc(128px + env(safe-area-inset-bottom));font-size:10px;color:#89a;z-index:11;padding:8px;user-select:none;-webkit-user-select:none">v235</div>
 <div id="mapfallback" style="position:absolute;inset:0;opacity:.45;background-repeat:no-repeat;background-position:center;background-size:cover;"></div>
 <div id="mapbg"></div>
 <div id="rainbg" style="position:absolute;inset:0;opacity:.65;pointer-events:none"></div>
@@ -1341,7 +1341,7 @@ function drawRail(cx,cy,W,H){railDrawParams=[cx,cy,W,H];
   var a=xyToScreen(tr.from[0],tr.from[1],cx,cy,W,H),b=xyToScreen(tr.to[0],tr.to[1],cx,cy,W,H);
   if((a[0]<-60||a[0]>W+60||a[1]<-60||a[1]>H+60)&&(b[0]<-60||b[0]>W+60||b[1]<-60||b[1]>H+60))return;
   html+='<circle cx="'+a[0].toFixed(1)+'" cy="'+a[1].toFixed(1)+'" r="5" fill="#ffffff" stroke="'+tr.color+'" stroke-width="2.5"/>';
-  html+='<circle cx="'+b[0].toFixed(1)+'" cy="'+b[1].toFixed(1)+'" r="5" fill="#ffffff" stroke="'+tr.color+'" stroke-width="2.5"/>';var _sp=(typeof snapToRail==='function')?snapToRail([a[0]+(b[0]-a[0])*(function(){var t=Math.min(1,(Date.now()-(segStart[tr.seg]||Date.now()))/90000);return t;})(),a[1]+(b[1]-a[1])*(function(){var t=Math.min(1,(Date.now()-(segStart[tr.seg]||Date.now()))/90000);return t;})()]):[(a[0]+b[0])/2,(a[1]+b[1])/2];var mx=_sp[0],my=_sp[1];html+='<g transform="translate('+mx.toFixed(1)+','+my.toFixed(1)+')"><circle r="13" fill="'+tr.color+'" stroke="#fff" stroke-width="2.5"/><text y="5" font-size="14" text-anchor="middle">🚃</text></g>';
+  html+='<circle cx="'+b[0].toFixed(1)+'" cy="'+b[1].toFixed(1)+'" r="5" fill="#ffffff" stroke="'+tr.color+'" stroke-width="2.5"/>';var _sp=(typeof snapToRail==='function')?snapToRail([a[0]+(b[0]-a[0])*(function(){var t=Math.min(1,(Date.now()-(segStart[tr.seg]||Date.now()))/90000);return t;})(),a[1]+(b[1]-a[1])*(function(){var t=Math.min(1,(Date.now()-(segStart[tr.seg]||Date.now()))/90000);return t;})()],tr.name):[(a[0]+b[0])/2,(a[1]+b[1])/2];var mx=_sp[0],my=_sp[1];html+='<g transform="translate('+mx.toFixed(1)+','+my.toFixed(1)+')"><circle r="13" fill="'+tr.color+'" stroke="#fff" stroke-width="2.5"/><text y="5" font-size="14" text-anchor="middle">🚃</text></g>';
  });
  var realNames={};realTrains.forEach(function(tr){realNames[tr.name]=1;});
  var trainCount=0;
@@ -1354,7 +1354,7 @@ function drawRail(cx,cy,W,H){railDrawParams=[cx,cy,W,H];
   html+='<g transform="translate('+q[0].toFixed(1)+','+q[1].toFixed(1)+')"><circle r="13" fill="'+w.color+'" stroke="#ffffff" stroke-width="2.5"/><text y="5" font-size="14" text-anchor="middle">🚃</text></g>';
  });
  if(trainLabel&&trainLabel.tr){
-  var _pos=realTrainPos(trainLabel.tr),_q=snapToRail(xyToScreen(_pos[0],_pos[1],cx,cy,W,H));
+  var _pos=realTrainPos(trainLabel.tr),_q=snapToRail(xyToScreen(_pos[0],_pos[1],cx,cy,W,H),trainLabel.tr.name);
   var _lines=trainLabel.lines||[trainLabel.text];
   var _max=0;_lines.forEach(function(L){if(L.length>_max)_max=L.length;});
   var _w=Math.min(W-16,_max*13+28),_h=_lines.length*19+18;
@@ -1369,9 +1369,11 @@ function drawRail(cx,cy,W,H){railDrawParams=[cx,cy,W,H];
  html+=busHtml(cx,cy,W,H);
  svg.innerHTML=html;
 }
-function snapToRail(q){
+function snapToRail(q,name){
  var best=null,bd=9999;
- railScreen.forEach(function(w){
+ var _list=name?railScreen.filter(function(w){return w.name===name;}):[];
+ if(!_list.length)_list=railScreen;
+ _list.forEach(function(w){
   for(var i=1;i<w.pts.length;i++){
    var a=w.pts[i-1],b=w.pts[i],dx=b[0]-a[0],dy=b[1]-a[1],L=dx*dx+dy*dy;
    var f=L?Math.max(0,Math.min(1,((q[0]-a[0])*dx+(q[1]-a[1])*dy)/L)):0;
@@ -1391,7 +1393,7 @@ function railTick(){
  if(!railOn)return;
  if(railDrawParams){var cx=railDrawParams[0],cy=railDrawParams[1],W=railDrawParams[2],H=railDrawParams[3];
   visibleReal.forEach(function(v){var tr=v.tr,idx=v.idx;var g=document.getElementById('realTrain'+idx);if(!g)return;
-   var pos=realTrainPos(tr),q=snapToRail(xyToScreen(pos[0],pos[1],cx,cy,W,H));
+   var pos=realTrainPos(tr),q=snapToRail(xyToScreen(pos[0],pos[1],cx,cy,W,H),tr.name);
    g.setAttribute('transform','translate('+q[0].toFixed(1)+','+q[1].toFixed(1)+')');});}
  var t=Date.now()/1000;
  railScreen.forEach(function(w,idx){
@@ -1885,7 +1887,7 @@ function showBusStopInfo(stop){
   }
   var best=null,bestD=80;
   visibleReal.forEach(function(v){
-   var pos=realTrainPos(v.tr),q=snapToRail(xyToScreen(pos[0],pos[1],cx,cy,W,H));
+   var pos=realTrainPos(v.tr),q=snapToRail(xyToScreen(pos[0],pos[1],cx,cy,W,H),v.tr.name);
    var d=Math.hypot(e.clientX-q[0],e.clientY-q[1]);
    if(d<bestD){bestD=d;best=v.tr;}
   });
