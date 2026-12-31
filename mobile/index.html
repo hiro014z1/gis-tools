@@ -83,7 +83,7 @@ button:active{background:#e8f2fb}
 #alignMenu{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom));z-index:95;background:#fff;border:1px solid #cfe3ee;border-radius:16px;box-shadow:0 8px 30px rgba(0,0,0,.2);padding:10px;display:none;gap:6px;align-items:center}
 #alignMenu button{flex:none;padding:10px 12px;font-size:14px;border-radius:12px}
 </style></head><body>
-<div id="ver" style="position:absolute;left:8px;bottom:calc(128px + env(safe-area-inset-bottom));font-size:10px;color:#89a;z-index:11;padding:8px;user-select:none;-webkit-user-select:none">v209</div>
+<div id="ver" style="position:absolute;left:8px;bottom:calc(128px + env(safe-area-inset-bottom));font-size:10px;color:#89a;z-index:11;padding:8px;user-select:none;-webkit-user-select:none">v210</div>
 <div id="mapfallback" style="position:absolute;inset:0;opacity:.45;background-repeat:no-repeat;background-position:center;background-size:cover;"></div>
 <div id="mapbg"></div>
 <div id="rainbg" style="position:absolute;inset:0;opacity:.65;pointer-events:none"></div>
@@ -1232,16 +1232,13 @@ function fetchRail(){
   draw();
  }
  if(btn)btn.textContent='🚃 取得中…';
- var refs=['JK','JU','JS','JY','JA','JM','JC','JB','JO','JT','JE','JH','JN','JJ','JL','JI'];
- Promise.all(refs.map(function(r){return fetch('rail/'+r+'.json').then(function(x){return x.ok?x.json():[];}).catch(function(){return[];});}))
+ var cells=[];
+ for(var la=Math.floor(bb[0]/0.1);la<=Math.floor(bb[2]/0.1);la++)for(var lo=Math.floor(bb[1]/0.1);lo<=Math.floor(bb[3]/0.1);lo++)cells.push(la+'_'+lo);
+ Promise.all(cells.map(function(c){return fetch('railmesh/'+c+'.json').then(function(x){return x.ok?x.json():[];}).catch(function(){return[];});}))
  .then(function(all){
   var list=[];
-  all.forEach(function(arr){arr.forEach(function(L){
-   var pts=L[2],inside=false;
-   for(var i=0;i<pts.length;i++){if(pts[i][0]>=bb[0]&&pts[i][0]<=bb[2]&&pts[i][1]>=bb[1]&&pts[i][1]<=bb[3]){inside=true;break;}}
-   if(inside)list.push({name:(L[0]?L[0]+' ':'')+L[1],pts:pts});
-  });});
-  parseRailWays(list);
+  all.forEach(function(arr){arr.forEach(function(L){list.push({name:L[0],pts:L[1]});});});
+ parseRailWays(list);
   if(btn)btn.textContent='🚃 鉄道を消す';
   railBubble(railWays.length?'運転系統で鉄道を表示しました（画面内のみ）':'この範囲では鉄道が見つかりませんでした。');
   draw();
