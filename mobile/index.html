@@ -83,7 +83,7 @@ button:active{background:#e8f2fb}
 #alignMenu{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom));z-index:95;background:#fff;border:1px solid #cfe3ee;border-radius:16px;box-shadow:0 8px 30px rgba(0,0,0,.2);padding:10px;display:none;gap:6px;align-items:center}
 #alignMenu button{flex:none;padding:10px 12px;font-size:14px;border-radius:12px}
 </style></head><body>
-<div id="ver" style="position:absolute;left:8px;bottom:calc(128px + env(safe-area-inset-bottom));font-size:10px;color:#89a;z-index:11;padding:8px;user-select:none;-webkit-user-select:none">v238</div>
+<div id="ver" style="position:absolute;left:8px;bottom:calc(128px + env(safe-area-inset-bottom));font-size:10px;color:#89a;z-index:11;padding:8px;user-select:none;-webkit-user-select:none">v239</div>
 <div id="mapfallback" style="position:absolute;inset:0;opacity:.45;background-repeat:no-repeat;background-position:center;background-size:cover;"></div>
 <div id="mapbg"></div>
 <div id="rainbg" style="position:absolute;inset:0;opacity:.65;pointer-events:none"></div>
@@ -1174,7 +1174,7 @@ function viewBBox(){
  if(nn-s>maxLat*2){s=clat-maxLat;nn=clat+maxLat;}
  if(e-w2>maxLon*2){w2=clon-maxLon;e=clon+maxLon;}
  return[s,w2,nn,e];}
-function railBubble(msg){var b=document.getElementById('bubble');if(b){b.style.display='';b.textContent=msg;}}
+function railBubble(msg){var b=document.getElementById('bubble');if(b){b.style.display='';b.style.whiteSpace='pre-line';b.textContent=msg;}}
 var hiddenRailLines={};try{hiddenRailLines=JSON.parse(localStorage.getItem('hiddenRailLines')||'{}');}catch(e){}
 function renderRailToggles(names){
  var box=document.getElementById('railLineToggles2')||document.getElementById('railLineToggles');if(!box)return;window._railNames=names;
@@ -1729,7 +1729,7 @@ function showStationInfo(stationId){
      var tm=dep||arr;if(!tm)return;
      var pp=tm.split(':'),dm=(+pp[0])*60+(+pp[1]);if(dm<180)dm+=1440;
      var nm=nowMin<180?nowMin+1440:nowMin;
-     if(dm>=nm)deps.push({dm:dm,line:line,dep:dep,arr:arr,cat:catOf(res.id),
+     if(dm>=nm)deps.push({dm:dm,line:line,dep:dep,arr:arr,cat:catOf(res.id),dir:(tt['odpt:railDirection']||'').split(':').pop(),
       dest:(o['odpt:destinationStation']||[])[0]||''});
     });
    });
@@ -1741,15 +1741,23 @@ function showStationInfo(stationId){
    var k=d.cat+'|'+d.line+'|'+d.dest;
    if(seenDir[k])return;seenDir[k]=1;nearest.push(d);
   });
-  var groups={};
+  function dirLabel(dir){
+   if(/Inbound|Northbound|Eastbound/.test(dir))return '上り';
+   if(/Outbound|Southbound|Westbound/.test(dir))return '下り';
+   return dir||'';
+  }
+  var groups={},order=[];
   nearest.forEach(function(d){
-   if(!groups[d.cat])groups[d.cat]=[];
-   if(groups[d.cat].length<6)groups[d.cat].push(d.line+' '+(d.dep?d.dep+'発':d.arr+'着')
+   var k=d.cat+'|'+d.line+'|'+dirLabel(d.dir);
+   if(!groups[k]){groups[k]=[];order.push(k);}
+   if(groups[k].length<6)groups[k].push((d.dep?d.dep+'発':d.arr+'着')
     +(d.dest?'（'+stationName(d.dest)+'方面）':''));
   });
-  var parts=['JR','私鉄','地下鉄'].filter(function(c){return groups[c];})
-   .map(function(c){return '【'+c+'】'+groups[c].join('／');});
-  railBubble(name+'駅：'+parts.join('　'));
+  var parts=order.map(function(k){
+   var a=k.split('|');
+   return '【'+a[0]+'】'+a[1]+(a[2]?' '+a[2]:'')+'：'+groups[k].join('／');
+  });
+  railBubble(name+'駅\n'+parts.join('\n'));
  });
 }
 
