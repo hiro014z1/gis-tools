@@ -83,7 +83,7 @@ button:active{background:#e8f2fb}
 #alignMenu{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom));z-index:95;background:#fff;border:1px solid #cfe3ee;border-radius:16px;box-shadow:0 8px 30px rgba(0,0,0,.2);padding:10px;display:none;gap:6px;align-items:center}
 #alignMenu button{flex:none;padding:10px 12px;font-size:14px;border-radius:12px}
 </style></head><body>
-<div id="ver" style="position:absolute;left:8px;bottom:calc(128px + env(safe-area-inset-bottom));font-size:10px;color:#89a;z-index:11;padding:8px;user-select:none;-webkit-user-select:none">v215</div>
+<div id="ver" style="position:absolute;left:8px;bottom:calc(128px + env(safe-area-inset-bottom));font-size:10px;color:#89a;z-index:11;padding:8px;user-select:none;-webkit-user-select:none">v216</div>
 <div id="mapfallback" style="position:absolute;inset:0;opacity:.45;background-repeat:no-repeat;background-position:center;background-size:cover;"></div>
 <div id="mapbg"></div>
 <div id="rainbg" style="position:absolute;inset:0;opacity:.65;pointer-events:none"></div>
@@ -141,7 +141,7 @@ document.getElementById('railTab').onclick=function(){var p=document.getElementB
 <div id="lineList" style="display:flex;flex-wrap:wrap;gap:6px"></div>
 <label>使用するAI</label>
 <select id="selAI"><option value="https://muse.ai">Muse</option><option value="https://copilot.microsoft.com">Copilot</option><option value="https://chatgpt.com">ChatGPT</option><option value="https://gemini.google.com">Gemini</option></select>
-<label>ODPTコンシューマーキー（任意・列車の実位置用）</label><input id="inOdptKey" type="password" placeholder="承認後に発行されたキーを貼り付け" autocomplete="off"><button id="btnKeyTest" type="button" style="margin-top:6px">KEYをテスト（JR・メトロの電車が取れるか確認）</button><div class="hint" id="keyTestResult"></div>
+<label><input type="checkbox" id="chkOdpt" checked> ODPTの実位置を使う</label><label>ODPTコンシューマーキー（任意・列車の実位置用）</label><input id="inOdptKey" type="password" placeholder="承認後に発行されたキーを貼り付け" autocomplete="off"><button id="btnKeyTest" type="button" style="margin-top:6px">KEYをテスト（JR・メトロの電車が取れるか確認）</button><div class="hint" id="keyTestResult"></div>
 <label>Gemini APIキー（任意・イルカとチャット用）</label><input id="inGeminiKey" type="password" placeholder="Google AI Studioで発行したキーを貼り付け" autocomplete="off">
 <div class="hint">キーはこの端末の中だけに保存されます。入れると、イルカをタップしてその場でチャットでき、「○○に行きたい」「電車を見せて」のような言葉でウィジェットを操作できます。キーは <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">Google AI Studio</a> で無料で発行できます。</div>
 <label>雨雲情報のリンク先（他サイトのURL・空欄なら気象庁）</label>
@@ -457,7 +457,7 @@ $('inFrom').value=cfg.from;$('inTo').value=cfg.to;$('selAI').value=cfg.ai;
 $('inFrom').oninput=e=>{cfg.from=e.target.value.trim();save();};
 $('inTo').oninput=e=>{cfg.to=e.target.value.trim();save();};
 $('selAI').onchange=e=>{cfg.ai=e.target.value;save();$('btnChat').href=cfg.ai;};
-$('inOdptKey').value=cfg.odptKey||'';$('inRainSite').value=cfg.rainSite||'';$('inRainSite').onchange=e=>{cfg.rainSite=e.target.value.trim();save();};$('inOdptKey').oninput=e=>{cfg.odptKey=e.target.value.trim();save();};
+$('inOdptKey').value=cfg.odptKey||'';$('chkOdpt').checked=cfg.useOdpt!==false;$('chkOdpt').onchange=e=>{cfg.useOdpt=e.target.checked;save();if(railOn)fetchRealTrains();};$('inRainSite').value=cfg.rainSite||'';$('inRainSite').onchange=e=>{cfg.rainSite=e.target.value.trim();save();};$('inOdptKey').oninput=e=>{cfg.odptKey=e.target.value.trim();save();};
 $('inOdptKey').onchange=e=>{cfg.odptKey=e.target.value.trim();save();if(window.railKeyChanged)railKeyChanged();};
 window.odptFetch=async function(url){
  const r=await fetch(url);
@@ -1620,7 +1620,7 @@ function refreshReal(){
   .filter(function(tr){return inside(tr.from)||inside(tr.to);});
 }
 function fetchRealTrains(){
- if(!railOn)return;
+ if(!railOn||cfg.useOdpt===false){realTrains=[];draw();return;}
  function updateOp(op,useKey){
   loadStations(op,useKey).then(function(){
    var url=(useKey?'https://api.odpt.org':'https://api-public.odpt.org')+'/api/v4/odpt:Train?odpt:operator=odpt.Operator:'+op+(useKey?'&acl:consumerKey='+encodeURIComponent(odptKey()):'');
