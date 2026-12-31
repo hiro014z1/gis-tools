@@ -83,7 +83,7 @@ button:active{background:#e8f2fb}
 #alignMenu{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom));z-index:95;background:#fff;border:1px solid #cfe3ee;border-radius:16px;box-shadow:0 8px 30px rgba(0,0,0,.2);padding:10px;display:none;gap:6px;align-items:center}
 #alignMenu button{flex:none;padding:10px 12px;font-size:14px;border-radius:12px}
 </style></head><body>
-<div id="ver" style="position:absolute;left:8px;bottom:calc(128px + env(safe-area-inset-bottom));font-size:10px;color:#89a;z-index:11;padding:8px;user-select:none;-webkit-user-select:none">v198</div>
+<div id="ver" style="position:absolute;left:8px;bottom:calc(128px + env(safe-area-inset-bottom));font-size:10px;color:#89a;z-index:11;padding:8px;user-select:none;-webkit-user-select:none">v199</div>
 <div id="mapfallback" style="position:absolute;inset:0;opacity:.45;background-repeat:no-repeat;background-position:center;background-size:cover;"></div>
 <div id="mapbg"></div>
 <div id="rainbg" style="position:absolute;inset:0;opacity:.65;pointer-events:none"></div>
@@ -98,6 +98,14 @@ button:active{background:#e8f2fb}
 <div id="bubble">何かお手伝いしましょうか？</div>
 <div id="info"><div class="pill" id="clock">--:--</div><div class="pill" id="weather">天気…</div></div>
 <img id="char" alt="">
+<button id="railTab" style="position:absolute;left:0;top:40%;z-index:30;padding:10px 6px;writing-mode:vertical-rl">路線</button>
+<div id="railPanel" style="display:none;position:absolute;left:34px;top:12%;z-index:30;background:#fff;border-radius:12px;padding:10px;width:min(280px,80vw);max-height:75vh;overflow:auto;box-shadow:0 2px 12px rgba(0,0,0,.3)">
+<div style="font-weight:700">表示する路線</div>
+<div style="display:flex;gap:6px;margin:8px 0"><button id="railAll">全選択</button><button id="railNone">全解除</button><button id="railScreenAll">画面内全部</button></div>
+<div id="railLineToggles2"></div></div>
+<script>
+document.getElementById('railTab').onclick=function(){var p=document.getElementById('railPanel');p.style.display=p.style.display==='none'?'block':'none';};
+</script>
 <div id="settings"><label>路線の表示・非表示（画面内の路線）</label><div id="railLineToggles" style="max-height:180px;overflow:auto;border:1px solid #ccc;border-radius:8px;padding:6px"></div>
 <div style="position:sticky;top:-16px;background:#fff;padding:10px 0 6px;display:flex;align-items:center;justify-content:space-between;z-index:1"><span style="font-weight:700">設定</span><button type="button" onclick="document.getElementById('settings').style.display='none'" style="flex:none;width:44px;padding:8px 0" title="閉じる">✕</button></div>
 <label>キャラクター</label>
@@ -1169,10 +1177,14 @@ function viewBBox(){
 function railBubble(msg){var b=document.getElementById('bubble');if(b){b.style.display='';b.textContent=msg;}}
 var hiddenRailLines={};try{hiddenRailLines=JSON.parse(localStorage.getItem('hiddenRailLines')||'{}');}catch(e){}
 function renderRailToggles(names){
- var box=document.getElementById('railLineToggles');if(!box)return;
+ var box=document.getElementById('railLineToggles2')||document.getElementById('railLineToggles');if(!box)return;window._railNames=names;
  box.innerHTML=names.map(function(nm){
   return '<label style="display:block;font-weight:400"><input type="checkbox" data-rail="'+nm.replace(/"/g,'&quot;')+'"'+(hiddenRailLines[nm]?'':' checked')+'> '+nm+'</label>';
  }).join('')||'鉄道を表示すると路線が出ます';
+ var all=document.getElementById('railAll'),none=document.getElementById('railNone'),scr=document.getElementById('railScreenAll');
+ if(all)all.onclick=function(){hiddenRailLines={};try{localStorage.setItem('hiddenRailLines','{}');}catch(e){}railFetchKey='';fetchRail();};
+ if(none)none.onclick=function(){(window._railNames||[]).forEach(function(n){hiddenRailLines[n]=1;});try{localStorage.setItem('hiddenRailLines',JSON.stringify(hiddenRailLines));}catch(e){}railFetchKey='';fetchRail();};
+ if(scr)scr.onclick=function(){(window._railNames||[]).forEach(function(n){delete hiddenRailLines[n];});try{localStorage.setItem('hiddenRailLines',JSON.stringify(hiddenRailLines));}catch(e){}railFetchKey='';fetchRail();};
  box.querySelectorAll('input[data-rail]').forEach(function(cb){
   cb.onchange=function(){
    if(cb.checked)delete hiddenRailLines[cb.dataset.rail];else hiddenRailLines[cb.dataset.rail]=1;
@@ -1340,20 +1352,9 @@ function drawRail(cx,cy,W,H){railDrawParams=[cx,cy,W,H];
  });
  html+=stationMarksHtml(cx,cy,W,H);
  var realNames={};realTrains.forEach(function(tr){realNames[tr.name]=1;});
- railScreen.forEach(function(w,idx){
-  if(w.total<120||realNames[w.name]||(w.name==='宇都宮線・高崎線'&&(realNames['宇都宮線']||realNames['高崎線'])))return;
-  html+='<g id="railTrain'+idx+'"><circle r="13" fill="'+w.color+'" stroke="#ffffff" stroke-width="2.5"/><text y="5" font-size="14" text-anchor="middle">🚃</text></g>';
- });
- visibleReal=[];
- realTrains.forEach(function(tr,idx){
-  var pos=realTrainPos(tr),q=snapToRail(xyToScreen(pos[0],pos[1],cx,cy,W,H));
-  if(q[0]<-30||q[0]>W+30||q[1]<-30||q[1]>H+30)return;
-  visibleReal.push({tr:tr,idx:idx});
-  html+='<g id="realTrain'+idx+'" transform="translate('+q[0].toFixed(1)+','+q[1].toFixed(1)+')"><circle r="15" fill="'+tr.color+'" stroke="#ffffff" stroke-width="3"/><text y="5" font-size="15" text-anchor="middle">🚃</text></g>';
- });
+  visibleReal=[];
  html+=busHtml(cx,cy,W,H);
  svg.innerHTML=html;
- railTick();
 }
 function snapToRail(q){
  var best=null,bd=80;
