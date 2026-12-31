@@ -83,7 +83,7 @@ button:active{background:#e8f2fb}
 #alignMenu{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom));z-index:95;background:#fff;border:1px solid #cfe3ee;border-radius:16px;box-shadow:0 8px 30px rgba(0,0,0,.2);padding:10px;display:none;gap:6px;align-items:center}
 #alignMenu button{flex:none;padding:10px 12px;font-size:14px;border-radius:12px}
 </style></head><body>
-<div id="ver" style="position:absolute;left:8px;bottom:calc(128px + env(safe-area-inset-bottom));font-size:10px;color:#89a;z-index:11;padding:8px;user-select:none;-webkit-user-select:none">v233</div>
+<div id="ver" style="position:absolute;left:8px;bottom:calc(128px + env(safe-area-inset-bottom));font-size:10px;color:#89a;z-index:11;padding:8px;user-select:none;-webkit-user-select:none">v234</div>
 <div id="mapfallback" style="position:absolute;inset:0;opacity:.45;background-repeat:no-repeat;background-position:center;background-size:cover;"></div>
 <div id="mapbg"></div>
 <div id="rainbg" style="position:absolute;inset:0;opacity:.65;pointer-events:none"></div>
@@ -1355,10 +1355,16 @@ function drawRail(cx,cy,W,H){railDrawParams=[cx,cy,W,H];
  });
  if(trainLabel&&trainLabel.tr){
   var _pos=realTrainPos(trainLabel.tr),_q=snapToRail(xyToScreen(_pos[0],_pos[1],cx,cy,W,H));
-  var _t=trainLabel.text.replace(/&/g,'&amp;').replace(/</g,'&lt;');
-  var _w=Math.min(W-16,_t.length*13+24),_x=Math.max(8,Math.min(W-_w-8,_q[0]-_w/2)),_y=Math.max(8,_q[1]-58);
-  html+='<g><rect x="'+_x.toFixed(0)+'" y="'+_y.toFixed(0)+'" width="'+_w.toFixed(0)+'" height="34" rx="17" fill="#ffffff" stroke="'+trainLabel.tr.color+'" stroke-width="2.5"/>'
-   +'<text x="'+(_x+_w/2).toFixed(0)+'" y="'+(_y+22).toFixed(0)+'" font-size="13" font-weight="700" fill="#263238" text-anchor="middle">'+_t+'</text></g>';
+  var _lines=trainLabel.lines||[trainLabel.text];
+  var _max=0;_lines.forEach(function(L){if(L.length>_max)_max=L.length;});
+  var _w=Math.min(W-16,_max*13+28),_h=_lines.length*19+18;
+  var _x=Math.max(8,Math.min(W-_w-8,_q[0]+34)),_y=Math.max(8,Math.min(H-_h-8,_q[1]-_h-26));
+  html+='<g><polyline points="'+_x.toFixed(0)+','+(_y+_h-12).toFixed(0)+' '+(_x-20).toFixed(0)+','+(_y+_h-12).toFixed(0)+' '+(_q[0]+10).toFixed(0)+','+(_q[1]-10).toFixed(0)+'" fill="none" stroke="'+trainLabel.tr.color+'" stroke-width="3"/>'
+   +'<rect x="'+_x.toFixed(0)+'" y="'+_y.toFixed(0)+'" width="'+_w.toFixed(0)+'" height="'+_h.toFixed(0)+'" fill="#ffffff" stroke="'+trainLabel.tr.color+'" stroke-width="3"/>';
+  _lines.forEach(function(L,i){
+   var _t=L.replace(/&/g,'&amp;').replace(/</g,'&lt;');
+   html+='<text x="'+(_x+14).toFixed(0)+'" y="'+(_y+26+i*19).toFixed(0)+'" font-size="13" font-weight="700" fill="#263238">'+_t+'</text>';});
+  html+='</g>';
  }
  html+=busHtml(cx,cy,W,H);
  svg.innerHTML=html;
@@ -1654,8 +1660,8 @@ function addDelay(hm,delaySec){var p=hm.split(':');var m=(+p[0])*60+(+p[1])+Math
  return ('0'+Math.floor(m/60)).slice(-2)+':'+('0'+(m%60)).slice(-2);}
 function showTrainInfo(tr){
  var delayTxt=tr.delay>0?'（約'+Math.round(tr.delay/60)+'分遅れ）':'（遅れなし）';
- if(!tr.num){var _m=tr.name+'：次の駅は'+stationName(tr.toId||tr.fromId)+'です'+delayTxt;trainLabel={tr:tr,text:_m};railBubble(_m);draw();return;}
- trainLabel={tr:tr,text:tr.name+'：次の駅 '+stationName(tr.toId||tr.fromId)+'（確認中…）'};railBubble(tr.name+'の時刻表を確認しています…');draw();
+ if(!tr.num){var _m=tr.name+'：次の駅は'+stationName(tr.toId||tr.fromId)+'です'+delayTxt;trainLabel={tr:tr,text:_m,lines:[tr.name,'次 '+stationName(tr.toId||tr.fromId)+'駅',delayTxt.replace(/[（）]/g,'')]};railBubble(_m);draw();return;}
+ trainLabel={tr:tr,text:tr.name,lines:[tr.name,'次 '+stationName(tr.toId||tr.fromId)+'駅','確認中…']};railBubble(tr.name+'の時刻表を確認しています…');draw();
  var key=tr.op+'|'+tr.num;
  var got=(ttCache[key]&&ttCache[key].length)?Promise.resolve(ttCache[key]):
   odptFetch((tr.op==='Toei'?'https://api-public.odpt.org':'https://api.odpt.org')+'/api/v4/odpt:TrainTimetable?odpt:operator=odpt.Operator:'+tr.op+'&odpt:trainNumber='+encodeURIComponent(tr.num)+(tr.op==='Toei'?'':'&acl:consumerKey='+encodeURIComponent(odptKey())))
@@ -1682,7 +1688,7 @@ function showTrainInfo(tr){
     var nx=objs[j+1];
     msg=tr.name+'：現在 '+stationName(tr.fromId)+'駅'+(objs[j]['odpt:departureTime']?' '+addDelay(objs[j]['odpt:departureTime'],tr.delay)+'発':'')+(nx?'、次は'+stationName(nx['odpt:arrivalStation']||nx['odpt:departureStation'])+'駅'+(nx['odpt:arrivalTime']?' '+addDelay(nx['odpt:arrivalTime'],tr.delay)+'着':''):'')+delayTxt;break;}}
   }
-  var _fm=msg||(tr.name+'：次の駅は'+stationName(tr.toId||tr.fromId)+'です'+delayTxt+'（時刻表'+((list||[]).length?(list.length+'件あるが駅一致なし'):'0件')+'・列車番号'+tr.num+'）');trainLabel={tr:tr,text:_fm};railBubble(_fm);draw();
+  var _fm=msg||(tr.name+'：次の駅は'+stationName(tr.toId||tr.fromId)+'です'+delayTxt+'（時刻表'+((list||[]).length?(list.length+'件あるが駅一致なし'):'0件')+'・列車番号'+tr.num+'）');var _mm=_fm.match(/次の駅 (.+?)駅 (\d+:\d+)着（(.+?)）/);trainLabel={tr:tr,text:_fm,lines:_mm?[tr.name,'次 '+_mm[1]+'駅',_mm[2]+'着',_mm[3]]:[tr.name,_fm]};railBubble(_fm);draw();
  });
 }
 function showStationInfo(stationId){
