@@ -83,7 +83,7 @@ button:active{background:#e8f2fb}
 #alignMenu{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom));z-index:95;background:#fff;border:1px solid #cfe3ee;border-radius:16px;box-shadow:0 8px 30px rgba(0,0,0,.2);padding:10px;display:none;gap:6px;align-items:center}
 #alignMenu button{flex:none;padding:10px 12px;font-size:14px;border-radius:12px}
 </style></head><body>
-<div id="ver" style="position:absolute;left:8px;bottom:calc(128px + env(safe-area-inset-bottom));font-size:10px;color:#89a;z-index:11;padding:8px;user-select:none;-webkit-user-select:none">v211</div>
+<div id="ver" style="position:absolute;left:8px;bottom:calc(128px + env(safe-area-inset-bottom));font-size:10px;color:#89a;z-index:11;padding:8px;user-select:none;-webkit-user-select:none">v212</div>
 <div id="mapfallback" style="position:absolute;inset:0;opacity:.45;background-repeat:no-repeat;background-position:center;background-size:cover;"></div>
 <div id="mapbg"></div>
 <div id="rainbg" style="position:absolute;inset:0;opacity:.65;pointer-events:none"></div>
@@ -1182,14 +1182,14 @@ function renderRailToggles(names){
   return '<label style="display:block;font-weight:400"><input type="checkbox" data-rail="'+nm.replace(/"/g,'&quot;')+'"'+(hiddenRailLines[nm]?'':' checked')+'> '+nm+'</label>';
  }).join('')||'鉄道を表示すると路線が出ます';
  var all=document.getElementById('railAll'),none=document.getElementById('railNone'),scr=document.getElementById('railScreenAll');
- if(all)all.onclick=function(){hiddenRailLines={};try{localStorage.setItem('hiddenRailLines','{}');}catch(e){}if(lastRailList){parseRailWays(lastRailList);draw();}else{railFetchKey='';fetchRail();}};
- if(none)none.onclick=function(){(window._railNames||[]).forEach(function(n){hiddenRailLines[n]=1;});try{localStorage.setItem('hiddenRailLines',JSON.stringify(hiddenRailLines));}catch(e){}if(lastRailList){parseRailWays(lastRailList);draw();}else{railFetchKey='';fetchRail();}};
- if(scr)scr.onclick=function(){(window._railNames||[]).forEach(function(n){delete hiddenRailLines[n];});try{localStorage.setItem('hiddenRailLines',JSON.stringify(hiddenRailLines));}catch(e){}if(lastRailList){parseRailWays(lastRailList);draw();}else{railFetchKey='';fetchRail();}};
+ if(all)all.onclick=function(){hiddenRailLines={};try{localStorage.setItem('hiddenRailLines','{}');}catch(e){}if(lastRailList){parseRailWays(lastRailList);draw();}else{railFetchKey='';fetchRail();if(!window._railAnim)window._railAnim=setInterval(function(){if(railOn)draw();},500);}};
+ if(none)none.onclick=function(){(window._railNames||[]).forEach(function(n){hiddenRailLines[n]=1;});try{localStorage.setItem('hiddenRailLines',JSON.stringify(hiddenRailLines));}catch(e){}if(lastRailList){parseRailWays(lastRailList);draw();}else{railFetchKey='';fetchRail();if(!window._railAnim)window._railAnim=setInterval(function(){if(railOn)draw();},500);}};
+ if(scr)scr.onclick=function(){(window._railNames||[]).forEach(function(n){delete hiddenRailLines[n];});try{localStorage.setItem('hiddenRailLines',JSON.stringify(hiddenRailLines));}catch(e){}if(lastRailList){parseRailWays(lastRailList);draw();}else{railFetchKey='';fetchRail();if(!window._railAnim)window._railAnim=setInterval(function(){if(railOn)draw();},500);}};
  box.querySelectorAll('input[data-rail]').forEach(function(cb){
   cb.onchange=function(){
    if(cb.checked)delete hiddenRailLines[cb.dataset.rail];else hiddenRailLines[cb.dataset.rail]=1;
    try{localStorage.setItem('hiddenRailLines',JSON.stringify(hiddenRailLines));}catch(e){}
-   if(lastRailList){parseRailWays(lastRailList);draw();}else{railFetchKey='';fetchRail();}
+   if(lastRailList){parseRailWays(lastRailList);draw();}else{railFetchKey='';fetchRail();if(!window._railAnim)window._railAnim=setInterval(function(){if(railOn)draw();},500);}
   };
  });
 }
@@ -1349,7 +1349,7 @@ function drawRail(cx,cy,W,H){railDrawParams=[cx,cy,W,H];
  var trainCount=0;
  railScreen.forEach(function(w){
   if(trainCount>=40||w.total<60)return;
-  var q=railPointAt(w,w.total/2);
+  var q=railPointAt(w,((Date.now()/80)+(trainCount*137))%w.total);
   if(q[0]<0||q[0]>W||q[1]<0||q[1]>H)return;
   trainCount++;
   html+='<g transform="translate('+q[0].toFixed(1)+','+q[1].toFixed(1)+')"><circle r="13" fill="'+w.color+'" stroke="#ffffff" stroke-width="2.5"/><text y="5" font-size="14" text-anchor="middle">🚃</text></g>';
@@ -1576,13 +1576,13 @@ var btnRail=document.getElementById('btnRail');
 if(btnRail)btnRail.onclick=function(){
  railOn=!railOn;
  this.classList.toggle('on',railOn);this.textContent=railOn?'🚃 鉄道を消す':'🚃 鉄道表示';
- if(railOn){fetchRail();}
+ if(railOn){fetchRail();if(!window._railAnim)window._railAnim=setInterval(function(){if(railOn)draw();},500);}
  else{railWays=[];realTrains=[];railFetchKey='';if(realTimer){clearInterval(realTimer);realTimer=null;}draw();}
 };
 // refetch after moving the map to a new area
 document.body.addEventListener('pointerup',function(){
  if(!railOn)return;clearTimeout(railTimer);
- railTimer=setTimeout(function(){fetchRail();refreshReal();draw();},700);});
+ railTimer=setTimeout(function(){fetchRail();if(!window._railAnim)window._railAnim=setInterval(function(){if(railOn)draw();},500);refreshReal();draw();},700);});
 
 
 // ---- real train positions (ODPT): Toei keyless, Tokyo Metro with user's key ----
