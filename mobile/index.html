@@ -83,7 +83,7 @@ button:active{background:#e8f2fb}
 #alignMenu{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom));z-index:95;background:#fff;border:1px solid #cfe3ee;border-radius:16px;box-shadow:0 8px 30px rgba(0,0,0,.2);padding:10px;display:none;gap:6px;align-items:center}
 #alignMenu button{flex:none;padding:10px 12px;font-size:14px;border-radius:12px}
 </style></head><body>
-<div id="ver" style="position:absolute;left:8px;bottom:calc(128px + env(safe-area-inset-bottom));font-size:10px;color:#89a;z-index:11;padding:8px;user-select:none;-webkit-user-select:none">v230</div>
+<div id="ver" style="position:absolute;left:8px;bottom:calc(128px + env(safe-area-inset-bottom));font-size:10px;color:#89a;z-index:11;padding:8px;user-select:none;-webkit-user-select:none">v231</div>
 <div id="mapfallback" style="position:absolute;inset:0;opacity:.45;background-repeat:no-repeat;background-position:center;background-size:cover;"></div>
 <div id="mapbg"></div>
 <div id="rainbg" style="position:absolute;inset:0;opacity:.65;pointer-events:none"></div>
@@ -1632,7 +1632,7 @@ function fetchRealTrains(){
     var info=RAILWAY_INFO[rw]||[rw,'#888'];
     var seg=tr['owl:sameAs']+'|'+tr['odpt:fromStation']+'|'+(tr['odpt:toStation']||'');
     if(!segStart[seg])segStart[seg]=now;
-    out.push({id:tr['owl:sameAs'],op:op,num:tr['odpt:trainNumber']||'',fromId:tr['odpt:fromStation'],toId:tr['odpt:toStation']||null,name:info[0],color:info[1],from:from,to:to,seg:seg,delay:tr['odpt:delay']||0});
+    out.push({id:tr['owl:sameAs'],op:op,rw:rw,num:tr['odpt:trainNumber']||'',fromId:tr['odpt:fromStation'],toId:tr['odpt:toStation']||null,name:info[0],color:info[1],from:from,to:to,seg:seg,delay:tr['odpt:delay']||0});
    });
    realByOp[op]=out;
    refreshReal();
@@ -1650,25 +1650,28 @@ function showTrainInfo(tr){
  if(!tr.num){railBubble(tr.name+'：次の駅は'+stationName(tr.toId||tr.fromId)+'です'+delayTxt);return;}
  railBubble(tr.name+'の時刻表を確認しています…');
  var key=tr.op+'|'+tr.num;
- var got=ttCache[key]?Promise.resolve(ttCache[key]):
+ var got=(ttCache[key]&&ttCache[key].length)?Promise.resolve(ttCache[key]):
   odptFetch((tr.op==='Toei'?'https://api-public.odpt.org':'https://api.odpt.org')+'/api/v4/odpt:TrainTimetable?odpt:operator=odpt.Operator:'+tr.op+'&odpt:trainNumber='+encodeURIComponent(tr.num)+(tr.op==='Toei'?'':'&acl:consumerKey='+encodeURIComponent(odptKey())))
   .then(function(r){return r.ok?r.json():[];}).then(function(j){ttCache[key]=j||[];return ttCache[key];}).catch(function(){return[];});
  got.then(function(list){
   var want=ttCalendar();
-  var tt=null;
-  (list||[]).forEach(function(x){if(!tt&&(x['odpt:calendar']||'').indexOf(want)>=0)tt=x;});
-  if(!tt)tt=(list||[])[0];
-  var objs=tt?tt['odpt:trainTimetableObject']||[]:[];
-  var msg=null;
+  var cands=(list||[]).slice().sort(function(a,b){
+   var aw=(a['odpt:calendar']||'').indexOf(want)>=0?0:1,bw=(b['odpt:calendar']||'').indexOf(want)>=0?0:1;
+   var ar=tr.rw&&(a['odpt:railway']||'').indexOf(tr.rw)>=0?0:1,br=tr.rw&&(b['odpt:railway']||'').indexOf(tr.rw)>=0?0:1;
+   return (aw+ar)-(bw+br);});
+  var msg=null,objs=[];
   if(tr.toId){
-   for(var i=0;i<objs.length;i++){if(objs[i]['odpt:arrivalStation']===tr.toId&&objs[i]['odpt:arrivalTime']){
-    msg=tr.name+'：次の駅 '+stationName(tr.toId)+'駅 '+addDelay(objs[i]['odpt:arrivalTime'],tr.delay)+'着'+delayTxt;break;}}
+   for(var c=0;c<cands.length&&!msg;c++){objs=cands[c]['odpt:trainTimetableObject']||[];
+    for(var i=0;i<objs.length;i++){var o=objs[i];
+     if((o['odpt:arrivalStation']===tr.toId||o['odpt:departureStation']===tr.toId)&&(o['odpt:arrivalTime']||o['odpt:departureTime'])){
+      msg=tr.name+'：次の駅 '+stationName(tr.toId)+'駅 '+addDelay(o['odpt:arrivalTime']||o['odpt:departureTime'],tr.delay)+'着'+delayTxt;break;}}}
   }else{
+   objs=cands.length?cands[0]['odpt:trainTimetableObject']||[]:[];
    for(var j=0;j<objs.length;j++){if(objs[j]['odpt:departureStation']===tr.fromId){
     var nx=objs[j+1];
     msg=tr.name+'：現在 '+stationName(tr.fromId)+'駅'+(objs[j]['odpt:departureTime']?' '+addDelay(objs[j]['odpt:departureTime'],tr.delay)+'発':'')+(nx?'、次は'+stationName(nx['odpt:arrivalStation']||nx['odpt:departureStation'])+'駅'+(nx['odpt:arrivalTime']?' '+addDelay(nx['odpt:arrivalTime'],tr.delay)+'着':''):'')+delayTxt;break;}}
   }
-  railBubble(msg||(tr.name+'：次の駅は'+stationName(tr.toId||tr.fromId)+'です'+delayTxt+'（時刻表が見つかりませんでした）'));
+  railBubble(msg||(tr.name+'：次の駅は'+stationName(tr.toId||tr.fromId)+'です'+delayTxt+'（時刻表'+((list||[]).length?(list.length+'件あるが駅一致なし'):'0件')+'・列車番号'+tr.num+'）'));
  });
 }
 function showStationInfo(stationId){
