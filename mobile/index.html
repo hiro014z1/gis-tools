@@ -83,7 +83,7 @@ button:active{background:#e8f2fb}
 #alignMenu{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom));z-index:95;background:#fff;border:1px solid #cfe3ee;border-radius:16px;box-shadow:0 8px 30px rgba(0,0,0,.2);padding:10px;display:none;gap:6px;align-items:center}
 #alignMenu button{flex:none;padding:10px 12px;font-size:14px;border-radius:12px}
 </style></head><body>
-<div id="ver" style="position:absolute;left:8px;bottom:calc(128px + env(safe-area-inset-bottom));font-size:10px;color:#89a;z-index:11;padding:8px;user-select:none;-webkit-user-select:none">v263</div>
+<div id="ver" style="position:absolute;left:8px;bottom:calc(128px + env(safe-area-inset-bottom));font-size:10px;color:#89a;z-index:11;padding:8px;user-select:none;-webkit-user-select:none">v264</div>
 <div id="mapfallback" style="position:absolute;inset:0;opacity:.45;background-repeat:no-repeat;background-position:center;background-size:cover;"></div>
 <div id="mapbg"></div>
 <div id="rainbg" style="position:absolute;inset:0;opacity:.65;pointer-events:none"></div>
@@ -1753,10 +1753,13 @@ function refreshReal(){
  realTrains=realTrains.filter(function(tr){return inside(tr.from)||inside(tr.to);});
 }
 
-function estimateOp(op){
+var estQueue=[],estBusy=false;
+function estimateOp(op){estQueue.push(op);runEstQueue();}
+function runEstQueue(){if(estBusy||!estQueue.length)return;estBusy=true;var op=estQueue.shift();estimateOpNow(op).then(function(){estBusy=false;setTimeout(runEstQueue,1200);});}
+function estimateOpNow(op){
  var hosts=['https://api.odpt.org','https://api-challenge.odpt.org'];
  var path='/api/v4/odpt:TrainTimetable?odpt:operator=odpt.Operator:'+op+'&acl:consumerKey='+encodeURIComponent(odptKey());
- Promise.all(hosts.map(function(h){return fetch(h+path).then(function(r){return r.ok?r.json():[];}).catch(function(){return[];});}))
+ return fetch(hosts[1]+path).then(function(r){return r.ok?r.json():[];}).catch(function(){return[];}).then(function(j){return[j];})
  .then(function(all){
   var list=[];all.forEach(function(j){if(Array.isArray(j)&&j.length>list.length)list=j;});
   var want=ttCalendar(),now=new Date(),mins=now.getHours()*60+now.getMinutes()+now.getSeconds()/60;
@@ -2198,7 +2201,7 @@ function timetableFraction(tr){
 function realTrainPos(tr){
  if(!tr.to)return tr.from;
  fetchTimetable(tr);
- var f=timetableFraction(tr);
+ var f=tr.estimated&&tr.frac!=null?tr.frac:timetableFraction(tr);
  if(f==null)f=Math.min(0.92,(Date.now()-(segStart[tr.seg]||Date.now()))/90000);
  return[tr.from[0]+(tr.to[0]-tr.from[0])*f,tr.from[1]+(tr.to[1]-tr.from[1])*f];
 }
