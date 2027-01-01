@@ -83,7 +83,7 @@ button:active{background:#e8f2fb}
 #alignMenu{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom));z-index:95;background:#fff;border:1px solid #cfe3ee;border-radius:16px;box-shadow:0 8px 30px rgba(0,0,0,.2);padding:10px;display:none;gap:6px;align-items:center}
 #alignMenu button{flex:none;padding:10px 12px;font-size:14px;border-radius:12px}
 </style></head><body>
-<div id="ver" style="position:absolute;left:8px;bottom:calc(128px + env(safe-area-inset-bottom));font-size:10px;color:#89a;z-index:11;padding:8px;user-select:none;-webkit-user-select:none">v256</div>
+<div id="ver" style="position:absolute;left:8px;bottom:calc(128px + env(safe-area-inset-bottom));font-size:10px;color:#89a;z-index:11;padding:8px;user-select:none;-webkit-user-select:none">v257</div>
 <div id="mapfallback" style="position:absolute;inset:0;opacity:.45;background-repeat:no-repeat;background-position:center;background-size:cover;"></div>
 <div id="mapbg"></div>
 <div id="rainbg" style="position:absolute;inset:0;opacity:.65;pointer-events:none"></div>
@@ -1394,7 +1394,7 @@ function railChains(){
  return chains;
 }
 function imageTrainPositions(W,H,now){
- var realNames={};realTrains.forEach(function(tr){realNames[tr.name]=1;realNames[tr.name.replace(/^都営/,'')]=1;});
+ var realNames={};var _shown={};railScreen.forEach(function(w){_shown[w.name]=1;});realTrains.forEach(function(tr){if(realLineShown(tr.name,_shown)){(REAL_LINE_ALIASES[tr.name]||[tr.name]).forEach(function(n){realNames[n]=1;});realNames[tr.name.replace(/^都営/,'')]=1;}});
  var out=[],count=0;
  railChains().forEach(function(ch){
   if(realNames[ch.name]||count>=60)return;
@@ -1456,8 +1456,8 @@ function drawRail(cx,cy,W,H){railDrawParams=[cx,cy,W,H];
  // underground segment + station dots so real trains have a visible track
  html+=stationMarksHtml(cx,cy,W,H);
  visibleReal=[];visibleTrains=[];var _shownLines={};railScreen.forEach(function(w){_shownLines[w.name]=1;});realTrains.forEach(function(tr,idx){
-  if(!tr.to||!(_shownLines[tr.name]||_shownLines[tr.name.replace(/^都営/,'')]))return;visibleReal.push({tr:tr,idx:idx});
-  var a=xyToScreen(tr.from[0],tr.from[1],cx,cy,W,H),b=xyToScreen(tr.to[0],tr.to[1],cx,cy,W,H);
+  if(!realLineShown(tr.name,_shownLines))return;visibleReal.push({tr:tr,idx:idx});
+  var a=xyToScreen(tr.from[0],tr.from[1],cx,cy,W,H),b=tr.to?xyToScreen(tr.to[0],tr.to[1],cx,cy,W,H):a;
   if((a[0]<-60||a[0]>W+60||a[1]<-60||a[1]>H+60)&&(b[0]<-60||b[0]>W+60||b[1]<-60||b[1]>H+60))return;
   html+='<circle cx="'+a[0].toFixed(1)+'" cy="'+a[1].toFixed(1)+'" r="5" fill="#ffffff" stroke="'+tr.color+'" stroke-width="2.5"/>';
   html+='<circle cx="'+b[0].toFixed(1)+'" cy="'+b[1].toFixed(1)+'" r="5" fill="#ffffff" stroke="'+tr.color+'" stroke-width="2.5"/>';var _sp=(typeof snapToRail==='function')?snapToRail([a[0]+(b[0]-a[0])*(function(){var t=Math.min(1,(Date.now()-(segStart[tr.seg]||Date.now()))/90000);return t;})(),a[1]+(b[1]-a[1])*(function(){var t=Math.min(1,(Date.now()-(segStart[tr.seg]||Date.now()))/90000);return t;})()],tr.name):[(a[0]+b[0])/2,(a[1]+b[1])/2];var mx=_sp[0],my=_sp[1];visibleTrains.push({kind:'real',name:tr.name,tr:tr,q:[mx,my]});
@@ -1485,7 +1485,7 @@ function drawRail(cx,cy,W,H){railDrawParams=[cx,cy,W,H];
 }
 function snapToRail(q,name){
  var best=null,bd=9999;
- var _list=name?railScreen.filter(function(w){return w.name===name||w.name===name.replace(/^都営/,'');}):[];
+ var _alias=(typeof REAL_LINE_ALIASES!=='undefined'&&REAL_LINE_ALIASES[name])||[name];var _list=name?railScreen.filter(function(w){return _alias.indexOf(w.name)>=0||w.name===name.replace(/^都営/,'');}):[];
  if(name&&!_list.length)return q;
  if(!_list.length)_list=railScreen;
  _list.forEach(function(w){
@@ -1725,6 +1725,14 @@ var RAILWAY_INFO={'Toei.Asakusa':['都営浅草線','#e85298'],'Toei.Mita':['都
 'JR-East.ShonanShinjuku':['湘南新宿ライン','#e21f26'],'JR-East.UenoTokyo':['上野東京ライン','#f68b1e'],
 'JR-East.Yokosuka':['横須賀線','#007ac0'],'JR-East.Negishi':['根岸線','#00b2e5']};
 function odptKey(){try{return (JSON.parse(localStorage.getItem('museWidgetMobile')||'{}').odptKey||'').trim();}catch(e){return '';}}
+var REAL_LINE_ALIASES={'総武線':['総武線','中央・総武緩行線','横須賀・総武線','総武本線'],'横須賀線':['横須賀線','横須賀・総武線'],'根岸線':['根岸線','京浜東北線'],'京浜東北線':['京浜東北線','根岸線'],'宇都宮線':['宇都宮線','東北本線'],'高崎線':['高崎線','東北本線'],'上野東京ライン':['上野東京ライン','東海道線','東海道本線','宇都宮線','高崎線','常磐線'],'湘南新宿ライン':['湘南新宿ライン','東海道線','東海道本線','宇都宮線','高崎線','埼京線','横須賀線'],'東海道線':['東海道線','東海道本線'],'中央線':['中央線']};
+function realLineShown(name,shown){var a=REAL_LINE_ALIASES[name]||[name,name.replace(/^都営/,'')];return a.some(function(n){return shown[n];});}
+function stationCoord(id){if(!id)return null;if(stationCoords[id])return stationCoords[id];
+ var parts=id.split('.');var op=parts[1]||'';var suffix='.'+parts[parts.length-1];
+ var hits=Object.keys(stationCoords).filter(function(k){return k.indexOf('odpt.Station:'+op+'.')===0&&k.slice(-suffix.length)===suffix;});
+ return hits.length===1?stationCoords[hits[0]]:null;}
+var realDiag={};
+
 function loadStations(op,useKey){
  var tag=op+(useKey?'K':'');
  if(stationsLoaded[tag])return Promise.resolve();
@@ -1752,7 +1760,7 @@ function fetchRealTrains(){
   }).then(function(j){
    var out=[],now=Date.now();
    (j||[]).forEach(function(tr){
-    var from=stationCoords[tr['odpt:fromStation']],to=tr['odpt:toStation']?stationCoords[tr['odpt:toStation']]:null;
+    var from=stationCoord(tr['odpt:fromStation']),to=tr['odpt:toStation']?stationCoord(tr['odpt:toStation']):null;
     if(!from)return;
     var rw=(tr['odpt:railway']||'').replace('odpt.Railway:','');
     var info=RAILWAY_INFO[rw]||[rw,'#888'];
@@ -1760,7 +1768,7 @@ function fetchRealTrains(){
     if(!segStart[seg])segStart[seg]=now;
     out.push({id:tr['owl:sameAs'],op:op,rw:rw,num:tr['odpt:trainNumber']||'',fromId:tr['odpt:fromStation'],toId:tr['odpt:toStation']||null,name:info[0],color:info[1],from:from,to:to,seg:seg,delay:tr['odpt:delay']||0});
    });
-   realByOp[op]=out;
+   realDiag[op]={fetched:(j||[]).length,placed:out.length};realByOp[op]=out;
    refreshReal();
    if(railOn)draw();
   }).catch(function(){});
