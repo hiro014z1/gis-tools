@@ -83,7 +83,7 @@ button:active{background:#e8f2fb}
 #alignMenu{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom));z-index:95;background:#fff;border:1px solid #cfe3ee;border-radius:16px;box-shadow:0 8px 30px rgba(0,0,0,.2);padding:10px;display:none;gap:6px;align-items:center}
 #alignMenu button{flex:none;padding:10px 12px;font-size:14px;border-radius:12px}
 </style></head><body>
-<div id="ver" style="position:absolute;left:8px;bottom:calc(128px + env(safe-area-inset-bottom));font-size:10px;color:#89a;z-index:11;padding:8px;user-select:none;-webkit-user-select:none">v253</div>
+<div id="ver" style="position:absolute;left:8px;bottom:calc(128px + env(safe-area-inset-bottom));font-size:10px;color:#89a;z-index:11;padding:8px;user-select:none;-webkit-user-select:none">v254</div>
 <div id="mapfallback" style="position:absolute;inset:0;opacity:.45;background-repeat:no-repeat;background-position:center;background-size:cover;"></div>
 <div id="mapbg"></div>
 <div id="rainbg" style="position:absolute;inset:0;opacity:.65;pointer-events:none"></div>
@@ -1366,67 +1366,37 @@ function stationMarksHtml(cx,cy,W,H){
  return html;
 }
 var railDrawParams=null;
-function drawRail(cx,cy,W,H){railDrawParams=[cx,cy,W,H];
- clearTimeout(osmStTimer);osmStTimer=setTimeout(fetchOsmStations,600);
- var svg=document.getElementById('railSvg');if(!svg)return;
- svg.setAttribute('viewBox','0 0 '+W+' '+H);svg.setAttribute('width',W);svg.setAttribute('height',H);
- railScreen=[];
- if(!railOn){
-  if(!n02Lines&&!n02LinesLoading){n02LinesLoading=true;
-   fetch('lines.json').then(function(r){return r.json();}).then(function(j){n02Lines=j;n02LinesLoading=false;railFetchKey='';draw();}).catch(function(){n02LinesLoading=false;});}
-  if(n02Lines){
-   var bb2=viewBBox(),list2=[];
-   n02Lines.forEach(function(L){var pts=L[1],inside=false;
-    for(var i=0;i<pts.length;i++){if(pts[i][0]>=bb2[0]&&pts[i][0]<=bb2[2]&&pts[i][1]>=bb2[1]&&pts[i][1]<=bb2[3]){inside=true;break;}}
-    if(inside)list2.push({name:L[0],pts:pts});});
-   parseRailWays(list2);
-   railWays.forEach(function(w){var pts=w.pts.map(function(pt){return xyToScreen(pt[0],pt[1],cx,cy,W,H);});
-    railScreen.push({pts:pts,cum:[0],total:0,color:w.color,name:w.name});});
-  }
-  svg.innerHTML=stationMarksHtml(cx,cy,W,H)+busHtml(cx,cy,W,H);return;}
- var html='',labeled={},labelPts=[];
- railWays.forEach(function(w,idx){
-  var pts=w.pts.map(function(pt){return xyToScreen(pt[0],pt[1],cx,cy,W,H);});
-  var cum=[0];
-  for(var i=1;i<pts.length;i++)cum.push(cum[i-1]+Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]));
-  railScreen.push({pts:pts,cum:cum,total:cum[cum.length-1],color:w.color,name:w.name});
-  var pstr=pts.map(function(q){return q[0].toFixed(1)+','+q[1].toFixed(1);}).join(' ');
-  html+='<polyline points="'+pstr+'" fill="none" stroke="'+w.color+'" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" opacity="0.95"/>';
+var visibleTrains=[];
+function railChains(){
+ var byName={};
+ railScreen.forEach(function(w){(byName[w.name]=byName[w.name]||[]).push(w);});
+ var chains=[];
+ Object.keys(byName).forEach(function(name){
+  var segs=byName[name].slice(),used={};
+  function key(pt){return Math.round(pt[0]/3)+','+Math.round(pt[1]/3);}
+  var ends={};
+  segs.forEach(function(w,i){[w.pts[0],w.pts[w.pts.length-1]].forEach(function(pt){(ends[key(pt)]=ends[key(pt)]||[]).push(i);});});
+  segs.forEach(function(w,i){
+   if(used[i])return;used[i]=1;
+   var pts=w.pts.slice();
+   for(var guard=0;guard<200;guard++){
+    var tail=pts[pts.length-1],cands=ends[key(tail)]||[],next=-1;
+    for(var j=0;j<cands.length;j++)if(!used[cands[j]]){next=cands[j];break;}
+    if(next<0)break;used[next]=1;
+    var np=segs[next].pts;
+    if(Math.hypot(np[0][0]-tail[0],np[0][1]-tail[1])>Math.hypot(np[np.length-1][0]-tail[0],np[np.length-1][1]-tail[1]))np=np.slice().reverse();
+    pts=pts.concat(np.slice(1));
+   }
+   var cum=[0];for(var k=1;k<pts.length;k++)cum.push(cum[k-1]+Math.hypot(pts[k][0]-pts[k-1][0],pts[k][1]-pts[k-1][1]));
+   if(cum[cum.length-1]>60)chains.push({name:name,color:w.color,pts:pts,cum:cum,total:cum[cum.length-1]});
+  });
  });
- railScreen.forEach(function(w){
-  if(labeled[w.name]||w.total<160)return;
-  var mid=null,fracs=[0.5,0.3,0.7,0.2,0.8,0.12,0.88,0.4,0.6];
-  for(var fi=0;fi<fracs.length;fi++){var cand=railPointAt(w,w.total*fracs[fi]);
-   if(cand[0]<30||cand[0]>W-30||cand[1]<20||cand[1]>H-20)continue;
-   var clash=false;for(var li=0;li<labelPts.length;li++){if(Math.hypot(cand[0]-labelPts[li][0],cand[1]-labelPts[li][1])<90){clash=true;break;}}
-   if(!clash){mid=cand;break;}}
-  if(!mid)return;
-  labeled[w.name]=1;labelPts.push(mid);
-  var _d=w.total*(fracs[fi]||0.5);
-  var pa=railPointAt(w,Math.max(0,_d-40)),pb=railPointAt(w,Math.min(w.total,_d+40));
-  var ang=Math.atan2(pb[1]-pa[1],pb[0]-pa[0])*180/Math.PI;
-  if(ang>90)ang-=180;if(ang<-90)ang+=180;
-  var rad=ang*Math.PI/180,ox=-Math.sin(rad)*14,oy=Math.cos(rad)*14;
-  html+='<text x="'+(mid[0]+ox).toFixed(0)+'" y="'+(mid[1]+oy).toFixed(0)+'" transform="rotate('+ang.toFixed(1)+' '+(mid[0]+ox).toFixed(0)+' '+(mid[1]+oy).toFixed(0)+')" font-size="12" font-weight="700" fill="'+w.color+'" stroke="#ffffff" stroke-width="3" paint-order="stroke" text-anchor="middle" dominant-baseline="middle">'+w.name+'</text>';
- });
- // underground segment + station dots so real trains have a visible track
- html+=stationMarksHtml(cx,cy,W,H);
- visibleReal=[];var _shownLines={};railScreen.forEach(function(w){_shownLines[w.name]=1;});realTrains.forEach(function(tr,idx){
-  if(!tr.to||!(_shownLines[tr.name]||_shownLines[tr.name.replace(/^都営/,'')]))return;visibleReal.push({tr:tr,idx:idx});
-  var a=xyToScreen(tr.from[0],tr.from[1],cx,cy,W,H),b=xyToScreen(tr.to[0],tr.to[1],cx,cy,W,H);
-  if((a[0]<-60||a[0]>W+60||a[1]<-60||a[1]>H+60)&&(b[0]<-60||b[0]>W+60||b[1]<-60||b[1]>H+60))return;
-  html+='<circle cx="'+a[0].toFixed(1)+'" cy="'+a[1].toFixed(1)+'" r="5" fill="#ffffff" stroke="'+tr.color+'" stroke-width="2.5"/>';
-  html+='<circle cx="'+b[0].toFixed(1)+'" cy="'+b[1].toFixed(1)+'" r="5" fill="#ffffff" stroke="'+tr.color+'" stroke-width="2.5"/>';var _sp=(typeof snapToRail==='function')?snapToRail([a[0]+(b[0]-a[0])*(function(){var t=Math.min(1,(Date.now()-(segStart[tr.seg]||Date.now()))/90000);return t;})(),a[1]+(b[1]-a[1])*(function(){var t=Math.min(1,(Date.now()-(segStart[tr.seg]||Date.now()))/90000);return t;})()],tr.name):[(a[0]+b[0])/2,(a[1]+b[1])/2];var mx=_sp[0],my=_sp[1];html+='<g transform="translate('+mx.toFixed(1)+','+my.toFixed(1)+')"><circle r="13" fill="'+tr.color+'" stroke="#fff" stroke-width="2.5"/><text y="5" font-size="14" text-anchor="middle">🚃</text></g>';
- });
- var realNames={};realTrains.forEach(function(tr){realNames[tr.name]=1;realNames[tr.name.replace(/^都営/,'')]=1;});
- var trainCount=0;
- railScreen.forEach(function(w){
-  if(realNames[w.name])return;
-  if(trainCount>=40||w.total<60)return;
-  var q=railPointAt(w,((Date.now()/400)+(trainCount*137))%w.total);
-  if(q[0]<0||q[0]>W||q[1]<0||q[1]>H)return;
-  trainCount++;
-  html+='<g transform="translate('+q[0].toFixed(1)+','+q[1].toFixed(1)+')"><circle r="13" fill="'+w.color+'" stroke="#ffffff" stroke-width="2.5"/><text y="5" font-size="14" text-anchor="middle">🚃</text></g>';
+ return chains;
+}
+function imageTrainPositions(W,H,now){
+ imageTrainPositions(W,H,Date.now()).forEach(function(v,i){
+  visibleTrains.push(v);
+  html+='<g id="railTrain'+i+'" transform="translate('+v.q[0].toFixed(1)+','+v.q[1].toFixed(1)+')"><circle r="13" fill="'+v.color+'" stroke="#ffffff" stroke-width="2.5" stroke-dasharray="4 3"/><text y="5" font-size="14" text-anchor="middle">🚃</text></g>';
  });
  if(trainLabel&&trainLabel.tr&&railScreen.some(function(w){return w.name===trainLabel.tr.name;})){
   var _pos=realTrainPos(trainLabel.tr),_q=snapToRail(xyToScreen(_pos[0],_pos[1],cx,cy,W,H),trainLabel.tr.name);
@@ -1471,14 +1441,9 @@ function railTick(){
   visibleReal.forEach(function(v){var tr=v.tr,idx=v.idx;var g=document.getElementById('realTrain'+idx);if(!g)return;
    var pos=realTrainPos(tr),q=snapToRail(xyToScreen(pos[0],pos[1],cx,cy,W,H),tr.name);
    g.setAttribute('transform','translate('+q[0].toFixed(1)+','+q[1].toFixed(1)+')');});}
- var t=Date.now()/1000;
- railScreen.forEach(function(w,idx){
-  var g=document.getElementById('railTrain'+idx);if(!g||w.total<120)return;
-  var speed=12,span=w.total,phase=(idx%2)?(span-((t*speed+idx*137)%span)):((t*speed+idx*137)%span);
-  var q=railPointAt(w,phase);
-  g.setAttribute('transform','translate('+q[0].toFixed(1)+','+q[1].toFixed(1)+')');
+ imageTrainPositions(railDrawParams?railDrawParams[2]:innerWidth,railDrawParams?railDrawParams[3]:innerHeight,Date.now()).forEach(function(v,i){
+  var g=document.getElementById('railTrain'+i);if(g)g.setAttribute('transform','translate('+v.q[0].toFixed(1)+','+v.q[1].toFixed(1)+')');
  });
-}
 
 // ---- bus layer: Toei real positions (keyless), Tobu Bus timetable-estimated (key) ----
 var busOn=false,busStops={},busList=[],tobuTimetables=[],busTimer=null,busLoaded={},busDiag='',ksjBus={stops:[],lines:[]},ksjBusKey='',ksjCache={};
@@ -1987,6 +1952,16 @@ function showBusStopInfo(stop){
   if(downPos&&Math.hypot(e.clientX-downPos[0],e.clientY-downPos[1])>8)return;
   if(e.target.closest&&e.target.closest('button,a,#settings,#sidePanel,#outing,input,select,label'))return;
   var cx=railDrawParams[0],cy=railDrawParams[1],W=railDrawParams[2],H=railDrawParams[3];
+  var trBest=null,trD=42;
+  (typeof visibleTrains!=='undefined'?visibleTrains:[]).forEach(function(v){
+   var d=Math.hypot(e.clientX-v.q[0],e.clientY-v.q[1]);
+   if(d<trD){trD=d;trBest=v;}
+  });
+  if(trBest&&railOn){
+   if(trBest.kind==='real')showTrainInfo(trBest.tr);
+   else railBubble(trBest.name+'のマークはイメージ表示です。実際の電車位置ではなく、方向や次駅は特定できません。');
+   return;
+  }
   if(busOn){
    var busBest=null,busD=60;
    ksjBus.stops.forEach(function(st){
