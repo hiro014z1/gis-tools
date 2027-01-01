@@ -83,7 +83,7 @@ button:active{background:#e8f2fb}
 #alignMenu{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom));z-index:95;background:#fff;border:1px solid #cfe3ee;border-radius:16px;box-shadow:0 8px 30px rgba(0,0,0,.2);padding:10px;display:none;gap:6px;align-items:center}
 #alignMenu button{flex:none;padding:10px 12px;font-size:14px;border-radius:12px}
 </style></head><body>
-<div id="ver" style="position:absolute;left:8px;bottom:calc(128px + env(safe-area-inset-bottom));font-size:10px;color:#89a;z-index:11;padding:8px;user-select:none;-webkit-user-select:none">v252</div>
+<div id="ver" style="position:absolute;left:8px;bottom:calc(128px + env(safe-area-inset-bottom));font-size:10px;color:#89a;z-index:11;padding:8px;user-select:none;-webkit-user-select:none">v253</div>
 <div id="mapfallback" style="position:absolute;inset:0;opacity:.45;background-repeat:no-repeat;background-position:center;background-size:cover;"></div>
 <div id="mapbg"></div>
 <div id="rainbg" style="position:absolute;inset:0;opacity:.65;pointer-events:none"></div>
@@ -1173,20 +1173,20 @@ function viewBBox(){
   return[Math.atan(Math.sinh(Math.PI*(1-2*py/n)))*180/Math.PI,px/n*360-180];}
  var a=corner(-W*0.8,-H*0.8),b=corner(W*0.8,H*0.8);
  var s=Math.min(a[0],b[0]),w2=Math.min(a[1],b[1]),nn=Math.max(a[0],b[0]),e=Math.max(a[1],b[1]);
- var clat=(s+nn)/2,clon=(w2+e)/2,maxLat=0.035,maxLon=0.045;
- if(nn-s>maxLat*2){s=clat-maxLat;nn=clat+maxLat;}
- if(e-w2>maxLon*2){w2=clon-maxLon;e=clon+maxLon;}
- return[s,w2,nn,e];}
+ return[s-0.01,w2-0.01,nn+0.01,e+0.01];}
 function railBubble(msg){var b=document.getElementById('bubble');if(b){b.style.display='';b.style.whiteSpace='pre-line';b.textContent=msg;}}
 var hiddenRailLines={};try{hiddenRailLines=JSON.parse(localStorage.getItem('hiddenRailLines')||'{}');}catch(e){}
 var RAIL_PRESET=['京浜東北線','高崎線','宇都宮線','上野東京ライン','湘南新宿ライン','山手線','埼京線','武蔵野線','常磐線','総武線','中央線','京葉線','横須賀線','東海道線','日比谷線','銀座線','丸ノ内線','東西線','千代田線','有楽町線','半蔵門線','南北線','副都心線','新幹線'];
 var shownRailLines={};try{shownRailLines=JSON.parse(localStorage.getItem('shownRailLines')||'{}');}catch(e){}
-function isRailShown(nm){if(hiddenRailLines[nm])return false;if(RAIL_PRESET.indexOf(nm)>=0)return true;return !!shownRailLines[nm];}
+function isRailShown(nm){return !hiddenRailLines[nm];}
 function saveRailSel(){try{localStorage.setItem('hiddenRailLines',JSON.stringify(hiddenRailLines));localStorage.setItem('shownRailLines',JSON.stringify(shownRailLines));}catch(e){}}
 function setRailShown(nm,on){if(on){delete hiddenRailLines[nm];shownRailLines[nm]=1;}else{hiddenRailLines[nm]=1;delete shownRailLines[nm];}}
 function railCompany(nm){
+ if(/西武/.test(nm))return '西武鉄道';
+ if(/東武/.test(nm))return '東武鉄道';
+ if(/都営/.test(nm))return '都営地下鉄・都電';
  if(/日比谷線|銀座線|丸ノ内線|東西線|千代田線|有楽町線|半蔵門線|南北線|副都心線/.test(nm))return '東京メトロ';
- if(/浅草線|三田線|新宿線|大江戸線|都営|荒川線/.test(nm))return '都営地下鉄・都電';
+ if(/浅草線|三田線|新宿線|大江戸線|荒川線/.test(nm))return '都営地下鉄・都電';
  if(/東武|伊勢崎線|日光線|鬼怒川線|東上線|越生線|野田線|アーバンパーク|スカイツリー|きぬがわ|スペーシア|りょうもう|TJライナー|THライナー/.test(nm))return '東武鉄道';
  if(/西武|池袋線|秩父線|新宿線（西武）|拝島線|多摩湖線|国分寺線|多摩川線|山口線|有楽町線（西武）|豊島線|狭山線/.test(nm))return '西武鉄道';
  if(/京王|井の頭線|相模原線|高尾線|競馬場線|動物園線/.test(nm))return '京王電鉄';
@@ -1204,7 +1204,7 @@ var RAIL_COMPANY_ORDER=['JR東日本','JR東海','JR西日本','東京メトロ'
 function refreshRail(){saveRailSel();if(lastRailList){parseRailWays(lastRailList);draw();}else{railFetchKey='';fetchRail();if(!window._railAnim)window._railAnim=setInterval(function(){if(railOn)draw();},500);}}
 function renderRailToggles(names){
  var box=document.getElementById('railLineToggles2')||document.getElementById('railLineToggles');if(!box)return;window._railNames=names;
- var allNames=[...new Set(RAIL_PRESET.concat(names))];
+ var allNames=[...new Set(names)];
  var groups={};allNames.forEach(function(nm){var c=railCompany(nm);(groups[c]=groups[c]||[]).push(nm);});
  box.innerHTML=RAIL_COMPANY_ORDER.filter(function(c){return groups[c];}).map(function(c){
   var list=groups[c].slice().sort();var shown=list.filter(isRailShown).length;
@@ -1225,28 +1225,38 @@ function renderRailToggles(names){
  });
 }
 function railGroup(name){
- if(/新幹線|あさま|はくたか|かがやき|とき|たにがわ|やまびこ|なすの|はやぶさ|つばさ|こまち|のぞみ|ひかり|こだま|みずほ|さくら|つばめ|はやて/.test(name))return '新幹線';
- var m=name.match(/(京浜東北線|根岸線|高崎線|宇都宮線|上野東京ライン|湘南新宿ライン|山手線|埼京線|川越線|常磐線|総武線|中央線|京葉線|武蔵野線|横須賀線|東海道線|横浜線|南武線|鶴見線|日比谷線|銀座線|丸ノ内線|東西線|千代田線|有楽町線|半蔵門線|南北線|副都心線|浅草線|三田線|新宿線|大江戸線)/);
+ var n=(name||'').trim();
+ if(/新幹線|あさま|はくたか|かがやき|とき|たにがわ|やまびこ|なすの|はやぶさ|つばさ|こまち|のぞみ|ひかり|こだま|みずほ|さくら|つばめ|はやて/.test(n))return '新幹線';
+ if(/西武.*新宿線/.test(n))return '西武新宿線';
+ if(/都営.*新宿線/.test(n))return '都営新宿線';
+ if(/西武.*池袋線/.test(n))return '西武池袋線';
+ if(/中央・総武緩行線/.test(n))return '中央・総武緩行線';
+ if(/横須賀・総武線/.test(n))return '横須賀・総武線';
+ if(/京浜東北線・根岸線/.test(n))return '京浜東北線';
+ var m=n.match(/(京浜東北線|根岸線|高崎線|宇都宮線|上野東京ライン|湘南新宿ライン|山手線|埼京線|川越線|常磐線|総武線|中央線|京葉線|武蔵野線|横須賀線|東海道線|横浜線|南武線|鶴見線|日比谷線|銀座線|丸ノ内線|東西線|千代田線|有楽町線|半蔵門線|南北線|副都心線|浅草線|三田線|大江戸線)/);
  if(m)return m[1];
- return name.replace(/\s*\([^)]*\)/g,'').replace(/^JR\s*/,'').replace(/^[A-Z]{1,3}\s+/,'').trim();
+ return n.replace(/\s*[:：].*$/,'').replace(/\s*（[^）]*）/g,'').replace(/\s*\([^)]*\)/g,'').replace(/^JR\s*/,'').replace(/^[A-Z]{1,3}\s+/,'').replace(/線JC$/,'線').trim();
 }
 var lastRailList=null;
 function parseRailWays(list){lastRailList=list;
- railWays=[];var seenNames={};
+ railWays=[];var seenNames={},seenGeo={};
  list.forEach(function(w){
   if(!w.pts||w.pts.length<2)return;
   var name=(w.name||'').replace(/^JR/,'')||'鉄道';
   if(name==='東北線'||name==='東北本線')name='宇都宮線・高崎線';
   var grp=railGroup(name);seenNames[grp]=1;if(!isRailShown(grp))return;
+  var key=grp+'|'+w.pts.map(function(pt){return pt[0].toFixed(5)+','+pt[1].toFixed(5);}).join(';');
+  var rkey=grp+'|'+w.pts.slice().reverse().map(function(pt){return pt[0].toFixed(5)+','+pt[1].toFixed(5);}).join(';');
+  if(seenGeo[key]||seenGeo[rkey])return;seenGeo[key]=1;
   railWays.push({name:grp,color:railColor(name),pts:w.pts});
  });renderRailToggles(Object.keys(seenNames).sort());}
-var n02Lines=null,n02LinesLoading=false;
+var n02Lines=null,n02LinesLoading=false,railFetchSeq=0;
 function fetchRail(){
  if(!railOn||!center)return;
  if(z<13){railBubble('鉄道表示は、地図をもう少し拡大してから使ってください。');return;}
  var bb=viewBBox(),key=bb.map(function(v){return v.toFixed(3);}).join(',');
  if(key===railFetchKey&&railWays.length)return;
- railFetchKey=key;
+ railFetchKey=key;var seq=++railFetchSeq;
  var btn=document.getElementById('btnRail');
  function apply(){
   var list=[];
@@ -1265,15 +1275,18 @@ function fetchRail(){
  if(btn)btn.textContent='🚃 取得中…';
  var cells=[];
  for(var la=Math.floor(bb[0]/0.1);la<=Math.floor(bb[2]/0.1);la++)for(var lo=Math.floor(bb[1]/0.1);lo<=Math.floor(bb[3]/0.1);lo++)cells.push(la+'_'+lo);
- Promise.all(cells.map(function(c){return fetch('railmesh/'+c+'.json').then(function(x){return x.ok?x.json():[];}).catch(function(){return[];});}))
+ if(cells.length>100){railBubble('表示範囲が広すぎます。もう少し拡大してください。');return;}
+ var failed=0;
+ Promise.all(cells.map(function(c){return fetch('railmesh/'+c+'.json').then(function(x){return x.ok?x.json():[];}).catch(function(){failed++;return[];});}))
  .then(function(all){
+  if(seq!==railFetchSeq||!railOn)return;
   var list=[];
   all.forEach(function(arr){arr.forEach(function(L){list.push({name:L[0],pts:L[1]});});});
- parseRailWays(list);
+  parseRailWays(list);
   if(btn)btn.textContent='🚃 鉄道を消す';
-  railBubble(railWays.length?'運転系統で鉄道を表示しました（画面内のみ）':'この範囲では鉄道が見つかりませんでした。');
+  railBubble(list.length?'運転系統で鉄道を表示しました（画面内のみ）':(failed?'鉄道データを取得できませんでした。通信を確認してください。':'この範囲には鉄道データがありませんでした。'));
   draw();
- }).catch(function(){railFetchKey='';if(btn)btn.textContent='🚃 鉄道を消す';railBubble('鉄道データを取得できませんでした。');});
+ }).catch(function(){if(seq!==railFetchSeq||!railOn)return;railFetchKey='';if(btn)btn.textContent='🚃 鉄道を消す';railBubble('鉄道データを取得できませんでした。');});
 }
 var osmStations=[],osmStKey='',osmStTimer=null;
 function fetchOsmStations(){
@@ -1405,10 +1418,10 @@ function drawRail(cx,cy,W,H){railDrawParams=[cx,cy,W,H];
   html+='<circle cx="'+a[0].toFixed(1)+'" cy="'+a[1].toFixed(1)+'" r="5" fill="#ffffff" stroke="'+tr.color+'" stroke-width="2.5"/>';
   html+='<circle cx="'+b[0].toFixed(1)+'" cy="'+b[1].toFixed(1)+'" r="5" fill="#ffffff" stroke="'+tr.color+'" stroke-width="2.5"/>';var _sp=(typeof snapToRail==='function')?snapToRail([a[0]+(b[0]-a[0])*(function(){var t=Math.min(1,(Date.now()-(segStart[tr.seg]||Date.now()))/90000);return t;})(),a[1]+(b[1]-a[1])*(function(){var t=Math.min(1,(Date.now()-(segStart[tr.seg]||Date.now()))/90000);return t;})()],tr.name):[(a[0]+b[0])/2,(a[1]+b[1])/2];var mx=_sp[0],my=_sp[1];html+='<g transform="translate('+mx.toFixed(1)+','+my.toFixed(1)+')"><circle r="13" fill="'+tr.color+'" stroke="#fff" stroke-width="2.5"/><text y="5" font-size="14" text-anchor="middle">🚃</text></g>';
  });
- var realNames={};realTrains.forEach(function(tr){realNames[tr.name]=1;});
+ var realNames={};realTrains.forEach(function(tr){realNames[tr.name]=1;realNames[tr.name.replace(/^都営/,'')]=1;});
  var trainCount=0;
  railScreen.forEach(function(w){
-  if(realTrains.length)return;
+  if(realNames[w.name])return;
   if(trainCount>=40||w.total<60)return;
   var q=railPointAt(w,((Date.now()/400)+(trainCount*137))%w.total);
   if(q[0]<0||q[0]>W||q[1]<0||q[1]>H)return;
@@ -1654,7 +1667,7 @@ if(btnRail)btnRail.onclick=function(){
  railOn=!railOn;
  this.classList.toggle('on',railOn);this.textContent=railOn?'🚃 鉄道を消す':'🚃 鉄道表示';
  if(railOn){fetchRail();fetchRealTrains();if(realTimer)clearInterval(realTimer);realTimer=setInterval(fetchRealTrains,30000);if(!window._railAnim)window._railAnim=setInterval(function(){if(railOn)draw();},500);}
- else{railWays=[];realTrains=[];railFetchKey='';if(realTimer){clearInterval(realTimer);realTimer=null;}draw();}
+ else{railFetchSeq++;railWays=[];realTrains=[];railFetchKey='';if(realTimer){clearInterval(realTimer);realTimer=null;}draw();}
 };
 // refetch after moving the map to a new area
 document.body.addEventListener('pointerup',function(){
