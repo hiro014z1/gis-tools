@@ -83,7 +83,7 @@ button:active{background:#e8f2fb}
 #alignMenu{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom));z-index:95;background:#fff;border:1px solid #cfe3ee;border-radius:16px;box-shadow:0 8px 30px rgba(0,0,0,.2);padding:10px;display:none;gap:6px;align-items:center}
 #alignMenu button{flex:none;padding:10px 12px;font-size:14px;border-radius:12px}
 </style></head><body>
-<div id="ver" style="position:absolute;left:8px;bottom:calc(128px + env(safe-area-inset-bottom));font-size:10px;color:#89a;z-index:11;padding:8px;user-select:none;-webkit-user-select:none">v247</div>
+<div id="ver" style="position:absolute;left:8px;bottom:calc(128px + env(safe-area-inset-bottom));font-size:10px;color:#89a;z-index:11;padding:8px;user-select:none;-webkit-user-select:none">v248</div>
 <div id="mapfallback" style="position:absolute;inset:0;opacity:.45;background-repeat:no-repeat;background-position:center;background-size:cover;"></div>
 <div id="mapbg"></div>
 <div id="rainbg" style="position:absolute;inset:0;opacity:.65;pointer-events:none"></div>
@@ -1361,7 +1361,11 @@ function drawRail(cx,cy,W,H){railDrawParams=[cx,cy,W,H];
   var mid=railPointAt(w,w.total/2);
   if(mid[0]<10||mid[0]>W-10||mid[1]<10||mid[1]>H-10)return;
   labeled[w.name]=1;
-  html+='<text x="'+mid[0].toFixed(0)+'" y="'+(mid[1]-14).toFixed(0)+'" font-size="12" font-weight="700" fill="'+w.color+'" stroke="#ffffff" stroke-width="3" paint-order="stroke" text-anchor="middle">'+w.name+'</text>';
+  var pa=railPointAt(w,Math.max(0,w.total/2-40)),pb=railPointAt(w,Math.min(w.total,w.total/2+40));
+  var ang=Math.atan2(pb[1]-pa[1],pb[0]-pa[0])*180/Math.PI;
+  if(ang>90)ang-=180;if(ang<-90)ang+=180;
+  var rad=ang*Math.PI/180,ox=-Math.sin(rad)*14,oy=Math.cos(rad)*14;
+  html+='<text x="'+(mid[0]+ox).toFixed(0)+'" y="'+(mid[1]+oy).toFixed(0)+'" transform="rotate('+ang.toFixed(1)+' '+(mid[0]+ox).toFixed(0)+' '+(mid[1]+oy).toFixed(0)+')" font-size="12" font-weight="700" fill="'+w.color+'" stroke="#ffffff" stroke-width="3" paint-order="stroke" text-anchor="middle" dominant-baseline="middle">'+w.name+'</text>';
  });
  // underground segment + station dots so real trains have a visible track
  html+=stationMarksHtml(cx,cy,W,H);
