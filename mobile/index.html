@@ -83,7 +83,7 @@ button:active{background:#e8f2fb}
 #alignMenu{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom));z-index:95;background:#fff;border:1px solid #cfe3ee;border-radius:16px;box-shadow:0 8px 30px rgba(0,0,0,.2);padding:10px;display:none;gap:6px;align-items:center}
 #alignMenu button{flex:none;padding:10px 12px;font-size:14px;border-radius:12px}
 </style></head><body>
-<div id="ver" style="position:absolute;left:8px;bottom:calc(128px + env(safe-area-inset-bottom));font-size:10px;color:#89a;z-index:11;padding:8px;user-select:none;-webkit-user-select:none">v262</div>
+<div id="ver" style="position:absolute;left:8px;bottom:calc(128px + env(safe-area-inset-bottom));font-size:10px;color:#89a;z-index:11;padding:8px;user-select:none;-webkit-user-select:none">v263</div>
 <div id="mapfallback" style="position:absolute;inset:0;opacity:.45;background-repeat:no-repeat;background-position:center;background-size:cover;"></div>
 <div id="mapbg"></div>
 <div id="rainbg" style="position:absolute;inset:0;opacity:.65;pointer-events:none"></div>
@@ -1732,7 +1732,7 @@ function stationCoord(id){if(!id)return null;if(stationCoords[id])return station
  var parts=id.split('.');var op=parts[1]||'';var suffix='.'+parts[parts.length-1];
  var hits=Object.keys(stationCoords).filter(function(k){return k.indexOf('odpt.Station:'+op+'.')===0&&k.slice(-suffix.length)===suffix;});
  return hits.length===1?stationCoords[hits[0]]:null;}
-var realDiag={};window.realDiagText=function(){return Object.keys(realDiag).map(function(k){return k+'取得'+realDiag[k].fetched+'・座標照合'+realDiag[k].placed;}).join('、');};
+var realDiag={};window.realDiagText=function(){return Object.keys(realDiag).map(function(k){return k+'実位置'+realDiag[k].fetched+'・座標照合'+realDiag[k].placed+(realDiag[k].tt!=null?'・時刻表'+realDiag[k].tt+'・推定'+(realDiag[k].est||0):'');}).join('、');};
 
 function loadStations(op,useKey){
  var tag=op+(useKey?'K':'');
@@ -1751,6 +1751,41 @@ function refreshReal(){
  function inside(pt){return pt&&pt[0]>=bb[0]-m&&pt[0]<=bb[2]+m&&pt[1]>=bb[1]-m&&pt[1]<=bb[3]+m;}
  realTrains=[];Object.keys(realByOp).forEach(function(k){realTrains=realTrains.concat(realByOp[k]||[]);});
  realTrains=realTrains.filter(function(tr){return inside(tr.from)||inside(tr.to);});
+}
+
+function estimateOp(op){
+ var hosts=['https://api.odpt.org','https://api-challenge.odpt.org'];
+ var path='/api/v4/odpt:TrainTimetable?odpt:operator=odpt.Operator:'+op+'&acl:consumerKey='+encodeURIComponent(odptKey());
+ Promise.all(hosts.map(function(h){return fetch(h+path).then(function(r){return r.ok?r.json():[];}).catch(function(){return[];});}))
+ .then(function(all){
+  var list=[];all.forEach(function(j){if(Array.isArray(j)&&j.length>list.length)list=j;});
+  var want=ttCalendar(),now=new Date(),mins=now.getHours()*60+now.getMinutes()+now.getSeconds()/60;
+  if(mins<180)mins+=1440;
+  var out=[];
+  list.forEach(function(tt){
+   if((tt['odpt:calendar']||'').indexOf(want)<0)return;
+   var objs=tt['odpt:trainTimetableObject']||[];
+   for(var i=0;i<objs.length-1;i++){
+    var a=objs[i],b=objs[i+1];
+    var dep=a['odpt:departureTime']||a['odpt:arrivalTime'],arr=b['odpt:arrivalTime']||b['odpt:departureTime'];
+    if(!dep||!arr)continue;
+    function tm(x){var p=x.split(':');var v=(+p[0])*60+(+p[1]);if(v<180)v+=1440;return v;}
+    var d=tm(dep),e=tm(arr);
+    if(mins>=d&&mins<=e){
+     var fromId=a['odpt:departureStation']||a['odpt:arrivalStation'],toId=b['odpt:arrivalStation']||b['odpt:departureStation'];
+     var from=stationCoord(fromId),to=stationCoord(toId);
+     if(!from||!to)break;
+     var rw=(tt['odpt:railway']||'').replace('odpt.Railway:','');
+     var info=RAILWAY_INFO[rw]||[(rw.split('.').pop()||rw),'#888'];
+     out.push({id:tt['owl:sameAs']||(op+i),op:op,rw:rw,num:tt['odpt:trainNumber']||'',fromId:fromId,toId:toId,name:info[0],color:info[1],from:from,to:to,seg:(tt['owl:sameAs']||op)+'|'+fromId+'|'+toId,delay:0,estimated:true,arrTime:arr,frac:e>d?(mins-d)/(e-d):0});
+     break;
+    }
+   }
+  });
+  realDiag[op]=realDiag[op]||{fetched:0,placed:0};
+  realDiag[op].tt=list.length;realDiag[op].est=out.length;
+  if(out.length){realByOp[op]=out;refreshReal();if(railOn)draw();}
+ }).catch(function(){});
 }
 function fetchRealTrains(){
  if(!railOn||cfg.useOdpt===false){realTrains=[];draw();return;}
@@ -1780,6 +1815,7 @@ function fetchRealTrains(){
     out.push({id:tr['owl:sameAs'],op:op,rw:rw,num:tr['odpt:trainNumber']||'',fromId:tr['odpt:fromStation'],toId:tr['odpt:toStation']||null,name:info[0],color:info[1],from:from,to:to,seg:seg,delay:tr['odpt:delay']||0});
    });
    realDiag[op]={fetched:(j||[]).length,placed:out.length};realByOp[op]=out;
+   if(!(j||[]).length&&useKey)estimateOp(op);
    refreshReal();
    if(railOn)draw();
   }).catch(function(){});
@@ -1791,6 +1827,7 @@ function stationName(id){return stationNames[id]||(id?id.split('.').pop():'');}
 function addDelay(hm,delaySec){var p=hm.split(':');var m=(+p[0])*60+(+p[1])+Math.round((delaySec||0)/60);m=((m%1440)+1440)%1440;
  return ('0'+Math.floor(m/60)).slice(-2)+':'+('0'+(m%60)).slice(-2);}
 function showTrainInfo(tr){
+ if(tr.estimated){var _m=tr.name+'：次の駅は'+stationName(tr.toId)+'です（'+(tr.arrTime||'')+'着予定・時刻表からの推定表示）';trainLabel={tr:tr,text:_m,lines:[tr.name,'次 '+stationName(tr.toId)+'駅',(tr.arrTime||'')+'着予定','推定表示']};railBubble(_m);draw();return;}
  var delayTxt=tr.delay>0?'（約'+Math.round(tr.delay/60)+'分遅れ）':'（遅れなし）';
  if(!tr.num){var _m=tr.name+'：次の駅は'+stationName(tr.toId||tr.fromId)+'です'+delayTxt;trainLabel={tr:tr,text:_m,lines:[tr.name,'次 '+stationName(tr.toId||tr.fromId)+'駅',delayTxt.replace(/[（）]/g,'')]};railBubble(_m);draw();return;}
  trainLabel={tr:tr,text:tr.name,lines:[tr.name,'次 '+stationName(tr.toId||tr.fromId)+'駅','確認中…']};railBubble(tr.name+'の時刻表を確認しています…');draw();
