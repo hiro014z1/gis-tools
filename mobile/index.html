@@ -83,7 +83,7 @@ button:active{background:#e8f2fb}
 #alignMenu{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom));z-index:95;background:#fff;border:1px solid #cfe3ee;border-radius:16px;box-shadow:0 8px 30px rgba(0,0,0,.2);padding:10px;display:none;gap:6px;align-items:center}
 #alignMenu button{flex:none;padding:10px 12px;font-size:14px;border-radius:12px}
 </style></head><body>
-<div id="ver" style="position:absolute;left:8px;bottom:calc(128px + env(safe-area-inset-bottom));font-size:10px;color:#89a;z-index:11;padding:8px;user-select:none;-webkit-user-select:none">v251</div>
+<div id="ver" style="position:absolute;left:8px;bottom:calc(128px + env(safe-area-inset-bottom));font-size:10px;color:#89a;z-index:11;padding:8px;user-select:none;-webkit-user-select:none">v252</div>
 <div id="mapfallback" style="position:absolute;inset:0;opacity:.45;background-repeat:no-repeat;background-position:center;background-size:cover;"></div>
 <div id="mapbg"></div>
 <div id="rainbg" style="position:absolute;inset:0;opacity:.65;pointer-events:none"></div>
@@ -100,10 +100,12 @@ button:active{background:#e8f2fb}
 <img id="char" alt="">
 <button id="railTab" style="position:absolute;left:0;top:40%;z-index:30;padding:10px 6px;writing-mode:vertical-rl">路線</button>
 <div id="railPanel" style="display:none;position:absolute;left:34px;top:12%;z-index:30;background:#fff;border-radius:12px;padding:10px;width:min(280px,80vw);max-height:75vh;overflow:auto;box-shadow:0 2px 12px rgba(0,0,0,.3)">
+<button id="railRefresh" style="width:100%;padding:8px;margin-bottom:8px;font-weight:700">🔄 電車アイコンを再読み込み</button>
 <div style="font-weight:700">表示する路線</div>
 <div style="display:flex;gap:6px;margin:8px 0"><button id="railAll">全選択</button><button id="railNone">全解除</button><button id="railScreenAll">画面内全部</button></div>
 <div id="railLineToggles2"></div></div>
 <script>
+document.getElementById('railRefresh').onclick=function(){try{railFetchKey='';segStart={};fetchRail();fetchRealTrains();draw();}catch(e){}};
 document.getElementById('railTab').onclick=function(){var p=document.getElementById('railPanel');p.style.display=p.style.display==='none'?'block':'none';};
 (function(){var p=document.getElementById('railPanel');if(p){p.style.overscrollBehavior='contain';p.addEventListener('wheel',function(e){e.stopPropagation();},{passive:true});p.addEventListener('touchmove',function(e){e.stopPropagation();},{passive:true});}})();
 </script>
@@ -1397,7 +1399,7 @@ function drawRail(cx,cy,W,H){railDrawParams=[cx,cy,W,H];
  // underground segment + station dots so real trains have a visible track
  html+=stationMarksHtml(cx,cy,W,H);
  visibleReal=[];var _shownLines={};railScreen.forEach(function(w){_shownLines[w.name]=1;});realTrains.forEach(function(tr,idx){
-  if(!tr.to||!_shownLines[tr.name])return;visibleReal.push({tr:tr,idx:idx});
+  if(!tr.to||!(_shownLines[tr.name]||_shownLines[tr.name.replace(/^都営/,'')]))return;visibleReal.push({tr:tr,idx:idx});
   var a=xyToScreen(tr.from[0],tr.from[1],cx,cy,W,H),b=xyToScreen(tr.to[0],tr.to[1],cx,cy,W,H);
   if((a[0]<-60||a[0]>W+60||a[1]<-60||a[1]>H+60)&&(b[0]<-60||b[0]>W+60||b[1]<-60||b[1]>H+60))return;
   html+='<circle cx="'+a[0].toFixed(1)+'" cy="'+a[1].toFixed(1)+'" r="5" fill="#ffffff" stroke="'+tr.color+'" stroke-width="2.5"/>';
@@ -1431,7 +1433,7 @@ function drawRail(cx,cy,W,H){railDrawParams=[cx,cy,W,H];
 }
 function snapToRail(q,name){
  var best=null,bd=9999;
- var _list=name?railScreen.filter(function(w){return w.name===name;}):[];
+ var _list=name?railScreen.filter(function(w){return w.name===name||w.name===name.replace(/^都営/,'');}):[];
  if(name&&!_list.length)return q;
  if(!_list.length)_list=railScreen;
  _list.forEach(function(w){
