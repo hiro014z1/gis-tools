@@ -83,7 +83,7 @@ button:active{background:#e8f2fb}
 #alignMenu{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom));z-index:95;background:#fff;border:1px solid #cfe3ee;border-radius:16px;box-shadow:0 8px 30px rgba(0,0,0,.2);padding:10px;display:none;gap:6px;align-items:center}
 #alignMenu button{flex:none;padding:10px 12px;font-size:14px;border-radius:12px}
 </style></head><body>
-<div id="ver" style="position:absolute;left:8px;bottom:calc(128px + env(safe-area-inset-bottom));font-size:10px;color:#89a;z-index:11;padding:8px;user-select:none;-webkit-user-select:none">v258</div>
+<div id="ver" style="position:absolute;left:8px;bottom:calc(128px + env(safe-area-inset-bottom));font-size:10px;color:#89a;z-index:11;padding:8px;user-select:none;-webkit-user-select:none">v259</div>
 <div id="mapfallback" style="position:absolute;inset:0;opacity:.45;background-repeat:no-repeat;background-position:center;background-size:cover;"></div>
 <div id="mapbg"></div>
 <div id="rainbg" style="position:absolute;inset:0;opacity:.65;pointer-events:none"></div>
@@ -1765,7 +1765,7 @@ function fetchRealTrains(){
     var from=stationCoord(tr['odpt:fromStation']),to=tr['odpt:toStation']?stationCoord(tr['odpt:toStation']):null;
     if(!from)return;
     var rw=(tr['odpt:railway']||'').replace('odpt.Railway:','');
-    var info=RAILWAY_INFO[rw]||[rw,'#888'];
+    var info=RAILWAY_INFO[rw]||[(rw.split('.').pop()||rw),'#888'];
     var seg=tr['owl:sameAs']+'|'+tr['odpt:fromStation']+'|'+(tr['odpt:toStation']||'');
     if(!segStart[seg])segStart[seg]=now;
     out.push({id:tr['owl:sameAs'],op:op,rw:rw,num:tr['odpt:trainNumber']||'',fromId:tr['odpt:fromStation'],toId:tr['odpt:toStation']||null,name:info[0],color:info[1],from:from,to:to,seg:seg,delay:tr['odpt:delay']||0});
@@ -1775,8 +1775,8 @@ function fetchRealTrains(){
    if(railOn)draw();
   }).catch(function(){});
  }
- updateOp('Toei',false);
- if(odptKey()){updateOp('TokyoMetro',true);updateOp('JR-East',true);}
+ updateOp('Toei',false);updateOp('YokohamaMunicipal',false);
+ if(odptKey()){['TokyoMetro','JR-East','Keio','Tobu','Seibu','Odakyu','Tokyu','Keikyu','Keisei','Sotetsu','Rinkai','TsukubaExpress','TamaMonorail','Yurikamome'].forEach(function(op){updateOp(op,true);});}
 }
 function stationName(id){return stationNames[id]||(id?id.split('.').pop():'');}
 function addDelay(hm,delaySec){var p=hm.split(':');var m=(+p[0])*60+(+p[1])+Math.round((delaySec||0)/60);m=((m%1440)+1440)%1440;
