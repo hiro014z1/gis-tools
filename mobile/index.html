@@ -83,7 +83,7 @@ button:active{background:#e8f2fb}
 #alignMenu{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom));z-index:95;background:#fff;border:1px solid #cfe3ee;border-radius:16px;box-shadow:0 8px 30px rgba(0,0,0,.2);padding:10px;display:none;gap:6px;align-items:center}
 #alignMenu button{flex:none;padding:10px 12px;font-size:14px;border-radius:12px}
 </style></head><body>
-<div id="ver" style="position:absolute;left:8px;bottom:calc(128px + env(safe-area-inset-bottom));font-size:10px;color:#89a;z-index:11;padding:8px;user-select:none;-webkit-user-select:none">v249</div>
+<div id="ver" style="position:absolute;left:8px;bottom:calc(128px + env(safe-area-inset-bottom));font-size:10px;color:#89a;z-index:11;padding:8px;user-select:none;-webkit-user-select:none">v250</div>
 <div id="mapfallback" style="position:absolute;inset:0;opacity:.45;background-repeat:no-repeat;background-position:center;background-size:cover;"></div>
 <div id="mapbg"></div>
 <div id="rainbg" style="position:absolute;inset:0;opacity:.65;pointer-events:none"></div>
@@ -1305,26 +1305,27 @@ function stationMarksHtml(cx,cy,W,H){
      if(typeof stationNames!=='undefined')stationNames[k]=cached[k][2]||'';});}catch(e){}
   });
  }
- var stSeen={},stCount=0;
+ var cand=[],stSeen={};
  Object.keys(stationCoords).forEach(function(id){
-  if(stCount>=80)return;
   var q=xyToScreen(stationCoords[id][0],stationCoords[id][1],cx,cy,W,H);
   if(q[0]<0||q[0]>W||q[1]<0||q[1]>H)return;
-  var nm=stationNames[id]||'';
-  var key=nm;
-  if(stSeen[key])return;stSeen[key]=1;stCount++;
-  html+= '<g transform="rotate('+stationAngle(q).toFixed(1)+' '+q[0].toFixed(1)+' '+q[1].toFixed(1)+')"><rect x="'+(q[0]-16*sf).toFixed(1)+'" y="'+(q[1]-7*sf).toFixed(1)+'" width="'+(32*sf).toFixed(1)+'" height="'+(14*sf).toFixed(1)+'" rx="'+(7*sf).toFixed(1)+'" fill="#ffffff" fill-opacity="0.85" stroke="#37474f" stroke-width="'+(2*sf).toFixed(1)+'"/></g>'
-   +(nm?'<text x="'+(q[0]+19*sf).toFixed(1)+'" y="'+(q[1]+4*sf).toFixed(1)+'" font-size="'+(11*sf).toFixed(1)+'" font-weight="700" fill="#37474f" stroke="#ffffff" stroke-width="3" paint-order="stroke">'+nm+'</text>':'')
-   +'';
+  var nm=stationNames[id]||'';if(!nm)return;
+  var key=nm+'@'+stationCoords[id][0].toFixed(2)+','+stationCoords[id][1].toFixed(2);
+  if(stSeen[key])return;stSeen[key]=1;
+  cand.push({q:q,nm:nm,d:Math.hypot(q[0]-W/2,q[1]-H/2)});
  });
  osmStations.forEach(function(st){
-  if(stCount>=80)return;
   var q=xyToScreen(st.lat,st.lon,cx,cy,W,H);
   if(q[0]<0||q[0]>W||q[1]<0||q[1]>H)return;
-  var key=st.name;
-  if(stSeen[key])return;stSeen[key]=1;stCount++;
+  var key=st.name+'@'+st.lat.toFixed(2)+','+st.lon.toFixed(2);
+  if(stSeen[key])return;stSeen[key]=1;
+  cand.push({q:q,nm:st.name,d:Math.hypot(q[0]-W/2,q[1]-H/2)});
+ });
+ cand.sort(function(a,b){return a.d-b.d;});
+ cand.slice(0,120).forEach(function(c){
+  var q=c.q;
   html+= '<g transform="rotate('+stationAngle(q).toFixed(1)+' '+q[0].toFixed(1)+' '+q[1].toFixed(1)+')"><rect x="'+(q[0]-16*sf).toFixed(1)+'" y="'+(q[1]-7*sf).toFixed(1)+'" width="'+(32*sf).toFixed(1)+'" height="'+(14*sf).toFixed(1)+'" rx="'+(7*sf).toFixed(1)+'" fill="#ffffff" fill-opacity="0.85" stroke="#37474f" stroke-width="'+(2*sf).toFixed(1)+'"/></g>'
-   +'<text x="'+(q[0]+19*sf).toFixed(1)+'" y="'+(q[1]+4*sf).toFixed(1)+'" font-size="'+(11*sf).toFixed(1)+'" font-weight="700" fill="#37474f" stroke="#ffffff" stroke-width="3" paint-order="stroke">'+st.name+'</text>';
+   +'<text x="'+(q[0]+19*sf).toFixed(1)+'" y="'+(q[1]+4*sf).toFixed(1)+'" font-size="'+(11*sf).toFixed(1)+'" font-weight="700" fill="#37474f" stroke="#ffffff" stroke-width="3" paint-order="stroke">'+c.nm+'</text>';
  });
  return html;
 }
